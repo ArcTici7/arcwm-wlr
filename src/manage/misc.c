@@ -27,7 +27,6 @@
 #include <wlr/types/wlr_ext_foreign_toplevel_list_v1.h>
 #include <wlr/types/wlr_ext_image_capture_source_v1.h>
 #include <wlr/types/wlr_ext_image_copy_capture_v1.h>
-#include <wlr/types/wlr_idle_inhibit_v1.h>
 #include <wlr/types/wlr_idle_notify_v1.h>
 #include <wlr/types/wlr_layer_shell_v1.h>
 #include <wlr/types/wlr_output.h>
@@ -362,37 +361,6 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
  * Extra protocol: xdg-decoration, session lock, drm lease, image capture,
  * idle inhibit, and seat selection (clipboard) misc protocol handling.
  */
-void check_idle_inhibitor(struct wlr_surface *exclude) {
-	int32_t inhibited = 0;
-	Client *c = NULL;
-	struct wlr_surface *surface = NULL;
-	struct wlr_idle_inhibitor_v1 *inhibitor;
-
-	wl_list_for_each(inhibitor, &server.idle_inhibit_manager->inhibitors,
-					 link) {
-		surface = wlr_surface_get_root_surface(inhibitor->surface);
-
-		if (exclude == surface) {
-			continue;
-		}
-
-		toplevel_from_wlr_surface(inhibitor->surface, &c, NULL);
-
-		if (config.idleinhibit_ignore_visible) {
-			inhibited = 1;
-			break;
-		}
-
-		struct wlr_scene_tree *tree = surface->data;
-		if (!tree || (tree->node.enabled && (!c || !c->animation.tagouting))) {
-			inhibited = 1;
-			break;
-		}
-	}
-
-	wlr_idle_notifier_v1_set_inhibited(server.idle_notifier, inhibited);
-}
-
 void handle_xdg_decoration_destroy(struct wl_listener *listener, void *data) {
 	Client *c = wl_container_of(listener, c, destroy_decoration);
 
@@ -412,14 +380,6 @@ void handle_new_xdg_decoration(struct wl_listener *listener, void *data) {
 		   handle_xdg_decoration_destroy);
 
 	handle_xdg_decoration_mode_request(&c->set_decoration_mode, deco);
-}
-
-void handle_new_idle_inhibitor(struct wl_listener *listener, void *data) {
-	struct wlr_idle_inhibitor_v1 *idle_inhibitor = data;
-	LISTEN_STATIC(&idle_inhibitor->events.destroy,
-				  handle_idle_inhibitor_destroy);
-
-	check_idle_inhibitor(NULL);
 }
 
 static struct wlr_surface *session_lock_focus_target(void) {
@@ -483,15 +443,6 @@ void handle_session_lock_new_surface(struct wl_listener *listener, void *data) {
 		   handle_session_lock_surface_destroy);
 
 	session_lock_focus_restore();
-}
-
-void handle_idle_inhibitor_destroy(struct wl_listener *listener, void *data) {
-	/* `data` is the wlr_surface of the idle inhibitor being destroyed,
-	 * at this point the idle inhibitor is still in the list of the manager
-	 */
-	check_idle_inhibitor(wlr_surface_get_root_surface(data));
-	wl_list_remove(&listener->link);
-	free(listener);
 }
 
 void session_lock_cleanup(SessionLock *lock, int32_t unlock) {
@@ -844,51 +795,6 @@ void handle_request_set_selection(struct wl_listener *listener, void *data) {
 	 */
 	struct wlr_seat_request_set_selection_event *event = data;
 	wlr_seat_set_selection(server.seat, event->source, event->serial);
-}
-
-static bool client_keep_idle_inhibit(Client *c) {
-	if (!c || !c->mon)
-		return false;
-
-	if (c->idleinhibit_when_focus)
-		return true;
-
-	if (config.idleinhibit_when_fullscreen && c->isfullscreen &&
-		VISIBLEON(c, c->mon)) {
-		return true;
-	}
-
-	return false;
-}
-
-void check_keep_idle_inhibit(Client *c) {
-	if (server.keep_idle_inhibit_source && client_keep_idle_inhibit(c)) {
-		wl_event_source_timer_update(server.keep_idle_inhibit_source, 1000);
-	}
-}
-
-int32_t idle_keep_inhibit(void *data) {
-	if (!server.idle_inhibit_manager) {
-		wl_event_source_timer_update(server.keep_idle_inhibit_source, 0);
-		return 1;
-	}
-
-	if (server.session && !server.session->active) {
-		wl_event_source_timer_update(server.keep_idle_inhibit_source, 0);
-		return 1;
-	}
-
-	if (!server.selected_monitor ||
-		!client_keep_idle_inhibit(server.selected_monitor->sel)) {
-		wl_event_source_timer_update(server.keep_idle_inhibit_source, 0);
-		return 1;
-	}
-
-	if (server.seat && server.idle_notifier) {
-		wlr_idle_notifier_v1_notify_activity(server.idle_notifier, server.seat);
-		wl_event_source_timer_update(server.keep_idle_inhibit_source, 1000);
-	}
-	return 1;
 }
 
 void handle_session_lock_unlock(struct wl_listener *listener, void *data) {

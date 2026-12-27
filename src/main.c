@@ -75,7 +75,6 @@
 #include <wlr/types/wlr_fixes.h>
 #include <wlr/types/wlr_fractional_scale_v1.h>
 #include <wlr/types/wlr_gamma_control_v1.h>
-#include <wlr/types/wlr_idle_inhibit_v1.h>
 #include <wlr/types/wlr_idle_notify_v1.h>
 #include <wlr/types/wlr_input_device.h>
 #include <wlr/types/wlr_keyboard.h>
@@ -200,7 +199,6 @@ void cleanup_listeners(void) {
 	wl_list_remove(&server.tablet_tool_button_listener.link);
 	wl_list_remove(&server.tablet_tool_tip_listener.link);
 	wl_list_remove(&server.gpu_reset_listener.link);
-	wl_list_remove(&server.new_idle_inhibitor_listener.link);
 	wl_list_remove(&server.layout_change_listener.link);
 	wl_list_remove(&server.new_input_device_listener.link);
 	wl_list_remove(&server.new_virtual_keyboard_listener.link);
@@ -697,12 +695,6 @@ void setup(void) {
 
 	server.idle_notifier = wlr_idle_notifier_v1_create(server.display);
 
-	server.idle_inhibit_manager = wlr_idle_inhibit_v1_create(server.display);
-	wl_signal_add(&server.idle_inhibit_manager->events.new_inhibitor,
-				  &server.new_idle_inhibitor_listener);
-
-	server.keep_idle_inhibit_source = wl_event_loop_add_timer(
-		wl_display_get_event_loop(server.display), idle_keep_inhibit, NULL);
 
 	server.layer_shell = wlr_layer_shell_v1_create(server.display, 4);
 	wl_signal_add(&server.layer_shell->events.new_surface,

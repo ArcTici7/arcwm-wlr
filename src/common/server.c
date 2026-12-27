@@ -38,7 +38,6 @@ struct MangoServer server = {
 											handle_cursor_motion_absolute},
 	.gpu_reset_listener = {.notify = handle_renderer_lost},
 	.layout_change_listener = {.notify = handle_output_layout_change},
-	.new_idle_inhibitor_listener = {.notify = handle_new_idle_inhibitor},
 	.new_input_device_listener = {.notify = handle_new_input_device},
 	.new_virtual_keyboard_listener = {.notify = handle_new_virtual_keyboard},
 	.new_virtual_pointer_listener = {.notify = handle_new_virtual_pointer},

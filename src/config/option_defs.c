@@ -614,15 +614,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->dwindle_manual_split = atoi(value);
 	} else if (strcmp(key, "dwindle_split_ratio") == 0) {
 		config->dwindle_split_ratio = atof(value);
-	} else if (strcmp(key, "hotarea_size") == 0) {
-		config->hotarea_size = atoi(value);
-	} else if (strcmp(key, "hotarea_corner") == 0) {
-		config->hotarea_corner = atoi(value);
-	} else if (strcmp(key, "enable_hotarea") == 0) {
-		config->enable_hotarea = atoi(value);
-	} else if (strcmp(key, "hotarea_disable_on_fullscreen") == 0) {
-		config->hotarea_disable_on_fullscreen = atoi(value);
-	} else if (strcmp(key, "overview_gap_inner") == 0) {
+			} else if (strcmp(key, "overview_gap_inner") == 0) {
 		config->overviewgappi = atoi(value);
 	} else if (strcmp(key, "overview_gap_outer") == 0) {
 		config->overviewgappo = atoi(value);
@@ -668,10 +660,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->focus_on_activate = atoi(value);
 	} else if (strcmp(key, "numlock_on") == 0) {
 		config->numlockon = atoi(value);
-	} else if (strcmp(key, "idle_inhibit_ignore_visible") == 0) {
-		config->idleinhibit_ignore_visible = atoi(value);
-	} else if (strcmp(key, "idle_inhibit_when_fullscreen") == 0) {
-		config->idleinhibit_when_fullscreen = atoi(value);
 	} else if (strcmp(key, "sloppy_focus") == 0) {
 		config->sloppyfocus = atoi(value);
 	} else if (strcmp(key, "warp_cursor") == 0) {
@@ -1309,49 +1297,49 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 				if (strcmp(key, "name") == 0) {
 					rule->name = strdup(val);
-				} else if (strcmp(key, "make") == 0) {
+		} else if (strcmp(key, "make") == 0) {
 					rule->make = strdup(val);
-				} else if (strcmp(key, "model") == 0) {
+		} else if (strcmp(key, "model") == 0) {
 					rule->model = strdup(val);
-				} else if (strcmp(key, "serial") == 0) {
+		} else if (strcmp(key, "serial") == 0) {
 					rule->serial = strdup(val);
-				} else if (strcmp(key, "rr") == 0) {
+		} else if (strcmp(key, "rr") == 0) {
 					rule->rr = CLAMP_INT(atoi(val), 0, 7);
-				} else if (strcmp(key, "scale") == 0) {
+		} else if (strcmp(key, "scale") == 0) {
 					rule->scale = CLAMP_FLOAT(atof(val), 0.001f, 1000.0f);
-				} else if (strcmp(key, "x") == 0) {
+		} else if (strcmp(key, "x") == 0) {
 					rule->x = atoi(val);
-				} else if (strcmp(key, "y") == 0) {
+		} else if (strcmp(key, "y") == 0) {
 					rule->y = atoi(val);
-				} else if (strcmp(key, "width") == 0) {
+		} else if (strcmp(key, "width") == 0) {
 					rule->width = CLAMP_INT(atoi(val), 1, INT32_MAX);
-				} else if (strcmp(key, "height") == 0) {
+		} else if (strcmp(key, "height") == 0) {
 					rule->height = CLAMP_INT(atoi(val), 1, INT32_MAX);
-				} else if (strcmp(key, "refresh") == 0) {
+		} else if (strcmp(key, "refresh") == 0) {
 					rule->refresh = CLAMP_FLOAT(atof(val), 0.001f, 1000.0f);
-				} else if (strcmp(key, "vrr") == 0) {
+		} else if (strcmp(key, "vrr") == 0) {
 					rule->vrr = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "hdr") == 0) {
+		} else if (strcmp(key, "hdr") == 0) {
 					rule->hdr = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "hdr_min_lum") == 0) {
+		} else if (strcmp(key, "hdr_min_lum") == 0) {
 					// cd/m². OLED blacks sit well below 0.01, so the floor has
 					// to allow small fractions -- do not clamp to >= 1.
 					rule->hdr_min_lum = CLAMP_FLOAT(atof(val), 0.0f, 10000.0f);
-				} else if (strcmp(key, "hdr_max_lum") == 0) {
+		} else if (strcmp(key, "hdr_max_lum") == 0) {
 					rule->hdr_max_lum = CLAMP_FLOAT(atof(val), 0.0f, 10000.0f);
-				} else if (strcmp(key, "hdr_max_avg_lum") == 0) {
+		} else if (strcmp(key, "hdr_max_avg_lum") == 0) {
 					rule->hdr_max_avg_lum =
 						CLAMP_FLOAT(atof(val), 0.0f, 10000.0f);
-				} else if (strcmp(key, "hdr_force") == 0) {
+		} else if (strcmp(key, "hdr_force") == 0) {
 					rule->hdr_force = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "icc") == 0) {
+		} else if (strcmp(key, "icc") == 0) {
 					free(rule->icc);
 					rule->icc = strdup(val);
-				} else if (strcmp(key, "disable") == 0) {
+		} else if (strcmp(key, "disable") == 0) {
 					rule->disable = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "primary") == 0) {
+		} else if (strcmp(key, "primary") == 0) {
 					rule->primary = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "custom") == 0) {
+		} else if (strcmp(key, "custom") == 0) {
 					rule->custom = CLAMP_INT(atoi(val), 0, 1);
 				} else {
 					mango_error(false, WLR_ERROR,
@@ -1449,34 +1437,34 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 						rule->id_wildcard = false;
 						rule->id = CLAMP_INT(atoi(val), 0, LENGTH(tags));
 					}
-				} else if (strcmp(key, "layout_name") == 0) {
+		} else if (strcmp(key, "layout_name") == 0) {
 					rule->layout_name = strdup(val);
-				} else if (strcmp(key, "monitor_name") == 0) {
+		} else if (strcmp(key, "monitor_name") == 0) {
 					rule->monitor_name = strdup(val);
-				} else if (strcmp(key, "monitor_make") == 0) {
+		} else if (strcmp(key, "monitor_make") == 0) {
 					rule->monitor_make = strdup(val);
-				} else if (strcmp(key, "monitor_model") == 0) {
+		} else if (strcmp(key, "monitor_model") == 0) {
 					rule->monitor_model = strdup(val);
-				} else if (strcmp(key, "monitor_serial") == 0) {
+		} else if (strcmp(key, "monitor_serial") == 0) {
 					rule->monitor_serial = strdup(val);
-				} else if (strcmp(key, "no_render_border") == 0) {
+		} else if (strcmp(key, "no_render_border") == 0) {
 					rule->no_render_border = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "open_as_floating") == 0) {
+		} else if (strcmp(key, "open_as_floating") == 0) {
 					rule->open_as_floating = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "no_hide") == 0) {
+		} else if (strcmp(key, "no_hide") == 0) {
 					rule->no_hide = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "master_count") == 0) {
+		} else if (strcmp(key, "master_count") == 0) {
 					rule->nmaster = CLAMP_INT(atoi(val), 1, 99);
-				} else if (strcmp(key, "master_factor") == 0) {
+		} else if (strcmp(key, "master_factor") == 0) {
 					rule->mfact = CLAMP_FLOAT(atof(val), 0.1f, 0.9f);
-				} else if (strcmp(key, "scroller_default_proportion") == 0) {
+		} else if (strcmp(key, "scroller_default_proportion") == 0) {
 					rule->scroller_default_proportion =
 						CLAMP_FLOAT(atof(val), 0.0f, 1.0f);
-				} else if (strcmp(key, "scroller_default_proportion_single") ==
+		} else if (strcmp(key, "scroller_default_proportion_single") ==
 						   0) {
 					rule->scroller_default_proportion_single =
 						CLAMP_FLOAT(atof(val), 0.0f, 1.0f);
-				} else if (strcmp(key, "scroller_ignore_proportion_single") ==
+		} else if (strcmp(key, "scroller_ignore_proportion_single") ==
 						   0) {
 					rule->scroller_ignore_proportion_single =
 						CLAMP_INT(atoi(val), 0, 1);
@@ -1531,18 +1519,18 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 				if (strcmp(key, "layer_name") == 0) {
 					rule->layer_name = strdup(val);
-				} else if (strcmp(key, "animation_type_open") == 0) {
+		} else if (strcmp(key, "animation_type_open") == 0) {
 					rule->animation_type_open = animation_type_from_string(val);
-				} else if (strcmp(key, "animation_type_close") == 0) {
+		} else if (strcmp(key, "animation_type_close") == 0) {
 					rule->animation_type_close =
 						animation_type_from_string(val);
-				} else if (strcmp(key, "shield_when_capture") == 0) {
+		} else if (strcmp(key, "shield_when_capture") == 0) {
 					rule->shield_when_capture = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "no_blur") == 0) {
+		} else if (strcmp(key, "no_blur") == 0) {
 					rule->no_blur = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "no_animation") == 0) {
+		} else if (strcmp(key, "no_animation") == 0) {
 					rule->no_animation = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "no_shadow") == 0) {
+		} else if (strcmp(key, "no_shadow") == 0) {
 					rule->no_shadow = CLAMP_INT(atoi(val), 0, 1);
 				} else {
 					mango_error(false, WLR_ERROR,
@@ -1608,7 +1596,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		rule->ignore_maximize = -1;
 		rule->ignore_minimize = -1;
 		rule->no_size_hint = -1;
-		rule->idleinhibit_when_focus = -1;
 		rule->vrr_only_fullscreen = -1;
 		rule->force_render = -1;
 		rule->activation_bypass = -1;
@@ -1661,106 +1648,104 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 				if (strcmp(key, "is_floating") == 0) {
 					rule->isfloating = atoi(val);
-				} else if (strcmp(key, "stay_focused") == 0) {
+		} else if (strcmp(key, "stay_focused") == 0) {
 					rule->stayfocused = atoi(val);
-				} else if (strcmp(key, "title") == 0) {
+		} else if (strcmp(key, "title") == 0) {
 					rule->title = strdup(val);
-				} else if (strcmp(key, "app_id") == 0) {
+		} else if (strcmp(key, "app_id") == 0) {
 					rule->id = strdup(val);
-				} else if (strcmp(key, "animation_type_open") == 0) {
+		} else if (strcmp(key, "animation_type_open") == 0) {
 					rule->animation_type_open = animation_type_from_string(val);
-				} else if (strcmp(key, "animation_type_close") == 0) {
+		} else if (strcmp(key, "animation_type_close") == 0) {
 					rule->animation_type_close =
 						animation_type_from_string(val);
-				} else if (strcmp(key, "tags") == 0) {
+		} else if (strcmp(key, "tags") == 0) {
 					rule->tags = parse_tag_mask(val);
-				} else if (strcmp(key, "monitor") == 0) {
+		} else if (strcmp(key, "monitor") == 0) {
 					rule->monitor = strdup(val);
-				} else if (strcmp(key, "offset_x") == 0) {
+		} else if (strcmp(key, "offset_x") == 0) {
 					rule->offsetx = atoi(val);
-				} else if (strcmp(key, "offset_y") == 0) {
+		} else if (strcmp(key, "offset_y") == 0) {
 					rule->offsety = atoi(val);
-				} else if (strcmp(key, "no_focus") == 0) {
+		} else if (strcmp(key, "no_focus") == 0) {
 					rule->no_focus = atoi(val);
-				} else if (strcmp(key, "no_fade_in") == 0) {
+		} else if (strcmp(key, "no_fade_in") == 0) {
 					rule->no_fade_in = atoi(val);
-				} else if (strcmp(key, "no_fade_out") == 0) {
+		} else if (strcmp(key, "no_fade_out") == 0) {
 					rule->no_fade_out = atoi(val);
-				} else if (strcmp(key, "no_force_center") == 0) {
+		} else if (strcmp(key, "no_force_center") == 0) {
 					rule->no_force_center = atoi(val);
-				} else if (strcmp(key, "width") == 0) {
+		} else if (strcmp(key, "width") == 0) {
 					rule->width = atof(val);
-				} else if (strcmp(key, "height") == 0) {
+		} else if (strcmp(key, "height") == 0) {
 					rule->height = atof(val);
-				} else if (strcmp(key, "no_border") == 0) {
+		} else if (strcmp(key, "no_border") == 0) {
 					rule->no_border = atoi(val);
-				} else if (strcmp(key, "no_shadow") == 0) {
+		} else if (strcmp(key, "no_shadow") == 0) {
 					rule->no_shadow = atoi(val);
-				} else if (strcmp(key, "no_radius") == 0) {
+		} else if (strcmp(key, "no_radius") == 0) {
 					rule->no_radius = atoi(val);
-				} else if (strcmp(key, "no_animation") == 0) {
+		} else if (strcmp(key, "no_animation") == 0) {
 					rule->no_animation = atoi(val);
-				} else if (strcmp(key, "is_open_silent") == 0) {
+		} else if (strcmp(key, "is_open_silent") == 0) {
 					rule->isopensilent = atoi(val);
-				} else if (strcmp(key, "is_tag_silent") == 0) {
+		} else if (strcmp(key, "is_tag_silent") == 0) {
 					rule->istagsilent = atoi(val);
-				} else if (strcmp(key, "is_named_scratchpad") == 0) {
+		} else if (strcmp(key, "is_named_scratchpad") == 0) {
 					rule->isnamedscratchpad = atoi(val);
-				} else if (strcmp(key, "is_unmanaged_global") == 0) {
+		} else if (strcmp(key, "is_unmanaged_global") == 0) {
 					rule->isunglobal = atoi(val);
-				} else if (strcmp(key, "is_global") == 0) {
+		} else if (strcmp(key, "is_global") == 0) {
 					rule->isglobal = atoi(val);
-				} else if (strcmp(key, "scroller_proportion_single") == 0) {
+		} else if (strcmp(key, "scroller_proportion_single") == 0) {
 					rule->scroller_proportion_single = atof(val);
-				} else if (strcmp(key, "unfocused_opacity") == 0) {
+		} else if (strcmp(key, "unfocused_opacity") == 0) {
 					rule->unfocused_opacity = atof(val);
-				} else if (strcmp(key, "focused_opacity") == 0) {
+		} else if (strcmp(key, "focused_opacity") == 0) {
 					rule->focused_opacity = atof(val);
-				} else if (strcmp(key, "is_overlay") == 0) {
+		} else if (strcmp(key, "is_overlay") == 0) {
 					rule->isoverlay = atoi(val);
-				} else if (strcmp(key, "shield_when_capture") == 0) {
+		} else if (strcmp(key, "shield_when_capture") == 0) {
 					rule->shield_when_capture = atoi(val);
-				} else if (strcmp(key, "allow_shortcuts_inhibit") == 0) {
+		} else if (strcmp(key, "allow_shortcuts_inhibit") == 0) {
 					rule->allow_shortcuts_inhibit = atoi(val);
-				} else if (strcmp(key, "ignore_maximize") == 0) {
+		} else if (strcmp(key, "ignore_maximize") == 0) {
 					rule->ignore_maximize = atoi(val);
-				} else if (strcmp(key, "ignore_minimize") == 0) {
+		} else if (strcmp(key, "ignore_minimize") == 0) {
 					rule->ignore_minimize = atoi(val);
-				} else if (strcmp(key, "no_size_hint") == 0) {
+		} else if (strcmp(key, "no_size_hint") == 0) {
 					rule->no_size_hint = atoi(val);
-				} else if (strcmp(key, "idle_inhibit_when_focus") == 0) {
-					rule->idleinhibit_when_focus = atoi(val);
 				} else if (strcmp(key, "vrr_only_fullscreen") == 0) {
 					rule->vrr_only_fullscreen = atoi(val);
-				} else if (strcmp(key, "force_render") == 0) {
+		} else if (strcmp(key, "force_render") == 0) {
 					rule->force_render = atoi(val);
-				} else if (strcmp(key, "activation_bypass") == 0) {
+		} else if (strcmp(key, "activation_bypass") == 0) {
 					rule->activation_bypass = atoi(val);
-				} else if (strcmp(key, "is_term") == 0) {
+		} else if (strcmp(key, "is_term") == 0) {
 					rule->isterm = atoi(val);
-				} else if (strcmp(key, "allow_csd") == 0) {
+		} else if (strcmp(key, "allow_csd") == 0) {
 					rule->allow_csd = atoi(val);
-				} else if (strcmp(key, "force_fake_maximize") == 0) {
+		} else if (strcmp(key, "force_fake_maximize") == 0) {
 					rule->force_fakemaximize = atoi(val);
-				} else if (strcmp(key, "force_tiled_state") == 0) {
+		} else if (strcmp(key, "force_tiled_state") == 0) {
 					rule->force_tiled_state = atoi(val);
-				} else if (strcmp(key, "force_tearing") == 0) {
+		} else if (strcmp(key, "force_tearing") == 0) {
 					rule->force_tearing = atoi(val);
-				} else if (strcmp(key, "no_swallow") == 0) {
+		} else if (strcmp(key, "no_swallow") == 0) {
 					rule->no_swallow = atoi(val);
-				} else if (strcmp(key, "confine_pointer") == 0) {
+		} else if (strcmp(key, "confine_pointer") == 0) {
 					rule->confine_pointer = atoi(val);
-				} else if (strcmp(key, "no_blur") == 0) {
+		} else if (strcmp(key, "no_blur") == 0) {
 					rule->no_blur = atoi(val);
-				} else if (strcmp(key, "scroller_proportion") == 0) {
+		} else if (strcmp(key, "scroller_proportion") == 0) {
 					rule->scroller_proportion = atof(val);
-				} else if (strcmp(key, "is_fullscreen") == 0) {
+		} else if (strcmp(key, "is_fullscreen") == 0) {
 					rule->isfullscreen = atoi(val);
-				} else if (strcmp(key, "is_maximized") == 0) {
+		} else if (strcmp(key, "is_maximized") == 0) {
 					rule->ismaximizescreen = atoi(val);
-				} else if (strcmp(key, "is_fake_fullscreen") == 0) {
+		} else if (strcmp(key, "is_fake_fullscreen") == 0) {
 					rule->isfakefullscreen = atoi(val);
-				} else if (strcmp(key, "global_key_binding") == 0) {
+		} else if (strcmp(key, "global_key_binding") == 0) {
 					char mod_str[256], keysym_str[256];
 					if (sscanf(val, "%255[^-]-%255s", mod_str, keysym_str) !=
 						2) {
@@ -1846,7 +1831,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 				if (strcmp(key, "name") == 0) {
 					rule->name = strdup(val);
-				} else if (strcmp(key, "type") == 0) {
+		} else if (strcmp(key, "type") == 0) {
 					/* "touchpad" was the historical name of this device
 					 * type; keep it as a deprecated alias so existing
 					 * rules are not silently dropped. */
@@ -1877,54 +1862,54 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 									val);
 						parse_error = true;
 					}
-				} else if (strcmp(key, "repeat_rate") == 0) {
+		} else if (strcmp(key, "repeat_rate") == 0) {
 					rule->repeat_rate = CLAMP_INT(atoi(val), 0, 1000);
-				} else if (strcmp(key, "repeat_delay") == 0) {
+		} else if (strcmp(key, "repeat_delay") == 0) {
 					rule->repeat_delay = CLAMP_INT(atoi(val), 0, 10000);
-				} else if (strcmp(key, "kb_rules") == 0) {
+		} else if (strcmp(key, "kb_rules") == 0) {
 					snprintf(rule->kb_rules, sizeof(rule->kb_rules), "%s", val);
-				} else if (strcmp(key, "kb_model") == 0) {
+		} else if (strcmp(key, "kb_model") == 0) {
 					snprintf(rule->kb_model, sizeof(rule->kb_model), "%s", val);
-				} else if (strcmp(key, "kb_layout") == 0) {
+		} else if (strcmp(key, "kb_layout") == 0) {
 					snprintf(rule->kb_layout, sizeof(rule->kb_layout), "%s",
 							 val);
-				} else if (strcmp(key, "kb_variant") == 0) {
+		} else if (strcmp(key, "kb_variant") == 0) {
 					snprintf(rule->kb_variant, sizeof(rule->kb_variant), "%s",
 							 val);
-				} else if (strcmp(key, "kb_options") == 0) {
+		} else if (strcmp(key, "kb_options") == 0) {
 					snprintf(rule->kb_options, sizeof(rule->kb_options), "%s",
 							 val);
-				} else if (strcmp(key, "natural_scrolling") == 0) {
+		} else if (strcmp(key, "natural_scrolling") == 0) {
 					rule->natural_scrolling = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "accel_profile") == 0) {
+		} else if (strcmp(key, "accel_profile") == 0) {
 					rule->accel_profile = CLAMP_INT(atoi(val), 0, 2);
-				} else if (strcmp(key, "accel_speed") == 0) {
+		} else if (strcmp(key, "accel_speed") == 0) {
 					rule->accel_speed = CLAMP_FLOAT(atof(val), -1.0, 1.0);
-				} else if (strcmp(key, "left_handed") == 0) {
+		} else if (strcmp(key, "left_handed") == 0) {
 					rule->left_handed = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "middle_button_emulation") == 0) {
+		} else if (strcmp(key, "middle_button_emulation") == 0) {
 					rule->middle_button_emulation = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "scroll_method") == 0) {
+		} else if (strcmp(key, "scroll_method") == 0) {
 					rule->scroll_method = (uint32_t)atoi(val);
-				} else if (strcmp(key, "scroll_button") == 0) {
+		} else if (strcmp(key, "scroll_button") == 0) {
 					rule->scroll_button = (uint32_t)atoi(val);
-				} else if (strcmp(key, "click_method") == 0) {
+		} else if (strcmp(key, "click_method") == 0) {
 					rule->click_method = (uint32_t)atoi(val);
-				} else if (strcmp(key, "send_events_mode") == 0) {
+		} else if (strcmp(key, "send_events_mode") == 0) {
 					rule->send_events_mode = (uint32_t)atoi(val);
-				} else if (strcmp(key, "tap_to_click") == 0) {
+		} else if (strcmp(key, "tap_to_click") == 0) {
 					rule->tap_to_click = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "tap_and_drag") == 0) {
+		} else if (strcmp(key, "tap_and_drag") == 0) {
 					rule->tap_and_drag = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "drag_lock") == 0) {
+		} else if (strcmp(key, "drag_lock") == 0) {
 					rule->drag_lock = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "button_map") == 0) {
+		} else if (strcmp(key, "button_map") == 0) {
 					rule->button_map = (uint32_t)atoi(val);
-				} else if (strcmp(key, "disable_while_typing") == 0) {
+		} else if (strcmp(key, "disable_while_typing") == 0) {
 					rule->disable_while_typing = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "monitor") == 0) {
+		} else if (strcmp(key, "monitor") == 0) {
 					snprintf(rule->monitor, sizeof(rule->monitor), "%s", val);
-				} else if (strcmp(key, "map_focus_monitor") == 0) {
+		} else if (strcmp(key, "map_focus_monitor") == 0) {
 					rule->map_focus_monitor = CLAMP_INT(atoi(val), 0, 1);
 				} else {
 					mango_error(false, WLR_ERROR,
@@ -2136,7 +2121,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		if (strcmp(binding->mode, "common") == 0) {
 			binding->iscommonmode = true;
 			binding->isdefaultmode = false;
-		} else if (strcmp(binding->mode, "default") == 0) {
+	} else if (strcmp(binding->mode, "default") == 0) {
 			binding->isdefaultmode = true;
 			binding->iscommonmode = false;
 		} else {
@@ -2592,10 +2577,6 @@ void set_value_default() {
 	config.log_level = WLR_ERROR;
 	config.numlockon = 0;
 	config.capslock = 0;
-	config.hotarea_size = 10;
-	config.hotarea_corner = BOTTOM_LEFT;
-	config.enable_hotarea = 0;
-	config.hotarea_disable_on_fullscreen = 1;
 	config.smartgaps = 0;
 	config.monocle_tab_mode = 1;
 	config.monocle_right_button_close = 0;
@@ -2657,8 +2638,6 @@ void set_value_default() {
 	config.gesture_swipe_cancel_ratio = 0.5;
 	config.gesture_swipe_min_speed_to_force = 10;
 
-	config.idleinhibit_ignore_visible = 0;
-	config.idleinhibit_when_fullscreen = 0;
 
 	config.borderpx = 4;
 	config.group_bar_height = 33;
@@ -2968,11 +2947,6 @@ void override_config(void) {
 	config.dwindle_manual_split = CLAMP_INT(config.dwindle_manual_split, 0, 1);
 	config.dwindle_split_ratio =
 		CLAMP_FLOAT(config.dwindle_split_ratio, 0.05f, 0.95f);
-	config.hotarea_size = CLAMP_INT(config.hotarea_size, 1, 1000);
-	config.hotarea_corner = CLAMP_INT(config.hotarea_corner, 0, 3);
-	config.enable_hotarea = CLAMP_INT(config.enable_hotarea, 0, 1);
-	config.hotarea_disable_on_fullscreen =
-		CLAMP_INT(config.hotarea_disable_on_fullscreen, 0, 1);
 	config.overviewgappi = CLAMP_INT(config.overviewgappi, 0, 1000);
 	config.overviewgappo = CLAMP_INT(config.overviewgappo, 0, 1000);
 	config.workspace_overview_focused_dim_opacity =
@@ -3011,10 +2985,6 @@ void override_config(void) {
 		CLAMP_INT(config.allow_lock_transparent, 0, 1);
 	config.auto_reload_config = CLAMP_INT(config.auto_reload_config, 0, 1);
 	config.focus_on_activate = CLAMP_INT(config.focus_on_activate, 0, 1);
-	config.idleinhibit_ignore_visible =
-		CLAMP_INT(config.idleinhibit_ignore_visible, 0, 1);
-	config.idleinhibit_when_fullscreen =
-		CLAMP_INT(config.idleinhibit_when_fullscreen, 0, 1);
 	config.sloppyfocus = CLAMP_INT(config.sloppyfocus, 0, 1);
 	config.warpcursor = CLAMP_INT(config.warpcursor, 0, 1);
 	config.cursor_open_warp = CLAMP_INT(config.cursor_open_warp, 0, 1);

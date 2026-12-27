@@ -19,14 +19,11 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
  * Extra protocol handlers: xdg-decoration, session lock, drm lease,
  * image capture, idle inhibit, and seat selection (clipboard).
  */
-void check_idle_inhibitor(struct wlr_surface *exclude);
 void handle_xdg_decoration_destroy(struct wl_listener *listener, void *data);
 void handle_new_xdg_decoration(struct wl_listener *listener, void *data);
-void handle_new_idle_inhibitor(struct wl_listener *listener, void *data);
 void handle_session_lock_new_surface(struct wl_listener *listener, void *data);
 void handle_session_lock_surface_commit(struct wl_listener *listener,
 										void *data);
-void handle_idle_inhibitor_destroy(struct wl_listener *listener, void *data);
 bool session_lock_focus_missing(void);
 void session_lock_focus_restore(void);
 void session_lock_cleanup(SessionLock *lock, int32_t unlock);
@@ -50,8 +47,6 @@ void apply_primary_selection(void);
 bool mango_global_filter(const struct wl_client *client,
 						 const struct wl_global *global, void *data);
 void handle_request_set_selection(struct wl_listener *listener, void *data);
-void check_keep_idle_inhibit(Client *c);
-int32_t idle_keep_inhibit(void *data);
 void handle_session_lock_unlock(struct wl_listener *listener, void *data);
 
 #endif

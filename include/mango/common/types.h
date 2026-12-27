@@ -78,7 +78,6 @@ struct wlr_ext_workspace_handle_v1;
 struct wlr_ext_workspace_manager_v1;
 struct wlr_foreign_toplevel_handle_v1;
 struct wlr_foreign_toplevel_manager_v1;
-struct wlr_idle_inhibit_manager_v1;
 struct wlr_idle_notifier_v1;
 struct wlr_input_device;
 struct wlr_input_method_keyboard_grab_v2;

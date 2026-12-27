@@ -1491,7 +1491,6 @@ void arrange(Monitor *m, bool want_animation, bool from_view) {
 
 	if (!server.start_drag_window) {
 		pointer_process_motion(0, NULL, 0, 0, 0, 0);
-		check_idle_inhibitor(NULL);
 	}
 
 	printstatus(IPC_WATCH_ARRANGGE);

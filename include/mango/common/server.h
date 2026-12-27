@@ -62,7 +62,6 @@ struct MangoServer {
 	struct wl_list fadeout_clients;
 	struct wl_list fadeout_layers;
 	struct wlr_idle_notifier_v1 *idle_notifier;
-	struct wlr_idle_inhibit_manager_v1 *idle_inhibit_manager;
 	struct wlr_layer_shell_v1 *layer_shell;
 	struct wlr_output_manager_v1 *output_manager;
 	struct wlr_virtual_keyboard_manager_v1 *virtual_keyboard_manager;
@@ -190,7 +189,6 @@ struct MangoServer {
 
 	/* Cursor hiding / input keep-alive */
 	struct wl_event_source *hide_cursor_source;
-	struct wl_event_source *keep_idle_inhibit_source;
 
 	/* Key mode / IPC print-status signal */
 	KeyMode key_mode;
@@ -206,7 +204,6 @@ struct MangoServer {
 	struct wl_listener gpu_reset_listener;
 	struct wl_event_source *recreate_renderer_source;
 	struct wl_listener layout_change_listener;
-	struct wl_listener new_idle_inhibitor_listener;
 	struct wl_listener new_input_device_listener;
 	struct wl_listener new_virtual_keyboard_listener;
 	struct wl_listener new_virtual_pointer_listener;

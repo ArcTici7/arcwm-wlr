@@ -40,7 +40,6 @@ struct LastCursor {
 	int32_t hotspot_y;
 };
 
-void toggle_hotarea(int32_t x_root, int32_t y_root);
 void // Mouse scroll wheel event
 handle_cursor_axis(struct wl_listener *listener, void *data);
 void // Mouse button event
