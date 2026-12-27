@@ -274,6 +274,8 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 	if (bar)
 		*bar = NULL;
 
+	Monitor *cm = monitor_at_point(x, y);
+
 	for (layer = NUM_LAYERS - 1; layer >= 0; layer--) {
 		if (layer == LyrFadeOut)
 			continue;
@@ -287,7 +289,6 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 
 		MangoSceneNode *data = mango_scene_node_find(node);
 
-		Monitor *cm = monitor_at_point(x, y);
 		if (cm && cm->special_dim_rect && cm->special_dim_rect->node.enabled &&
 			node == &cm->special_dim_rect->node) {
 			c = NULL;

@@ -67,87 +67,11 @@ static KeyBinding default_key_bindings[] = {
 	CHVT(1), CHVT(2), CHVT(3), CHVT(4),	 CHVT(5),  CHVT(6),
 	CHVT(7), CHVT(8), CHVT(9), CHVT(10), CHVT(11), CHVT(12)};
 
-static bool parse_conf_stream(Config *config, FILE *file,
-							  const char *full_path);
-static ConfigFileFormat detect_config_format(const char *full_path, FILE *file);
 static bool resolve_config_path(const char *file_path, char *full_path,
 								size_t size);
 static void resolve_keybinding_layout(struct xkb_keymap *keymap,
 									  KeyBinding *binding);
 static void resolve_bindings_to_configured_layouts(Config *config);
-
-bool parse_config_line(Config *config, const char *line, int line_number) {
-	char processed_line[512];
-	strncpy(processed_line, line, sizeof(processed_line) - 1);
-	processed_line[sizeof(processed_line) - 1] = '\0';
-
-	remove_comment(processed_line);
-
-	char key[256], value[256];
-	if (sscanf(processed_line, "%255[^=]=%255[^\n]", key, value) != 2) {
-		mango_error(false, WLR_ERROR,
-					"Invalid line format: \033[1m\033[31m%s\033[0m\n", line);
-		return false;
-	}
-
-	char *equals = strchr(processed_line, '=');
-	if (equals && strcspn(equals + 1, "\n") >= sizeof(value)) {
-		mango_error(false, WLR_ERROR,
-					"Configuration value exceeds %zu bytes: "
-					"\033[1m\033[31m%s\033[0m\n",
-					sizeof(value) - 1, line);
-		return false;
-	}
-
-	trim_whitespace(key);
-	trim_whitespace(value);
-	strip_quotes(value);
-
-	return apply_option_expanded(config, key, value, line_number);
-}
-
-static bool parse_conf_stream(Config *config, FILE *file,
-							  const char *full_path) {
-	char line[512];
-	bool parse_correct = true;
-	uint32_t line_count = 0;
-
-	while (fgets(line, sizeof(line), file)) {
-		line_count++;
-		if (line[0] == '#' || line[0] == '\n')
-			continue;
-
-		if (!parse_config_line(config, line, line_count)) {
-			parse_correct = false;
-			report_config_line_error(full_path, line_count, line);
-		}
-	}
-
-	return parse_correct;
-}
-
-static ConfigFileFormat detect_config_format(const char *full_path,
-											 FILE *file) {
-	const char *dot = strrchr(full_path, '.');
-	if (dot != NULL && strcasecmp(dot, ".toml") == 0)
-		return CONFIG_FORMAT_TOML;
-	if (dot != NULL && strcasecmp(dot, ".conf") == 0)
-		return CONFIG_FORMAT_CONF;
-
-	int c;
-	while ((c = fgetc(file)) != EOF) {
-		if (c == '#') {
-			while ((c = fgetc(file)) != EOF && c != '\n')
-				;
-			continue;
-		}
-		if (isspace(c))
-			continue;
-		ungetc(c, file);
-		return c == '[' ? CONFIG_FORMAT_TOML : CONFIG_FORMAT_CONF;
-	}
-	return CONFIG_FORMAT_CONF;
-}
 
 static bool resolve_config_path(const char *file_path, char *full_path,
 								size_t size) {

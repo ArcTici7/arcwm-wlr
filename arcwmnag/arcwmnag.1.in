@@ -1,12 +1,12 @@
 .TH "arcwmnag" "1" "2026-10-04" "arcwmnag @VERSION@" "arcwmnag manual"
 .SH NAME
-arcwmnag \- show a nag/notification bar on the mango Wayland compositor
+arcwmnag \- show a nag/notification bar on the arcwm Wayland compositor
 .SH SYNOPSIS
 \fBarcwmnag\fR [\fIoptions\fR]
 .br
 \fBarcwmnag\fR \-\-help | \-h
 .SH DESCRIPTION
-\fBarcwmnag\fR connects to a running \fBmango\fR(1) compositor and displays a
+\fBarcwmnag\fR connects to a running \fBarcwm\fR(1) compositor and displays a
 single nag bar on a layer surface. It is used to surface messages such as
 configuration errors (see the compositor's config error nag) and can also be
 invoked directly to show custom notifications. The bar is anchored to the top

@@ -178,6 +178,12 @@ static void nag_run_action(struct nag_button *button) {
 				_exit(EXIT_FAILURE);
 			}
 			FILE *f = fdopen(fd, "w");
+			if (!f) {
+				close(fd);
+				unlink(script);
+				execlp("sh", "sh", "-c", button->action, (char *)NULL);
+				_exit(EXIT_FAILURE);
+			}
 			fprintf(f, "#!/bin/sh\nrm -f %s\n%s\n", script, button->action);
 			fchmod(fd, S_IRUSR | S_IWUSR | S_IXUSR);
 			fclose(f);
@@ -678,21 +684,23 @@ static void nag_compute_layout(int cairo_width) {
 
 	int max_height = nag_text_height(nag.message) + padding * 2;
 
-	for (size_t i = 0; i < nag.buttons_len; i++) {
-		struct nag_button *button = nag.buttons[i];
+	if (nag.buttons_len > 0) {
 		cairo_surface_t *surface =
 			cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 1, 1);
 		cairo_t *cr = cairo_create(surface);
-		PangoLayout *layout = nag_layout(cr, button->text, 0);
-		int text_w = 0, text_h = 0;
-		pango_layout_get_pixel_size(layout, &text_w, &text_h);
-		g_object_unref(layout);
+		for (size_t i = 0; i < nag.buttons_len; i++) {
+			struct nag_button *button = nag.buttons[i];
+			PangoLayout *layout = nag_layout(cr, button->text, 0);
+			int text_w = 0, text_h = 0;
+			pango_layout_get_pixel_size(layout, &text_w, &text_h);
+			g_object_unref(layout);
+
+			int ideal = text_h + button_padding * 2 + button_border * 2 + border * 2;
+			if (ideal > max_height)
+				max_height = ideal;
+		}
 		cairo_destroy(cr);
 		cairo_surface_destroy(surface);
-
-		int ideal = text_h + button_padding * 2 + button_border * 2 + border * 2;
-		if (ideal > max_height)
-			max_height = ideal;
 	}
 
 	nag.height = max_height;
@@ -731,13 +739,15 @@ static void nag_render(void) {
 	cairo_set_source_rgba(cr, r, g, b, a);
 	cairo_paint(cr);
 
+	PangoLayout **btn_layouts =
+		nag.buttons_len ? calloc(nag.buttons_len, sizeof(*btn_layouts)) : NULL;
+	int *btn_tw = nag.buttons_len ? calloc(nag.buttons_len, sizeof(*btn_tw)) : NULL;
+	int *btn_th = nag.buttons_len ? calloc(nag.buttons_len, sizeof(*btn_th)) : NULL;
 	int buttons_total = 0;
 	for (size_t i = 0; i < nag.buttons_len; i++) {
-		PangoLayout *tl = nag_layout(cr, nag.buttons[i]->text, 0);
-		int tw = 0, th = 0;
-		pango_layout_get_pixel_size(tl, &tw, &th);
-		g_object_unref(tl);
-		buttons_total += tw + button_padding * 2 + button_border * 2;
+		btn_layouts[i] = nag_layout(cr, nag.buttons[i]->text, 0);
+		pango_layout_get_pixel_size(btn_layouts[i], &btn_tw[i], &btn_th[i]);
+		buttons_total += btn_tw[i] + button_padding * 2 + button_border * 2;
 	}
 	if (nag.buttons_len > 1)
 		buttons_total += (int)(nag.buttons_len - 1) * button_gap;
@@ -773,9 +783,8 @@ static void nag_render(void) {
 	for (size_t i = 0; i < nag.buttons_len; i++) {
 		struct nag_button *button = nag.buttons[i];
 
-		layout = nag_layout(cr, button->text, 0);
-		pango_layout_get_pixel_size(layout, &text_w, &text_h);
-		g_object_unref(layout);
+		text_w = btn_tw[i];
+		text_h = btn_th[i];
 
 		button->x = x - button_border - text_w - button_padding * 2 + 1;
 		button->width = text_w + button_padding * 2;
@@ -801,14 +810,16 @@ static void nag_render(void) {
 
 		rgba_to_cairo(nag.type->button_text, &r, &g, &b, &a);
 		cairo_set_source_rgba(cr, r, g, b, a);
-		layout = nag_layout(cr, button->text, 0);
 		cairo_move_to(cr, button->x + button_padding,
 					  button->y + button_padding);
-		pango_cairo_show_layout(cr, layout);
-		g_object_unref(layout);
+		pango_cairo_show_layout(cr, btn_layouts[i]);
+		g_object_unref(btn_layouts[i]);
 
 		x = button->outer_x - button_gap;
 	}
+	free(btn_layouts);
+	free(btn_tw);
+	free(btn_th);
 
 	rgba_to_cairo(nag.type->border_bottom, &r, &g, &b, &a);
 	cairo_set_source_rgba(cr, r, g, b, a);

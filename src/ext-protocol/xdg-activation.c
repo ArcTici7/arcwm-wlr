@@ -123,8 +123,3 @@ const char *xdg_activation_v1_export_token(void) {
 
 	return wlr_xdg_activation_token_v1_get_name(wlr_token);
 }
-
-static struct wlr_xdg_activation_v1 *activation;
-static struct wl_listener activation_request_activate_listener;
-static struct wl_listener activation_new_token_listener;
-static struct wl_listener activation_destroy_listener;

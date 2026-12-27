@@ -76,6 +76,17 @@ int32_t regex_match(const char *pattern, const char *str) {
 		return 0;
 	}
 
+	int has_meta = 0;
+	for (const unsigned char *p = (const unsigned char *)pattern; *p; p++) {
+		if (*p >= 0x80 || strchr(".^$*+?()[]{}\\|", *p)) {
+			has_meta = 1;
+			break;
+		}
+	}
+	if (!has_meta) {
+		return strstr(str, pattern) != NULL;
+	}
+
 	pcre2_code *re = pcre2_compile((PCRE2_SPTR)pattern, PCRE2_ZERO_TERMINATED,
 								   PCRE2_UTF, // Enables UTF-8 support.
 								   &errnum, &erroffset, NULL);

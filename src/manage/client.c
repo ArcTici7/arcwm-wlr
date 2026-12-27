@@ -1543,7 +1543,7 @@ Client *get_focused_stack_client(Client *sc, Client *custom_focus_client) {
 	Client *fc = custom_focus_client ? custom_focus_client
 									 : server.selected_monitor->sel;
 
-	if (fc->isfloating || sc->isfloating)
+	if (!fc || fc->isfloating || sc->isfloating)
 		return sc;
 
 	bool is_dwindle = false;
@@ -1610,6 +1610,7 @@ void reset_fixed_rule_properties(Client *c) {
 	c->vrr_only_fullscreen = 0;
 	c->force_render = 0;
 	c->activation_bypass = 0;
+	c->max_fps = 0;
 	c->no_blur = 0;
 	c->allow_shortcuts_inhibit = SHORTCUTS_INHIBIT_ENABLE;
 	c->focused_opacity = config.focused_opacity;
@@ -1641,6 +1642,7 @@ void apply_fixed_rule_properties(Client *c, const ConfigWinRule *r) {
 	APPLY_INT_PROP(c, r, vrr_only_fullscreen);
 	APPLY_INT_PROP(c, r, force_render);
 	APPLY_INT_PROP(c, r, activation_bypass);
+	APPLY_INT_PROP(c, r, max_fps);
 	APPLY_INT_PROP(c, r, no_blur);
 	APPLY_INT_PROP(c, r, allow_shortcuts_inhibit);
 
@@ -1812,11 +1814,11 @@ void client_set_rules(Client *c, Monitor **rule_mon, uint32_t *rule_tags) {
 
 		if (r->width > 1)
 			c->float_geom.width = r->width;
-		else if (r->width > 0 && r->width <= 1)
+		else if (mon && r->width > 0 && r->width <= 1)
 			c->float_geom.width = round(mon->m.width * r->width);
 		if (r->height > 1)
 			c->float_geom.height = r->height;
-		else if (r->height > 0 && r->height <= 1)
+		else if (mon && r->height > 0 && r->height <= 1)
 			c->float_geom.height = round(mon->m.height * r->height);
 
 		if (r->width > 0 || r->height > 0) {
@@ -2456,7 +2458,8 @@ void handle_client_map(struct wl_listener *listener, void *data) {
 	c->image_capture_scene = wlr_scene_create();
 	c->ext_foreign_toplevel = wlr_ext_foreign_toplevel_handle_v1_create(
 		server.foreign_toplevel_list, &foreign_toplevel_state);
-	c->ext_foreign_toplevel->data = c;
+	if (c->ext_foreign_toplevel)
+		c->ext_foreign_toplevel->data = c;
 
 	if (client_is_x11(c)) {
 		c->image_capture_scene_surface = wlr_scene_surface_create(

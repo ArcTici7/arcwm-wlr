@@ -2154,9 +2154,6 @@ void resize(Client *c, struct wlr_box geo, ResizeOpts opts) {
 	if (!c || !c->mon || !client_surface(c)->mapped)
 		return;
 
-	if (!c->mon)
-		return;
-
 	c->need_output_flush = true;
 	c->dirty = true;
 

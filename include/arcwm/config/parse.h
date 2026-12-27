@@ -761,7 +761,6 @@ void run_exec_once();
 
 bool parse_option(Config *config, char *key, char *value, int line_number);
 
-bool parse_config_line(Config *config, const char *line, int line_number);
 
 bool parse_config_file(Config *config, const char *file_path, bool must_exist);
 char **config_get_file_paths(int *count);

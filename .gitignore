@@ -2,10 +2,10 @@
 /.vscode
 /result
 /build
-/mango-wlonly
-config.h
-/mango
-mango.o
+/arcwm
+/arctl
+/arcwmnag
+/build*
 util.o
 *-protocol.h
 *-protocol.c

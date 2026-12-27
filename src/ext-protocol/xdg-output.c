@@ -398,9 +398,6 @@ void xdg_output_init(void) {
 		wlr_log(WLR_ERROR, "failed to create zxdg_output_manager_v1 global");
 }
 
-static struct wl_global *xdg_output_global;
-static struct wl_list xdg_outputs;
-
 static const struct zxdg_output_v1_interface xdg_output_impl = {
 	.destroy = handle_xdg_output_destroy,
 };

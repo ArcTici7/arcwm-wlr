@@ -26,6 +26,7 @@
 #include "arcwm/layout/arrange.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
+#include "arcwm/manage/throttle.h"
 #include "wlr/util/box.h"
 #include <fcntl.h>
 #include <getopt.h>
@@ -227,6 +228,7 @@ void cleanup(void) {
 	ipc_cleanup();
 	config_watcher_destroy();
 	config_error_nag_destroy();
+	throttle_finish();
 	cleanup_listeners();
 #ifdef XWAYLAND
 	wlr_xwayland_destroy(server.xwayland);
@@ -444,7 +446,7 @@ void run(char *startup_cmd, int readiness_fd) {
 }
 
 void setup(void) {
-	setenv("XDG_CURRENT_DESKTOP", "mango", 1);
+	setenv("XDG_CURRENT_DESKTOP", "arcwm", 1);
 	setenv("_JAVA_AWT_WM_NONREPARENTING", "1", 1);
 
 	parse_config();
@@ -599,6 +601,7 @@ void setup(void) {
 	 * without compositor approval, see the setsel() function. */
 	server.compositor =
 		wlr_compositor_create(server.display, 6, server.renderer);
+	throttle_init();
 	wlr_export_dmabuf_manager_v1_create(server.display);
 	wlr_screencopy_manager_v1_create(server.display);
 	wlr_ext_output_image_capture_source_manager_v1_create(server.display, 1);
@@ -895,7 +898,7 @@ int32_t main(int32_t argc, char *argv[]) {
 		} else if (c == 'd') {
 			server.cli_debug_log = true;
 		} else if (c == 'v') {
-			printf("mango " VERSION "\n");
+			printf("arcwm " VERSION "\n");
 			return EXIT_SUCCESS;
 		} else if (c == 'c') {
 			snprintf(server.cli_config_path, sizeof(server.cli_config_path),
@@ -929,10 +932,10 @@ int32_t main(int32_t argc, char *argv[]) {
 	cleanup();
 	return EXIT_SUCCESS;
 usage:
-	printf("Usage: mango [OPTIONS]\n"
+	printf("Usage: arcwm [OPTIONS]\n"
 		   "\n"
 		   "Options:\n"
-		   "  -v             Show mango version\n"
+		   "  -v             Show arcwm version\n"
 		   "  -d             Enable debug log\n"
 		   "  -c <file>      Use custom configuration file\n"
 		   "  -s <command>   Execute startup command\n"

@@ -581,8 +581,9 @@ cJSON *build_client_json(Client *c) {
 
 	cJSON_AddNumberToObject(obj, "id", c->id);
 	cJSON_AddNumberToObject(obj, "pid", c->pid);
-	cJSON_AddStringToObject(obj, "foreign_toplevel_id",
-							c->ext_foreign_toplevel->identifier);
+	if (c->ext_foreign_toplevel && c->ext_foreign_toplevel->identifier)
+		cJSON_AddStringToObject(obj, "foreign_toplevel_id",
+								c->ext_foreign_toplevel->identifier);
 	cJSON_AddStringToObject(obj, "title", client_get_title(c));
 	cJSON_AddStringToObject(obj, "appid", client_get_appid(c));
 	cJSON_AddStringToObject(obj, "monitor", client_output_name(c));
@@ -833,6 +834,8 @@ void handle_command(int client_fd, const char *cmd_raw) {
 				}
 			}
 			if (gi < 0) {
+				if (group_count >= 64)
+					continue;
 				gi = group_count++;
 				groups[gi].group = grp;
 				snprintf(groups[gi].name, sizeof(groups[gi].name), "%s",
@@ -960,9 +963,15 @@ void handle_command(int client_fd, const char *cmd_raw) {
 			arg.tc = client_by_id((uint32_t)client_id);
 			if (!arg.tc && func == focus_by_id)
 				arg.tc = client_by_id_all((uint32_t)client_id);
-			if (arg.tc == NULL)
-				return send_static_json(client_fd,
-										"{\"error\":\"no client found\"}\n");
+			if (arg.tc == NULL) {
+				send_static_json(client_fd,
+								 "{\"error\":\"no client found\"}\n");
+				free(arg.v);
+				free(arg.v2);
+				free(arg.v3);
+				free(dispatch_copy);
+				return;
+			}
 		}
 
 		if (func) {
@@ -1040,7 +1049,7 @@ bool handle_watch_command(int fd, const char *cmd,
 	} else if (strcmp(cmd, "watch last_open_surface") == 0 ||
 			   strncmp(cmd, "watch last_open_surface ", 24) == 0) {
 		type = IPC_WATCH_LAST_OPEN_SURFACE;
-		if (cmd[24] != '\0') { // has argument after the space
+		if (cmd[23] != '\0') { // has argument after the space
 			arg = cmd + 24;
 		} else {
 			arg = NULL; // default to selected_monitor

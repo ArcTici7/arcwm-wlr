@@ -1008,6 +1008,7 @@ void handle_output_destroy(struct wl_listener *listener, void *data) {
 
 	wlr_color_transform_unref(m->icc_transform);
 	m->icc_transform = NULL;
+	arcwm_gaming_remove_output(m);
 	wlr_output_state_finish(&m->pending);
 	free(m->pertag);
 	free(m);
@@ -1078,7 +1079,7 @@ void handle_output_request_state(struct wl_listener *listener, void *data) {
 	Monitor *m = wl_container_of(listener, m, request_state);
 	const struct wlr_output_event_request_state *event = data;
 
-	if (event->state->committed == WLR_OUTPUT_STATE_MODE) {
+	if (event->state->committed & WLR_OUTPUT_STATE_MODE) {
 
 		switch (event->state->mode_type) {
 		case WLR_OUTPUT_STATE_MODE_FIXED:
@@ -1513,7 +1514,7 @@ void check_vrr_enable(Client *c) {
 		return;
 	}
 
-	if (!c)
+	if (!c || !c->mon)
 		return;
 
 	if (VISIBLEON(c, c->mon) && c->vrr_only_fullscreen && c->isfullscreen &&

@@ -47,13 +47,7 @@ seat_device_provides_capability(const struct wlr_input_device *device,
 								uint32_t capability) {
 	switch (device->type) {
 	case WLR_INPUT_DEVICE_POINTER:
-	case WLR_INPUT_DEVICE_TABLET:
 		return capability == WL_SEAT_CAPABILITY_POINTER;
-	case WLR_INPUT_DEVICE_TOUCH:
-		if (capability == WL_SEAT_CAPABILITY_TOUCH)
-			return config.touch_enable != 0;
-		return capability == WL_SEAT_CAPABILITY_POINTER &&
-			   config.touch_enable && config.touch_enable_mouse_emulation;
 	case WLR_INPUT_DEVICE_KEYBOARD:
 		return capability == WL_SEAT_CAPABILITY_KEYBOARD;
 	default:
@@ -77,16 +71,10 @@ void update_seat_capabilities(void) {
 	if (!server.seat)
 		return;
 
-	/*
-	 * seat_has_capability() is also influenced by config.touch_enable and
-	 * config.touch_enable_mouse_emulation, so reload_config() re-runs this.
-	 */
 	if (seat_has_capability(WL_SEAT_CAPABILITY_POINTER))
 		caps |= WL_SEAT_CAPABILITY_POINTER;
 	if (seat_has_capability(WL_SEAT_CAPABILITY_KEYBOARD))
 		caps |= WL_SEAT_CAPABILITY_KEYBOARD;
-	if (seat_has_capability(WL_SEAT_CAPABILITY_TOUCH))
-		caps |= WL_SEAT_CAPABILITY_TOUCH;
 	wlr_seat_set_capabilities(server.seat, caps);
 }
 

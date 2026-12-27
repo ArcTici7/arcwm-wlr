@@ -15,7 +15,7 @@ wl_protocol_dir + '/stable/xdg-shell/xdg-shell.xml',
 wl_protocol_dir + '/unstable/pointer-constraints/pointer-constraints-unstable-v1.xml',
 wl_protocol_dir + '/unstable/xdg-output/xdg-output-unstable-v1.xml',
 wl_protocol_dir + '/staging/cursor-shape/cursor-shape-v1.xml',
-	wl_protocol_dir + '/stable/tablet/tablet-v2.xml',
+	wl_protocol_dir + '/stable/tablet/tablet-v2.xml', # required by cursor-shape-v1
 	wl_protocol_dir + '/staging/ext-image-copy-capture/ext-image-copy-capture-v1.xml',
 	wl_protocol_dir + '/staging/ext-image-capture-source/ext-image-capture-source-v1.xml',
 	wl_protocol_dir + '/staging/ext-foreign-toplevel-list/ext-foreign-toplevel-list-v1.xml',

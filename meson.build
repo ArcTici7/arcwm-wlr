@@ -1,5 +1,5 @@
 project('arcwm', ['c'],
-  version : '0.19.22',
+  version : '0.1.0',
 )
 
 subdir('protocols')
@@ -68,16 +68,13 @@ endif
 
 # define compilation args
 c_args = [
-  '-g',
-  '-O2',
-  '-U_FORTIFY_SOURCE',
   '-Wno-unused-function',
   '-Wno-unused-parameter',
   '-Wno-unused-result',
   '-DWLR_USE_UNSTABLE',
   '-D_POSIX_C_SOURCE=200809L',
   '-DVERSION="@0@"'.format(version_with_hash),
-  '-DSYSCONFDIR="@0@"'.format('/etc'),
+  '-DSYSCONFDIR="@0@"'.format(sysconfdir.startswith('/') ? sysconfdir : join_paths(prefix, sysconfdir)),
 ]
 
 if libscenefx_dep.found()
@@ -156,29 +153,10 @@ wayland_scanner_private_code = generator(
 # use generator in arctl target
 executable('arctl',
   'arctl/arctl.c',
-  'src/config/error_store.c',
-  'src/common/log.c',
-  'src/common/util.c',
-
-  wayland_sources,
-
-  include_directories : arcwm_inc,
-
-  dependencies: [
-    libwayland_client_dep,
-    wlroots_dep,
-    pcre2_dep,
-  ],
-
   install: true,
-
   c_args: [
-    '-g',
-    '-O2',
-    '-U_FORTIFY_SOURCE',
     '-Wno-unused-function',
     '-Wno-unused-parameter',
-    '-DWLR_USE_UNSTABLE',
     '-D_POSIX_C_SOURCE=200809L',
   ],
 )
@@ -226,9 +204,6 @@ executable('arcwmnag',
   install: true,
 
   c_args: [
-    '-g',
-    '-O2',
-    '-U_FORTIFY_SOURCE',
     '-Wno-unused-function',
     '-Wno-unused-parameter',
     '-DWLR_USE_UNSTABLE',
@@ -245,7 +220,7 @@ install_data('assets/config.toml', install_dir : join_paths(sysconfdir, 'arcwm')
 
 # Ship arcwm-session.target so that systemd user services declaring
 # WantedBy=graphical-session.target (portals, panels, ...) are started together
-# with the session. mango activates the target itself, see
+# with the session. arcwm activates the target itself, see
 # set_activation_env() in src/main.c
 install_data('assets/arcwm-session.target',
   install_dir : join_paths(prefix, 'lib/systemd/user'))

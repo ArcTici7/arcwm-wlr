@@ -7,7 +7,6 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-#include "arcwm/common/log.h"
 
 static void usage(void) {
 	printf("Usage: arctl <command> [args...]\n\n");
@@ -40,6 +39,9 @@ static void usage(void) {
 		   "layouts\n");
 	printf(
 		"  get tags <monitor>                       List tags for a monitor\n");
+	printf("  get scanout                              Show direct scanout telemetry\n");
+	printf("  get tearing                              Show tearing telemetry\n");
+	printf("  get gaming                               Show combined gaming telemetry\n");
 	printf("  dispatch <func>[,arg...] [client,<id>]   Call a compositor "
 		   "function\n");
 	printf("     <func> and arguments are separated by commas.\n");
@@ -87,18 +89,18 @@ int main(int argc, char *argv[]) {
 	}
 
 	if (argc < 2) {
-		mango_error(false, WLR_INFO,
-					"Usage: arctl <command> [args...]\n"
-					"  get <type> ...      one-shot request\n"
-					"  watch <type> ...    persistent stream\n");
+		fprintf(stderr,
+				"Usage: arctl <command> [args...]\n"
+				"  get <type> ...      one-shot request\n"
+				"  watch <type> ...    persistent stream\n");
 		return EXIT_FAILURE;
 	}
 
 	const char *socket_path = getenv("MANGO_INSTANCE_SIGNATURE");
 	if (!socket_path) {
-		mango_error(false, WLR_ERROR,
-					"MANGO_INSTANCE_SIGNATURE is not set. Did you run "
-					"'arctl' in mango?\n");
+		fprintf(stderr,
+				"MANGO_INSTANCE_SIGNATURE is not set. Did you run "
+				"'arctl' in arcwm?\n");
 		return EXIT_FAILURE;
 	}
 
@@ -108,6 +110,11 @@ int main(int argc, char *argv[]) {
 		return EXIT_FAILURE;
 	}
 
+	if (strlen(socket_path) >= sizeof(((struct sockaddr_un *)0)->sun_path)) {
+		fprintf(stderr, "IPC socket path too long.\n");
+		close(sock);
+		return EXIT_FAILURE;
+	}
 	struct sockaddr_un addr = {.sun_family = AF_UNIX};
 	strncpy(addr.sun_path, socket_path, sizeof(addr.sun_path) - 1);
 
@@ -123,7 +130,7 @@ int main(int argc, char *argv[]) {
 		int n = snprintf(cmd + offset, sizeof(cmd) - offset, "%s%s", argv[i],
 						 (i == argc - 1) ? "" : " ");
 		if (n < 0 || n >= (int)(sizeof(cmd) - offset)) {
-			mango_error(false, WLR_ERROR, "command too long.\n");
+			fprintf(stderr, "command too long.\n");
 			close(sock);
 			return EXIT_FAILURE;
 		}
@@ -132,7 +139,7 @@ int main(int argc, char *argv[]) {
 
 	int n = snprintf(cmd + offset, sizeof(cmd) - offset, "\n");
 	if (n < 0 || n >= (int)(sizeof(cmd) - offset)) {
-		mango_error(false, WLR_ERROR, "command too long to append newline.\n");
+		fprintf(stderr, "command too long to append newline.\n");
 		close(sock);
 		return EXIT_FAILURE;
 	}

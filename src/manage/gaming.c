@@ -75,6 +75,17 @@ void arcwm_gaming_update_output(struct Monitor *m, bool direct_scanout,
 	st->held_surface_count = throttle_held_count();
 }
 
+void arcwm_gaming_remove_output(struct Monitor *m) {
+	if (!m)
+		return;
+	for (int i = 0; i < MAX_GAMING_OUTPUTS; i++) {
+		if (g_slots[i].mon == m) {
+			memset(&g_slots[i], 0, sizeof(g_slots[i]));
+			return;
+		}
+	}
+}
+
 int arctl_format_gaming_json(struct Monitor *m, char *buf, size_t len) {
 	if (!m || !buf || len == 0)
 		return -1;

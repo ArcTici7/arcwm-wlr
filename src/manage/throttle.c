@@ -34,6 +34,7 @@ static struct wl_list surfaces;
 static struct wl_listener new_surface_listener;
 static struct wl_event_source *timer;
 static bool timer_armed;
+static bool initialized;
 
 static int64_t now_ns(void) {
 	struct timespec t;
@@ -146,7 +147,7 @@ static void throttle_handle_new_surface(struct wl_listener *listener,
 }
 
 void throttle_flush_client(Client *c) {
-	if (!c || !surfaces.next)
+	if (!c || !initialized)
 		return;
 	struct wlr_surface *root = client_surface(c);
 	if (!root)
@@ -161,15 +162,20 @@ void throttle_flush_client(Client *c) {
 }
 
 void throttle_init(void) {
+	if (initialized)
+		return;
 	wl_list_init(&surfaces);
 	timer = wl_event_loop_add_timer(server.event_loop, throttle_handle_timer,
 									NULL);
 	new_surface_listener.notify = throttle_handle_new_surface;
 	wl_signal_add(&server.compositor->events.new_surface,
 				  &new_surface_listener);
+	initialized = true;
 }
 
 void throttle_finish(void) {
+	if (!initialized)
+		return;
 	struct paced_surface *p, *tmp;
 	wl_list_for_each_safe(p, tmp, &surfaces, link) {
 		while (p->count > 0)
@@ -182,10 +188,11 @@ void throttle_finish(void) {
 		timer = NULL;
 	}
 	timer_armed = false;
+	initialized = false;
 }
 
 int32_t throttle_held_count(void) {
-	if (!surfaces.next)
+	if (!initialized)
 		return 0;
 	int32_t total = 0;
 	struct paced_surface *p;
