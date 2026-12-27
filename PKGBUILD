@@ -2,7 +2,7 @@
 pkgname=arcwm
 pkgver=0.1.0
 pkgrel=1
-pkgdesc='Lean dwindle-only Wayland compositor forked from MangoWM 0.19.22'
+pkgdesc='Lean dwindle-only Wayland compositor (x86-64-v3) forked from MangoWM 0.19.22'
 arch=('x86_64')
 url='https://github.com/ArcTici7/arcwm-wlr'
 license=('GPL-3.0-or-later')
@@ -42,34 +42,39 @@ source=(
 sha256sums=('SKIP' 'SKIP' 'SKIP')
 
 build() {
-export CFLAGS="${CFLAGS/-march=x86-64/} -march=x86-64-v3 -mtune=generic"
-export CXXFLAGS="${CXXFLAGS/-march=x86-64/} -march=x86-64-v3 -mtune=generic"
+  export CFLAGS="${CFLAGS/-march=x86-64/} -march=x86-64-v3 -mtune=generic"
+  export CXXFLAGS="${CXXFLAGS/-march=x86-64/} -march=x86-64-v3 -mtune=generic"
 
   local deps_prefix="$srcdir/deps"
+  local priv_libdir="/usr/lib/arcwm"
 
-  # 1. Static pinned wlroots 0.20.2
+  # 1. Pinned wlroots 0.20.2 (private shared lib bundled into /usr/lib/arcwm)
   meson setup "$srcdir/build-wlroots" "$srcdir/wlroots-0.20.2" \
     --prefix="$deps_prefix" --libdir=lib \
     --buildtype=release \
-    --default-library=static -Dwerror=false \
+    --default-library=shared \
+    -Dwerror=false \
     -Dexamples=false -Dbackends=drm,libinput,x11 \
     -Drenderers=gles2 -Dxwayland=enabled
   meson compile -C "$srcdir/build-wlroots"
   meson install -C "$srcdir/build-wlroots"
 
-  # 2. Static pinned scenefx 0.5
+  # 2. Pinned scenefx 0.5 (private shared lib linked against pinned wlroots)
   PKG_CONFIG_PATH="$deps_prefix/lib/pkgconfig" \
+  LDFLAGS="$LDFLAGS -Wl,-rpath,$priv_libdir" \
   meson setup "$srcdir/build-scenefx" "$srcdir/scenefx-0.5" \
     --prefix="$deps_prefix" --libdir=lib \
     --buildtype=release \
-    --default-library=static -Dwerror=false \
+    --default-library=shared \
+    -Dwerror=false \
     -Dexamples=false
   meson compile -C "$srcdir/build-scenefx"
   meson install -C "$srcdir/build-scenefx"
 
-  # 3. arcwm linked against the private static prefix
+  # 3. arcwm + arctl + arcwmnag using private rpath to /usr/lib/arcwm
   cd "$srcdir/$pkgname-wlr-$pkgver"
   PKG_CONFIG_PATH="$deps_prefix/lib/pkgconfig" \
+  LDFLAGS="$LDFLAGS -Wl,-rpath,$priv_libdir -Wl,-rpath-link,$deps_prefix/lib" \
   arch-meson build -Dxwayland=enabled
   meson compile -C build
 }
@@ -77,5 +82,10 @@ export CXXFLAGS="${CXXFLAGS/-march=x86-64/} -march=x86-64-v3 -mtune=generic"
 package() {
   cd "$srcdir/$pkgname-wlr-$pkgver"
   meson install -C build --destdir "$pkgdir"
+
+  install -d "$pkgdir/usr/lib/arcwm"
+  cp -P "$srcdir/deps/lib"/libwlroots-0.20.so* "$pkgdir/usr/lib/arcwm/"
+  cp -P "$srcdir/deps/lib"/libscenefx-0.5.so* "$pkgdir/usr/lib/arcwm/"
+
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
