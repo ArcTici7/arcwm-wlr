@@ -40,6 +40,9 @@ source=(
 sha256sums=('SKIP' 'SKIP' 'SKIP')
 
 build() {
+export CFLAGS="${CFLAGS/-march=x86-64/} -march=x86-64-v3 -mtune=generic"
+export CXXFLAGS="${CXXFLAGS/-march=x86-64/} -march=x86-64-v3 -mtune=generic"
+
   local deps_prefix="$srcdir/deps"
 
   # 1. Static pinned wlroots 0.20.2
