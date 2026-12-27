@@ -6,7 +6,6 @@
 #include <wlr/types/wlr_pointer_gestures_v1.h>
 #include <wlr/types/wlr_relative_pointer_v1.h>
 #include <wlr/types/wlr_seat.h>
-#include <wlr/types/wlr_tablet_v2.h>
 
 static bool seat_surface_is_overview_client(struct wlr_surface *surface) {
 	Client *client = NULL;
@@ -27,12 +26,6 @@ static bool seat_input_is_pointer_blocked(struct wlr_seat *seat) {
 			(server.selected_monitor->isoverview ||
 			 server.selected_monitor->is_ws_overview)) ||
 		   seat_pointer_focus_is_overview_client(seat);
-}
-
-static bool
-tablet_tool_focus_is_overview_client(struct wlr_tablet_v2_tablet_tool *tool) {
-	return tool && tool->focused_surface &&
-		   seat_surface_is_overview_client(tool->focused_surface);
 }
 
 void mango_seat_pointer_clear_focus(struct wlr_seat *seat) {
@@ -192,132 +185,6 @@ void mango_seat_touch_notify_clear_focus(struct wlr_seat *seat,
 										 uint32_t time_msec, int32_t touch_id) {
 	if (seat)
 		wlr_seat_touch_notify_clear_focus(seat, time_msec, touch_id);
-}
-
-bool mango_tablet_tool_notify_proximity_in(
-	struct wlr_tablet_v2_tablet_tool *tool, struct wlr_tablet_v2_tablet *tablet,
-	struct wlr_surface *surface) {
-	if (!tool || !tablet)
-		return false;
-
-	if (seat_surface_is_overview_client(surface)) {
-		if (tool->focused_surface)
-			wlr_tablet_v2_tablet_tool_notify_proximity_out(tool);
-		return false;
-	}
-
-	wlr_tablet_v2_tablet_tool_notify_proximity_in(tool, tablet, surface);
-	return true;
-}
-
-void mango_tablet_tool_notify_proximity_out(
-	struct wlr_tablet_v2_tablet_tool *tool) {
-	if (tool)
-		wlr_tablet_v2_tablet_tool_notify_proximity_out(tool);
-}
-
-bool mango_tablet_tool_notify_down(struct wlr_tablet_v2_tablet_tool *tool) {
-	if (!tool || tablet_tool_focus_is_overview_client(tool))
-		return false;
-	wlr_tablet_v2_tablet_tool_notify_down(tool);
-	return true;
-}
-
-void mango_tablet_tool_notify_up(struct wlr_tablet_v2_tablet_tool *tool) {
-	if (tool)
-		wlr_tablet_v2_tablet_tool_notify_up(tool);
-}
-
-void mango_tablet_tool_notify_motion(struct wlr_tablet_v2_tablet_tool *tool,
-									 double x, double y) {
-	if (tool && !tablet_tool_focus_is_overview_client(tool))
-		wlr_tablet_v2_tablet_tool_notify_motion(tool, x, y);
-}
-
-void mango_tablet_tool_notify_pressure(struct wlr_tablet_v2_tablet_tool *tool,
-									   double pressure) {
-	if (tool && !tablet_tool_focus_is_overview_client(tool))
-		wlr_tablet_v2_tablet_tool_notify_pressure(tool, pressure);
-}
-
-void mango_tablet_tool_notify_distance(struct wlr_tablet_v2_tablet_tool *tool,
-									   double distance) {
-	if (tool && !tablet_tool_focus_is_overview_client(tool))
-		wlr_tablet_v2_tablet_tool_notify_distance(tool, distance);
-}
-
-void mango_tablet_tool_notify_tilt(struct wlr_tablet_v2_tablet_tool *tool,
-								   double x, double y) {
-	if (tool && !tablet_tool_focus_is_overview_client(tool))
-		wlr_tablet_v2_tablet_tool_notify_tilt(tool, x, y);
-}
-
-void mango_tablet_tool_notify_rotation(struct wlr_tablet_v2_tablet_tool *tool,
-									   double degrees) {
-	if (tool && !tablet_tool_focus_is_overview_client(tool))
-		wlr_tablet_v2_tablet_tool_notify_rotation(tool, degrees);
-}
-
-void mango_tablet_tool_notify_slider(struct wlr_tablet_v2_tablet_tool *tool,
-									 double position) {
-	if (tool && !tablet_tool_focus_is_overview_client(tool))
-		wlr_tablet_v2_tablet_tool_notify_slider(tool, position);
-}
-
-void mango_tablet_tool_notify_wheel(struct wlr_tablet_v2_tablet_tool *tool,
-									double degrees, int32_t clicks) {
-	if (tool && !tablet_tool_focus_is_overview_client(tool))
-		wlr_tablet_v2_tablet_tool_notify_wheel(tool, degrees, clicks);
-}
-
-void mango_tablet_tool_notify_button(
-	struct wlr_tablet_v2_tablet_tool *tool, uint32_t button,
-	enum zwp_tablet_pad_v2_button_state state) {
-	if (tool && !tablet_tool_focus_is_overview_client(tool))
-		wlr_tablet_v2_tablet_tool_notify_button(tool, button, state);
-}
-
-uint32_t mango_tablet_pad_notify_enter(struct wlr_tablet_v2_tablet_pad *pad,
-									   struct wlr_tablet_v2_tablet *tablet,
-									   struct wlr_surface *surface) {
-	if (!pad || !tablet || seat_surface_is_overview_client(surface))
-		return 0;
-	return wlr_tablet_v2_tablet_pad_notify_enter(pad, tablet, surface);
-}
-
-uint32_t mango_tablet_pad_notify_leave(struct wlr_tablet_v2_tablet_pad *pad,
-									   struct wlr_surface *surface) {
-	if (!pad || !surface)
-		return 0;
-	return wlr_tablet_v2_tablet_pad_notify_leave(pad, surface);
-}
-
-void mango_tablet_pad_notify_button(struct wlr_tablet_v2_tablet_pad *pad,
-									size_t button, uint32_t time,
-									enum zwp_tablet_pad_v2_button_state state) {
-	if (pad && !seat_input_is_pointer_blocked(server.seat))
-		wlr_tablet_v2_tablet_pad_notify_button(pad, button, time, state);
-}
-
-void mango_tablet_pad_notify_strip(struct wlr_tablet_v2_tablet_pad *pad,
-								   uint32_t strip, double position, bool finger,
-								   uint32_t time) {
-	if (pad && !seat_input_is_pointer_blocked(server.seat))
-		wlr_tablet_v2_tablet_pad_notify_strip(pad, strip, position, finger,
-											  time);
-}
-
-void mango_tablet_pad_notify_ring(struct wlr_tablet_v2_tablet_pad *pad,
-								  uint32_t ring, double position, bool finger,
-								  uint32_t time) {
-	if (pad && !seat_input_is_pointer_blocked(server.seat))
-		wlr_tablet_v2_tablet_pad_notify_ring(pad, ring, position, finger, time);
-}
-
-void mango_tablet_pad_notify_mode(struct wlr_tablet_v2_tablet_pad *pad,
-								  size_t group, uint32_t mode, uint32_t time) {
-	if (pad && !seat_input_is_pointer_blocked(server.seat))
-		wlr_tablet_v2_tablet_pad_notify_mode(pad, group, mode, time);
 }
 
 void mango_pointer_gestures_send_swipe_begin(

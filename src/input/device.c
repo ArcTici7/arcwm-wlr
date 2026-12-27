@@ -1,19 +1,15 @@
+#include <wlr/types/wlr_seat.h>
 #include "mango/input/device.h"
 #include "mango/common/server.h"
 #include "mango/input/keyboard.h"
 #include "mango/input/pointer.h"
 #include "mango/input/switch.h"
-#include "mango/input/tablet.h"
-#include "mango/input/touch.h"
 #include <wlr/backend/libinput.h>
 #include <wlr/types/wlr_input_device.h>
 #include <wlr/types/wlr_keyboard.h>
 #include <wlr/types/wlr_keyboard_group.h>
 #include <wlr/types/wlr_pointer.h>
 #include <wlr/types/wlr_switch.h>
-#include <wlr/types/wlr_tablet_pad.h>
-#include <wlr/types/wlr_tablet_tool.h>
-#include <wlr/types/wlr_touch.h>
 
 void handle_input_device_destroy(struct wl_listener *listener, void *data) {
 	InputDevice *input_dev =
@@ -127,17 +123,8 @@ void handle_new_input_device(struct wl_listener *listener, void *data) {
 	case WLR_INPUT_DEVICE_KEYBOARD:
 		keyboard_create(wlr_keyboard_from_input_device(device));
 		break;
-	case WLR_INPUT_DEVICE_TABLET:
-		tablet_create(device);
-		break;
-	case WLR_INPUT_DEVICE_TABLET_PAD:
-		tablet_pad_create(device);
-		break;
 	case WLR_INPUT_DEVICE_POINTER:
 		pointer_create(wlr_pointer_from_input_device(device));
-		break;
-	case WLR_INPUT_DEVICE_TOUCH:
-		touch_create(wlr_touch_from_input_device(device));
 		break;
 	case WLR_INPUT_DEVICE_SWITCH:
 		switch_create(wlr_switch_from_input_device(device));

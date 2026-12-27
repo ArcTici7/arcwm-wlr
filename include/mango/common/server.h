@@ -112,20 +112,6 @@ struct MangoServer {
 	struct wl_list keyboard_shortcut_inhibitors;
 	uint32_t cursor_mode;
 
-	/* Touch / tablet */
-	struct wlr_tablet_manager_v2 *tablet_manager;
-	struct wl_list tablets;
-	struct wl_list tablet_pads;
-	struct wl_listener tablet_tool_axis_listener;
-	struct wl_listener tablet_tool_button_listener;
-	struct wl_listener tablet_tool_proximity_listener;
-	struct wl_listener tablet_tool_tip_listener;
-	struct wl_list touch_points;
-	struct wl_listener cursor_touch_down_listener;
-	struct wl_listener cursor_touch_up_listener;
-	struct wl_listener cursor_touch_cancel_listener;
-	struct wl_listener cursor_touch_motion_listener;
-	struct wl_listener cursor_touch_frame_listener;
 
 	/* Drag / resize */
 	Client *grab_client, *drop_client;

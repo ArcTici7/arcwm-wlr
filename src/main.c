@@ -21,7 +21,6 @@
 #include "mango/input/device.h"
 #include "mango/input/keyboard.h"
 #include "mango/input/pointer.h"
-#include "mango/input/tablet.h"
 #include "mango/input/trackpad.h"
 #include "mango/ipc/ipc.h"
 #include "mango/layout/arrange.h"
@@ -100,10 +99,6 @@
 #include <wlr/types/wlr_single_pixel_buffer_v1.h>
 #include <wlr/types/wlr_subcompositor.h>
 #include <wlr/types/wlr_switch.h>
-#include <wlr/types/wlr_tablet_pad.h>
-#include <wlr/types/wlr_tablet_tool.h>
-#include <wlr/types/wlr_tablet_v2.h>
-#include <wlr/types/wlr_touch.h>
 #include <wlr/types/wlr_viewporter.h>
 #include <wlr/types/wlr_virtual_keyboard_v1.h>
 #include <wlr/types/wlr_xcursor_manager.h>
@@ -187,15 +182,6 @@ void cleanup_listeners(void) {
 	wl_list_remove(&server.cursor_frame_listener.link);
 	wl_list_remove(&server.cursor_motion_listener.link);
 	wl_list_remove(&server.cursor_motion_absolute_listener.link);
-	wl_list_remove(&server.cursor_touch_down_listener.link);
-	wl_list_remove(&server.cursor_touch_up_listener.link);
-	wl_list_remove(&server.cursor_touch_cancel_listener.link);
-	wl_list_remove(&server.cursor_touch_motion_listener.link);
-	wl_list_remove(&server.cursor_touch_frame_listener.link);
-	wl_list_remove(&server.tablet_tool_proximity_listener.link);
-	wl_list_remove(&server.tablet_tool_axis_listener.link);
-	wl_list_remove(&server.tablet_tool_button_listener.link);
-	wl_list_remove(&server.tablet_tool_tip_listener.link);
 	wl_list_remove(&server.gpu_reset_listener.link);
 	wl_list_remove(&server.layout_change_listener.link);
 	wl_list_remove(&server.new_input_device_listener.link);
@@ -499,7 +485,6 @@ void setup(void) {
 	ipc_init(server.event_loop);
 	config_watcher_init(server.event_loop);
 
-	server.tablet_manager = wlr_tablet_v2_create(server.display);
 	/* The backend is a wlroots feature which abstracts the underlying input
 	 * and output hardware. The autocreate option will choose the most
 	 * suitable backend based on the current environment, such as opening an
@@ -766,14 +751,6 @@ void setup(void) {
 				  &server.cursor_button_listener);
 	wl_signal_add(&server.cursor->events.axis, &server.cursor_axis_listener);
 	wl_signal_add(&server.cursor->events.frame, &server.cursor_frame_listener);
-	wl_signal_add(&server.cursor->events.tablet_tool_proximity,
-				  &server.tablet_tool_proximity_listener);
-	wl_signal_add(&server.cursor->events.tablet_tool_axis,
-				  &server.tablet_tool_axis_listener);
-	wl_signal_add(&server.cursor->events.tablet_tool_button,
-				  &server.tablet_tool_button_listener);
-	wl_signal_add(&server.cursor->events.tablet_tool_tip,
-				  &server.tablet_tool_tip_listener);
 
 	// These two lines make the mouse cursor disappear in OBS windows;
 	server.cursor_shape_manager =
@@ -793,8 +770,6 @@ void setup(void) {
 	wl_list_init(&server.seat_devices);
 	wl_list_init(&server.standalone_keyboards);
 	wl_list_init(&server.virtual_keyboards);
-	wl_list_init(&server.tablets);
-	wl_list_init(&server.tablet_pads);
 	wl_list_init(&server.keyboard_shortcut_inhibitors);
 	wl_signal_add(&server.backend->events.new_input,
 				  &server.new_input_device_listener);
@@ -819,17 +794,6 @@ void setup(void) {
 
 	/* Touch support: initialize the touch point list and connect cursor touch
 	 * events. */
-	wl_list_init(&server.touch_points);
-	wl_signal_add(&server.cursor->events.touch_down,
-				  &server.cursor_touch_down_listener);
-	wl_signal_add(&server.cursor->events.touch_up,
-				  &server.cursor_touch_up_listener);
-	wl_signal_add(&server.cursor->events.touch_cancel,
-				  &server.cursor_touch_cancel_listener);
-	wl_signal_add(&server.cursor->events.touch_motion,
-				  &server.cursor_touch_motion_listener);
-	wl_signal_add(&server.cursor->events.touch_frame,
-				  &server.cursor_touch_frame_listener);
 
 	server.seat = wlr_seat_create(server.display, "seat0");
 	update_seat_capabilities();

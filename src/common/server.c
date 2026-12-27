@@ -5,8 +5,6 @@
 #include "mango/input/device.h"
 #include "mango/input/keyboard.h"
 #include "mango/input/pointer.h"
-#include "mango/input/tablet.h"
-#include "mango/input/touch.h"
 #include "mango/input/trackpad.h"
 #include "mango/ipc/ipc.h"
 #include "mango/manage/client.h"
@@ -53,15 +51,6 @@ struct MangoServer server = {
 		{.notify = handle_output_power_manager_set_mode},
 	.tearing_new_object_listener = {.notify = handle_tearing_new_object},
 	.ext_workspace_commit_listener = {.notify = handle_ext_commit},
-	.tablet_tool_axis_listener = {.notify = handle_tablet_tool_axis},
-	.tablet_tool_button_listener = {.notify = handle_tablet_tool_button},
-	.tablet_tool_proximity_listener = {.notify = handle_tablet_tool_proximity},
-	.tablet_tool_tip_listener = {.notify = handle_tablet_tool_tip},
-	.cursor_touch_down_listener = {.notify = handle_cursor_touch_down},
-	.cursor_touch_up_listener = {.notify = handle_cursor_touch_up},
-	.cursor_touch_cancel_listener = {.notify = handle_cursor_touch_cancel},
-	.cursor_touch_motion_listener = {.notify = handle_cursor_touch_motion},
-	.cursor_touch_frame_listener = {.notify = handle_cursor_touch_frame},
 	.ext_image_copy_capture_manager_new_session_listener =
 		{.notify = handle_ext_image_copy_capture_new_session},
 	.request_cursor_listener = {.notify = handle_request_set_cursor},
