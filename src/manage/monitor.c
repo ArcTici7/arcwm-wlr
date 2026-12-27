@@ -616,7 +616,7 @@ bool apply_rule_to_state(Monitor *m, const ConfigMonitorRule *rule,
 	bool mode_set = false;
 	m->vrr_enable_failed = false;
 	m->vrr_global_enable = rule->vrr >= 0 ? rule->vrr : 0;
-	m->hdr_enable = rule->hdr >= 0 ? rule->hdr : 0;
+	m->hdr_enable = false;
 	m->prefer_disable = rule->disable >= 0 ? rule->disable : 0;
 	m->hdr_min_lum = rule->hdr_min_lum;
 	m->hdr_max_lum = rule->hdr_max_lum;
