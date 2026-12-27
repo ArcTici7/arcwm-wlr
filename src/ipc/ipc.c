@@ -1,4 +1,5 @@
 #include "arcwm/ipc/ipc.h"
+#include "arcwm/manage/gaming.h"
 #include "arcwm/common/log.h"
 #include "arcwm/common/server.h"
 #include "arcwm/common/util.h"
@@ -979,6 +980,13 @@ void handle_command(int client_fd, const char *cmd_raw) {
 			free(arg.v3);
 		free(dispatch_copy);
 		return; // Fast path exit
+	} else if (strcmp(cmd, "get scanout") == 0 || strcmp(cmd, "get tearing") == 0 || strcmp(cmd, "get gaming") == 0) {
+		char gbuf[512];
+		if (server.selected_monitor && arctl_format_gaming_json(server.selected_monitor, gbuf, sizeof(gbuf)) > 0)
+			send_static_json(client_fd, gbuf);
+		else
+			send_static_json(client_fd, "{\"error\":\"no active monitor\"}\n");
+		return;
 	} else {
 		send_static_json(client_fd, "{\"error\":\"unknown command\"}\n");
 		return;

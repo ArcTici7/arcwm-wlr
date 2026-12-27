@@ -1,4 +1,5 @@
 #include "arcwm/manage/client.h"
+#include "arcwm/manage/throttle.h"
 #include "arcwm/animation/client.h"
 #include "arcwm/common/input-event-codes.h"
 #include "arcwm/common/log.h"
@@ -3177,6 +3178,7 @@ void client_focus(Client *c, FocusOpts opts) {
 		set_selected_monitor(c->mon);
 		server.selected_monitor->prevsel = server.selected_monitor->sel;
 		server.selected_monitor->sel = c;
+		throttle_flush_client(c);
 		c->isfocusing = true;
 
 		tab_sync_focus(c);

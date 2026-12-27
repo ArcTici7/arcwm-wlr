@@ -1,4 +1,5 @@
 #include "arcwm/manage/monitor.h"
+#include "arcwm/manage/gaming.h"
 #include "arcwm/animation/client.h"
 #include "arcwm/animation/common.h"
 #include "arcwm/animation/layer.h"
@@ -452,6 +453,18 @@ bool mango_scene_output_commit(struct wlr_scene_output *scene_output,
 		// retry once
 		frame.tearing_page_flip = false;
 		committed = wlr_output_commit_state(wlr_output, &frame);
+	}
+	{
+		enum arcwm_scanout_reason sreason = SCANOUT_OK;
+		if (!committed)
+			sreason = SCANOUT_COMMIT_FAILED;
+		else if (!m->sel || !m->sel->isfullscreen)
+			sreason = SCANOUT_NO_FULLSCREEN;
+		else if (opts.color_transform)
+			sreason = SCANOUT_SCENEFX_EFFECT_ACTIVE;
+		bool direct_scanout = (sreason == SCANOUT_OK);
+		arcwm_gaming_update_output(m, direct_scanout, frame_allow_tearing,
+			committed && frame.tearing_page_flip, sreason);
 	}
 	wlr_output_state_finish(&frame);
 

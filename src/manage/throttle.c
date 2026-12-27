@@ -183,3 +183,15 @@ void throttle_finish(void) {
 	}
 	timer_armed = false;
 }
+
+int32_t throttle_held_count(void) {
+	if (!surfaces.next)
+		return 0;
+	int32_t total = 0;
+	struct paced_surface *p;
+	wl_list_for_each(p, &surfaces, link) {
+		if (p->count > 0)
+			total++;
+	}
+	return total;
+}
