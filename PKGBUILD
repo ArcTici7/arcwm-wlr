@@ -15,6 +15,8 @@ depends=(
   'libdrm'
   'pango'
   'cairo'
+  'cjson'
+  'pcre2'
   'libliftoff'
   'libdisplay-info'
   'xcb-util-wm'
