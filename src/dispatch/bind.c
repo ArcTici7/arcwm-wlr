@@ -956,23 +956,7 @@ int32_t restore_minimized(const Arg *arg) {
 }
 
 int32_t set_layout(const Arg *arg) {
-	int32_t jk;
-	if (!server.selected_monitor)
-		return 0;
-
-	for (jk = 0; jk < LENGTH(layouts); jk++) {
-		if (strcmp(layouts[jk].name, arg->v) == 0) {
-			server.selected_monitor->pertag
-				->ltidxs[get_mon_curtag(server.selected_monitor)] =
-				&layouts[jk];
-			clear_visible_fullscreen_and_maximize_screen_state(
-				server.selected_monitor);
-			arrange(server.selected_monitor, false, false);
-			printstatus(IPC_WATCH_ARRANGGE);
-			return 0;
-		}
-	}
-	return 0;
+	(void)arg; return 0;
 }
 
 int32_t set_key_mode(const Arg *arg) {
@@ -1472,66 +1456,7 @@ int32_t switch_keyboard_layout(const Arg *arg) {
 }
 
 int32_t switch_layout(const Arg *arg) {
-
-	int32_t jk, ji;
-	char *target_layout_name = NULL;
-	uint32_t len;
-
-	if (!server.selected_monitor)
-		return 0;
-
-	uint32_t tag = get_mon_curtag(server.selected_monitor);
-
-	if (config.circle_layout_count != 0) {
-		for (jk = 0; jk < config.circle_layout_count; jk++) {
-
-			len = MANGO_MAX(
-				strlen(config.circle_layout[jk]),
-				strlen(server.selected_monitor->pertag->ltidxs[tag]->name));
-
-			if (strncmp(config.circle_layout[jk],
-						server.selected_monitor->pertag->ltidxs[tag]->name,
-						len) == 0) {
-				target_layout_name = jk == config.circle_layout_count - 1
-										 ? config.circle_layout[0]
-										 : config.circle_layout[jk + 1];
-				break;
-			}
-		}
-
-		if (!target_layout_name) {
-			target_layout_name = config.circle_layout[0];
-		}
-
-		for (ji = 0; ji < LENGTH(layouts); ji++) {
-			len =
-				MANGO_MAX(strlen(layouts[ji].name), strlen(target_layout_name));
-			if (strncmp(layouts[ji].name, target_layout_name, len) == 0) {
-				server.selected_monitor->pertag->ltidxs[tag] = &layouts[ji];
-
-				break;
-			}
-		}
-		clear_visible_fullscreen_and_maximize_screen_state(
-			server.selected_monitor);
-		arrange(server.selected_monitor, false, false);
-		printstatus(IPC_WATCH_ARRANGGE);
-		return 0;
-	}
-
-	for (jk = 0; jk < LENGTH(layouts); jk++) {
-		if (strcmp(layouts[jk].name,
-				   server.selected_monitor->pertag->ltidxs[tag]->name) == 0) {
-			server.selected_monitor->pertag->ltidxs[tag] =
-				jk == LENGTH(layouts) - 1 ? &layouts[0] : &layouts[jk + 1];
-			clear_visible_fullscreen_and_maximize_screen_state(
-				server.selected_monitor);
-			arrange(server.selected_monitor, false, false);
-			printstatus(IPC_WATCH_ARRANGGE);
-			return 0;
-		}
-	}
-	return 0;
+	(void)arg; return 0;
 }
 
 int32_t tag(const Arg *arg) {

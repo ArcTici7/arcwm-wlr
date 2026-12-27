@@ -1393,27 +1393,8 @@ void tag_gather_apply(Monitor *m) {
 
 Layout overviewlayout = {"󰃇", overview, "overview"};
 
-Layout layouts[] = {
-	// At least two are required; fewer than two cannot be removed.
-	/* symbol     arrange function   name */
-	{"T", tile, "tile", TILE},						 // Tiled layout
-	{"S", scroller, "scroller", SCROLLER},			 // Scroll layout
-	{"G", grid, "grid", GRID},						 // Grid layout
-	{"M", monocle, "monocle", MONOCLE},				 // Single layout
-	{"K", deck, "deck", DECK},						 // Card layout
-	{"CT", center_tile, "center_tile", CENTER_TILE}, // Centered layout
-	{"RT", right_tile, "right_tile", RIGHT_TILE},	 // Right layout
-	{"VS", vertical_scroller, "vertical_scroller",
-	 VERTICAL_SCROLLER}, // Vertical scroll layout
-	{"VT", vertical_tile, "vertical_tile",
-	 VERTICAL_TILE}, // Vertical tiled layout
-	{"VG", vertical_grid, "vertical_grid",
-	 VERTICAL_GRID}, // Vertical grid layout
-	{"VK", vertical_deck, "vertical_deck",
-	 VERTICAL_DECK}, // Vertical card layout
+Layout layouts[1] = {
 	{"DW", dwindle, "dwindle", DWINDLE},
-	{"F", fair, "fair", FAIR},
-	{"VF", vertical_fair, "vertical_fair", VERTICAL_FAIR},
 };
 
 bool special_handle_empty_view(Monitor *m, bool from_view) {
