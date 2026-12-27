@@ -1,0 +1,41 @@
+name: Release Arch package
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build deps
+        run: pacman -Syu --noconfirm git meson ninja wayland-protocols libinput mesa pixman libdrm pango cairo xorg-xwayland gnupg
+      - name: Build package
+        run: |
+          useradd -m builder
+          chown -R builder:builder .
+          su - builder -c "cd $PWD && makepkg -s --noconfirm"
+      - name: Sign package & update pacman repo (enable after Step 4)
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.ARCWM_GPG_KEY }}
+        run: |
+          mkdir -p repo
+          mv *.pkg.tar.zst repo/
+          if [ -n "$GPG_PRIVATE_KEY" ]; then
+            echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+            gpg --detach-sign --use-agent --no-armor repo/*.pkg.tar.zst
+            repo-add --sign --verify repo/arcwm.db.tar.gz repo/*.pkg.tar.zst
+          else
+            repo-add repo/arcwm.db.tar.gz repo/*.pkg.tar.zst
+          fi
+      - name: Upload to GitHub Releases repo
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: repo
+          files: repo/*
