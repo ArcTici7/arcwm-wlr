@@ -1,0 +1,117 @@
+# ArcWM Removal Plan
+
+## Marked Cut (18)
+- **Idle inhibit** (Removed · Low risk)
+  - Drops zwp_idle_inhibit_manager_v1 and related focus-inhibit checks.
+  - Files: `include/mango/config/parse.h`, `include/mango/manage/client.h`, `src/config/option_defs.c`, `src/manage/client.c`
+  - Config keys: `idleinhibit_when_focus`
+- **Hot corners** (Removed · Low risk)
+  - Removes cursor-edge hot area triggers and corner polling.
+  - Files: `src/input/cursor.c`, `src/config/option_defs.c`
+  - Config keys: `enable_hotarea`, `hotarea_corner`, `hotarea_size`
+- **Trackpad gesture bindings** (Patch ready · Low risk)
+  - Removes compositor-intercepted swipe/pinch bindings while continuing to forward gesture events to apps.
+  - Files: `src/input/cursor.c`, `src/config/option_defs.c`, `src/dispatch/dispatch.c`
+  - Config keys: `gesturebind`, `axis_bind_apply_timeout`
+- **Overview, window switcher & jump mode** (Planned · Low risk)
+  - Removes exposé overview grid, GNOME-style Alt-Tab switcher, and EasyMotion-style jump label overlays.
+  - Files: `src/manage/client.c`, `src/layout/arrange.c`, `src/dispatch/dispatch.c`
+  - Config keys: `enable_overview`, `ov_tab_mode`, `overviewgappi`, `overviewgappo`, `jump_label_color`
+- **Tab groups, title bars & scratchpad** (Planned · Low risk)
+  - Removes tabbed window containers, server-drawn title bars, and Sway-style / named scratchpads.
+  - Files: `src/manage/client.c`, `src/layout/arrange.c`, `src/config/option_defs.c`
+  - Config keys: `scratchpad_width_ratio`, `scratchpad_height_ratio`, `single_scratchpad`, `isnamedscratchpad`
+- **All layouts except dwindle** (Planned · Low risk)
+  - Removes scroller, vertical scroller, master-stack, monocle, grid, fair, deck, and center-tile.
+  - Files: `src/layout/arrange.c`, `src/layout/layout_*.c`, `src/config/option_defs.c`
+  - Config keys: `scroller_structs`, `scroller_default_proportion`, `new_is_master`, `default_mfact`, `default_nmaster`
+- **HDR (keep 8/10-bit option)** (Planned · Low risk)
+  - Drops HDR color management / tone-mapping paths while retaining 8-bit and 10-bit output depth selection.
+  - Files: `src/manage/monitor.c`, `src/config/option_defs.c`, `src/main.c`
+  - Config keys: `hdr`, `enable_hdr`
+- **Window swallowing (isterm / swallow)** (New suggestion · Low risk)
+  - Drops PID-tree parent inspection and hidden-terminal restoration when launching GUI apps from a shell.
+  - Files: `src/manage/client.c`, `src/config/option_defs.c`, `include/mango/manage/client.h`
+  - Config keys: `enable_swallow`, `isterm`, `noswallow`
+- **Minimize state & ignore_minimize rule** (New suggestion · Low risk)
+  - Drops minimized window lists and taskbar-style restore paths.
+  - Files: `src/manage/client.c`, `include/mango/manage/client.h`, `src/config/option_defs.c`
+  - Config keys: `ignore_minimize`
+- **Fake fullscreen (isfakefullscreen)** (New suggestion · Low risk)
+  - Removes the state branch that tells clients they are fullscreen while constraining them inside a tiled node.
+  - Files: `src/manage/client.c`, `src/layout/arrange.c`, `src/config/option_defs.c`
+  - Config keys: `isfakefullscreen`
+- **.conf parser (keep TOML only)** (New suggestion · Low risk)
+  - Drops MangoWM .conf parsing so ArcWM reads ~/.config/arcwm/config.toml exclusively.
+  - Files: `src/config/option_defs.c`, `src/config/parse.c`, `meson.build`
+  - Config keys: `config.conf (removed)`
+- **Legacy dwl IPC compatibility layer** (New suggestion · Low risk)
+  - If any older zdwl_ipc_manager_v2 shims remain in 0.19.22, drop them in favor of native arctl + ext-workspace.
+  - Files: `src/main.c`, `protocols/`, `meson.build`
+  - Config keys: `(protocol only)`
+- **Graphics tablet & stylus protocols (wlr_tablet_v2)** (New suggestion · Conditional)
+  - Removes pen/pad/tool mapping and tablet-specific device rules.
+  - Files: `src/input/tablet.c`, `src/main.c`, `src/config/option_defs.c`
+  - Config keys: `type:tablet`
+- **Touchscreen input & touch rules (wlr_touch)** (New suggestion · Conditional)
+  - Removes multi-touch event handlers and touch-to-output mapping rules.
+  - Files: `src/input/touch.c`, `src/main.c`, `src/config/option_defs.c`
+  - Config keys: `type:touch`
+- **Output gamma control (wlr_gamma_control_manager_v1)** (New suggestion · Conditional)
+  - Allows external clients like wlsunset, gammastep, or redshift to override display LUTs.
+  - Files: `src/main.c`
+  - Config keys: `(protocol only)`
+- **Stale rule flags & unused runtime setoption keys** (New suggestion · Low risk)
+  - Sweep parse.h, client.h, option_defs.c, and client.c for leftover fields from removed features (including idleinhibit_when_focus and overview_backup_bw).
+  - Files: `include/mango/config/parse.h`, `include/mango/manage/client.h`, `src/config/option_defs.c`, `src/manage/client.c`
+  - Config keys: `idleinhibit_when_focus`, `overview_backup_bw`
+- **Virtual pointer protocol (wlr_virtual_pointer_v1)** (New suggestion · Conditional)
+  - Removes synthetic mouse injection used by ydotool, wayvnc, and remote desktop clients.
+  - Files: `src/main.c`
+  - Config keys: `(protocol only)`
+- **Per-tag layout pointers & setlayout/cycle IPC** (New suggestion · Low risk)
+  - Since dwindle is the only layout, drop per-tag layout structs, layout-switching binds, and setlayout dispatch handlers.
+  - Files: `include/mango/manage/monitor.h`, `src/layout/arrange.c`, `src/dispatch/dispatch.c`
+  - Config keys: `setlayout`, `switch_layout`, `pertag_layout`
+
+## Deferred (5)
+- **DRM lease protocol (wlr_drm_lease_v1)** (New suggestion · Conditional)
+  - Removes direct DRM connector leasing used exclusively for VR headsets (Monado / SteamVR).
+  - Files: `src/main.c`, `src/manage/monitor.c`
+  - Config keys: `(protocol only)`
+- **Multi-tag window assignment (keep 1 workspace per window)** (New suggestion · Conditional)
+  - Replaces dwm-style tag bitmasks (showing one window on tags 1 and 3 simultaneously) with a single workspace integer.
+  - Files: `include/mango/manage/client.h`, `src/manage/client.c`, `src/manage/monitor.c`
+  - Config keys: `toggletag`, `toggleview`
+- **Legacy export-dmabuf (wlr_export_dmabuf_manager_v1)** (New suggestion · Conditional)
+  - Older frame-capture protocol superseded by ext-image-copy-capture and wlr-screencopy.
+  - Files: `src/main.c`
+  - Config keys: `(protocol only)`
+- **Legacy dwl -s startup command flag** (New suggestion · Low risk)
+  - Drops CLI -s command execution and server.child_pid reaping in favor of exec-once entries inside config.toml.
+  - Files: `src/main.c`
+  - Config keys: `-s CLI flag`
+- **Transient seat protocol (ext_transient_seat_v1)** (New suggestion · Low risk)
+  - Removes temporary virtual seat creation used mainly for remote multi-cursor desktop servers.
+  - Files: `src/main.c`
+  - Config keys: `(protocol only)`
+
+## Kept (2)
+- **Input method & virtual keyboard (text-input / OSK)** (New suggestion · Conditional)
+  - text-input-v2/v3, input-method-v2, and virtual-keyboard-unstable-v1.
+  - Files: `src/input/text_input.c`, `src/main.c`
+  - Config keys: `(protocol only)`
+- **Backdrop blur & drop shadows (keep dimming)** (New suggestion · Conditional)
+  - Keeps scenefx backdrop blur, drop shadows, rounded corners, dimming, and animations.
+  - Files: `src/manage/client.c`, `src/config/option_defs.c`
+  - Config keys: `blur`, `blur_layer`, `blur_params_*`, `shadows`, `shadow_only_floating`, `no_blur`
+
+## Do Not Cut (Core Gaming & Bar Protocols)
+- **wp-tearing-control-v1** (Gaming): Required for games and XWayland to request tearing presentation.
+- **linux-dmabuf-v1** (Gaming): Zero-copy GPU buffer transport needed for direct scanout.
+- **pointer-constraints & relative-pointer** (Gaming): Mandatory for FPS mouselook and cursor locking.
+- **wp-presentation-time** (Gaming): Gives games and arctl accurate frame presentation timing.
+- **xdg-activation-v1** (Desktop): Focus handoff between launchers, notifications, and Steam.
+- **ext-workspace & foreign-toplevel** (Bars): Explicitly kept by ArcWM spec for status bars and task views.
+- **wlr-screencopy / ext-image-copy-capture** (Capture): Needed for grim screenshots, OBS, and Discord screen share.
+- **cursor-shape-v1** (Desktop): Avoids software cursor fallbacks that block direct scanout.
