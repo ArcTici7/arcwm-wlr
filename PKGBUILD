@@ -50,7 +50,7 @@ export CXXFLAGS="${CXXFLAGS/-march=x86-64/} -march=x86-64-v3 -mtune=generic"
     --prefix="$deps_prefix" --libdir=lib \
     --buildtype=release \
     --default-library=static \
-    -Dexamples=false -Dtests=false -Dbackends=drm,libinput,x11 \
+    -Dexamples=false -Dbackends=drm,libinput,x11 \
     -Drenderers=gles2 -Dxwayland=enabled
   meson compile -C "$srcdir/build-wlroots"
   meson install -C "$srcdir/build-wlroots"
