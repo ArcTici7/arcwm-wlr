@@ -14,7 +14,6 @@
 #include "mango/manage/monitor.h"
 #include "mango/workspace_overview/client_effects.h"
 #include "mango/workspace_overview/workspace_overview.h"
-#include "mango/workspace_overview/workspace_overview_internal.h"
 #include <limits.h>
 #include <math.h>
 #include <scenefx/types/wlr_scene.h>
@@ -608,86 +607,8 @@ void client_drag_motion(Client *c, double x, double y, bool wsov_drop_target) {
 }
 
 void client_drag_motion_wsov(double x, double y) {
-	double dx = x - wsov.drag_start_x;
-	double dy = y - wsov.drag_start_y;
-	int32_t drag_threshold = config.workspace_overview_drag_threshold;
-	if (!wsov.moved && dx * dx + dy * dy >= drag_threshold * drag_threshold) {
-		if (!server.cursor_hidden)
-			wlr_cursor_set_xcursor(server.cursor, server.cursor_manager,
-								   "grabbing");
-		if (wsov.has_drag_client) {
-			struct wsov_cell *source = wsov_cell_for_tag(wsov.source_tag);
-			bool started = false;
-			Client *drag_client = wsov.drag_client;
-			wsov_begin_drag_floating(drag_client);
-			source = wsov_cell_for_tag(wsov.source_tag);
-			if (source) {
-				struct wsov_item *item = NULL;
-				for (int i = 0; i < source->item_count; i++) {
-					if (source->items[i].client == drag_client) {
-						item = &source->items[i];
-						break;
-					}
-				}
-				if (item)
-					started = wsov_begin_drag_live(item, x, y);
-			}
-			if (started) {
-				uint32_t tags = wsov_client_tags(drag_client) |
-								wsov_tag_bit(wsov.source_tag);
-				wsov_refresh_workspace_tags(tags);
-			} else {
-				wsov_restore_drag_floating();
-				if (wsov.mon)
-					arrange(wsov.mon, false, false);
-				wsov.moved = false;
-			}
-		} else {
-			wsov.moved = true;
-		}
-	}
-
-	if (!wsov.moved)
-		return;
-
-	bool cross_drag = false;
-	struct wsov_state *drag_scroll_target = NULL;
-	if (wsov.has_drag_client && wsov.drag_tree) {
-		Monitor *drop_monitor = monitor_at_point(x, y);
-		struct wsov_state *drop_state =
-			drop_monitor ? drop_monitor->workspace_overview : NULL;
-		bool target_normal = drop_monitor && drop_monitor != wsov.mon &&
-							 !workspace_overview_is_active_on(drop_monitor);
-		bool target_active = drop_state && drop_state != wsov_current &&
-							 workspace_overview_is_active_on(drop_monitor);
-		bool on_target_root = wsov.drag_tree->node.parent != wsov.root;
-		if (target_normal) {
-			cross_drag = wsov_position_drag_on_scene(x, y);
-			client_drag_update_wsov_drop_area(wsov.drag_client, x, y);
-		} else if (target_active || on_target_root) {
-			client_drag_update_wsov_drop_area(NULL, x, y);
-			cross_drag = wsov_position_drag(x, y);
-			if (target_active)
-				drag_scroll_target = drop_state;
-		} else {
-			client_drag_update_wsov_drop_area(NULL, x, y);
-			wsov.drag_preview_x =
-				(int)lround(x - wsov.mon->m.x) - wsov.drag_grab_x;
-			wsov.drag_preview_y =
-				(int)lround(y - wsov.mon->m.y) - wsov.drag_grab_y;
-			wsov_layout_live_projection();
-		}
-	}
-	/* Stop the source owner even when the drag has crossed into normal mode. */
-	wsov_update_drag_scroll(wsov.drag_client, x, y);
-	if (drag_scroll_target)
-		wsov_update_drag_scroll_on(drag_scroll_target, wsov.drag_client, x, y);
-	wsov_clear_drag_scroll_except(drag_scroll_target);
-	if (!cross_drag)
-		wsov_update_drop_indicator(x, y);
-	if (!cross_drag && wsov.has_drag_client && wsov.drag_tree)
-		wsov_layout_live_projection();
-	wlr_output_schedule_frame(wsov.mon->wlr_output);
+	(void)x;
+	(void)y;
 }
 
 bool client_drag_finish_on_group(Client *c, double x, double y) {

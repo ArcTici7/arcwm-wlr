@@ -1,32 +1,30 @@
-#ifndef MANGO_WORKSPACE_OVERVIEW_CLIENT_EFFECTS_H
-#define MANGO_WORKSPACE_OVERVIEW_CLIENT_EFFECTS_H
+#pragma once
 
 #include <stdbool.h>
-#include <wlr/util/box.h>
+#include <stdint.h>
 
-#if defined(MANGO_SCENEFX)
-#define MANGO_WORKSPACE_OVERVIEW_SCENEFX 1
-#endif
-
-struct Client;
 struct wlr_scene_buffer;
+struct wlr_box;
 struct wlr_scene_tree;
+struct wlr_fbox;
+struct Client;
 struct wsov_live_effects;
 
-/*
- * Scenefx-specific effects for workspace-overview live client projections.
- * Keep this API limited to lifecycle and layout so the workspace overview can
- * build and position clients without depending on the individual effect nodes.
- */
-struct wsov_live_effects *
-wsov_live_effects_create(struct wlr_scene_tree *parent, struct Client *client);
-bool wsov_live_effects_has_border(struct wsov_live_effects *effects);
-void wsov_live_effects_apply_surface(struct wsov_live_effects *effects,
-									 struct wlr_scene_buffer *buffer,
-									 double scale);
-void wsov_live_effects_update(struct wsov_live_effects *effects,
-							  const struct wlr_box *window_box,
-							  const struct wlr_box *monitor_clip, double scale);
-void wsov_live_effects_destroy(struct wsov_live_effects *effects);
-
-#endif
+static inline struct wsov_live_effects *
+wsov_live_effects_create(struct wlr_scene_tree *tree, struct Client *c) {
+	(void)tree; (void)c;
+	return NULL;
+}
+static inline void wsov_live_effects_destroy(struct wsov_live_effects *fx) {
+	(void)fx;
+}
+static inline void
+wsov_live_effects_update(struct wsov_live_effects *fx, const struct wlr_box *box,
+                         const struct wlr_box *clip, ...) {
+	(void)fx; (void)box; (void)clip;
+}
+static inline void
+wsov_live_effects_apply_surface(struct wsov_live_effects *fx,
+                                struct wlr_scene_buffer *buf, ...) {
+	(void)fx; (void)buf;
+}
