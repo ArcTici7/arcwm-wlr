@@ -133,60 +133,6 @@ void mango_seat_keyboard_send_modifiers(
 		wlr_seat_keyboard_send_modifiers(seat, modifiers);
 }
 
-uint32_t mango_seat_touch_notify_down(struct wlr_seat *seat,
-									  struct wlr_surface *surface,
-									  uint32_t time_msec, int32_t touch_id,
-									  double sx, double sy) {
-	if (!seat || seat_surface_is_overview_client(surface))
-		return 0;
-	return wlr_seat_touch_notify_down(seat, surface, time_msec, touch_id, sx,
-									  sy);
-}
-
-uint32_t mango_seat_touch_notify_up(struct wlr_seat *seat, uint32_t time_msec,
-									int32_t touch_id) {
-	if (!seat)
-		return 0;
-	return wlr_seat_touch_notify_up(seat, time_msec, touch_id);
-}
-
-void mango_seat_touch_notify_motion(struct wlr_seat *seat, uint32_t time_msec,
-									int32_t touch_id, double sx, double sy) {
-	if (!seat)
-		return;
-
-	struct wlr_touch_point *point = wlr_seat_touch_get_point(seat, touch_id);
-	if ((point && seat_surface_is_overview_client(point->surface)) ||
-		(!point && seat_input_is_pointer_blocked(seat)))
-		return;
-
-	wlr_seat_touch_notify_motion(seat, time_msec, touch_id, sx, sy);
-}
-
-void mango_seat_touch_notify_cancel(struct wlr_seat *seat,
-									struct wlr_seat_client *seat_client) {
-	if (seat && seat_client)
-		wlr_seat_touch_notify_cancel(seat, seat_client);
-}
-
-void mango_seat_touch_notify_frame(struct wlr_seat *seat) {
-	if (!seat)
-		return;
-
-	struct wlr_touch_point *point;
-	wl_list_for_each(point, &seat->touch_state.touch_points, link) {
-		if (seat_surface_is_overview_client(point->surface))
-			return;
-	}
-	wlr_seat_touch_notify_frame(seat);
-}
-
-void mango_seat_touch_notify_clear_focus(struct wlr_seat *seat,
-										 uint32_t time_msec, int32_t touch_id) {
-	if (seat)
-		wlr_seat_touch_notify_clear_focus(seat, time_msec, touch_id);
-}
-
 void mango_pointer_gestures_send_swipe_begin(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, uint32_t fingers) {

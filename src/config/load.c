@@ -213,10 +213,7 @@ bool parse_config_file(Config *config, const char *file_path, bool must_exist) {
 		}
 	}
 
-	ConfigFileFormat format = detect_config_format(full_path, file);
-	bool parse_correct = (format == CONFIG_FORMAT_TOML)
-							 ? parse_toml_stream(config, file, full_path)
-							 : parse_conf_stream(config, file, full_path);
+	bool parse_correct = parse_toml_stream(config, file, full_path);
 
 	fclose(file);
 
@@ -396,20 +393,11 @@ bool parse_config(void) {
 			config_error_store_end();
 			return false;
 		}
-		snprintf(filename, sizeof(filename), "%s/.config/mango/config.conf",
+		snprintf(filename, sizeof(filename), "%s/.config/mango/config.toml",
 				 homedir);
 		if (access(filename, F_OK) != 0) {
-			snprintf(filename, sizeof(filename), "%s/.config/mango/config.toml",
-					 homedir);
-		}
-
-		if (access(filename, F_OK) != 0) {
-			snprintf(filename, sizeof(filename), "%s/mango/config.conf",
+			snprintf(filename, sizeof(filename), "%s/mango/config.toml",
 					 SYSCONFDIR);
-			if (access(filename, F_OK) != 0) {
-				snprintf(filename, sizeof(filename), "%s/mango/config.toml",
-						 SYSCONFDIR);
-			}
 		}
 	}
 
