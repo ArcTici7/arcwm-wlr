@@ -19,7 +19,6 @@
 #include "arcwm/layout/dwindle.h"
 #include "arcwm/layout/layout.h"
 #include "arcwm/layout/scroll.h"
-#include "arcwm/layout/tag_ratio.h"
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/misc.h"
@@ -125,35 +124,6 @@ Monitor *monitor_from_cycle(int32_t dir) {
 	return NULL;
 }
 
-bool is_scroller_layout(Monitor *m) {
-	if (m->pertag->ltidxs[get_mon_curtag(m)]->id == SCROLLER)
-		return true;
-
-	if (m->pertag->ltidxs[get_mon_curtag(m)]->id == VERTICAL_SCROLLER)
-		return true;
-
-	return false;
-}
-
-bool is_monocle_layout(Monitor *m) {
-	if (m->pertag->ltidxs[get_mon_curtag(m)]->id == MONOCLE)
-		return true;
-
-	return false;
-}
-
-bool is_centertile_layout(Monitor *m) {
-	if (m->pertag->ltidxs[get_mon_curtag(m)]->id == CENTER_TILE)
-		return true;
-
-	return false;
-}
-
-bool is_overcircle_mode(const Monitor *m) {
-	return m && m->isoverview && m->ov_tab_layout && !m->is_jump_mode &&
-		   !m->ov_normal_mode;
-}
-
 void special_sync_top_layer(bool special_active) {
 	if (special_active) {
 		wlr_scene_node_reparent(&server.layers[LyrTop]->node,
@@ -243,7 +213,6 @@ void monitor_copy_tag_layout(Monitor *target, const Monitor *source,
 	dst->scroller_ignore_proportion_single[tag] =
 		src->scroller_ignore_proportion_single[tag];
 	dst->ltidxs[tag] = src->ltidxs[tag];
-	tag_ratio_state_copy(target, tag, source, tag);
 
 	/* Layout trees, scroller nodes, and tab chains are monitor-owned and
 	 * rebuilt on the target after the clients have moved. */
@@ -1004,7 +973,6 @@ void handle_output_destroy(struct wl_listener *listener, void *data) {
 	cleanup_monitor_dwindle(m);
 	cleanup_monitor_scroller(m);
 	cleanup_monitor_tab(m);
-	cleanup_monitor_tag_ratio_states(m);
 
 	wlr_color_transform_unref(m->icc_transform);
 	m->icc_transform = NULL;

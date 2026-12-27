@@ -27,7 +27,6 @@
 #include "arcwm/ipc/ipc.h"
 #include "arcwm/layout/arrange.h"
 #include "arcwm/layout/layout.h"
-#include "arcwm/layout/tag_ratio.h"
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/misc.h"
@@ -520,10 +519,6 @@ void parse_tagrule(Monitor *m) {
 			m->pertag->ltidxs[i] = m->pertag->config_ltidxs[i];
 	}
 
-	for (i = 1; i <= config.tag_num; i++) {
-		if (m->pertag->mfacts[i] > 0.0f)
-			tag_ratio_state_set_master_mfact(m, i, m->pertag->mfacts[i]);
-	}
 }
 
 void reset_tag(int old_tag_num) {
@@ -551,7 +546,6 @@ void reset_tag(int old_tag_num) {
 			if (m->pertag->prevtag > (uint32_t)config.tag_num)
 				m->pertag->prevtag = config.tag_num;
 			sync_workspaces_to_tag_num(m);
-			tag_ratio_state_begin(m, get_mon_curtag(m), true);
 		}
 	}
 }

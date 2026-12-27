@@ -18,7 +18,6 @@
 #include "arcwm/layout/dwindle.h"
 #include "arcwm/layout/layout.h"
 #include "arcwm/layout/scroll.h"
-#include "arcwm/layout/tag_ratio.h"
 #include "arcwm/manage/drag_drop.h"
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/misc.h"
@@ -2660,12 +2659,6 @@ static void client_tag_states_update(Client *old, Client *new, bool replace) {
 				else
 					dwindle_remove_client_in_tag(m, tag, old);
 			}
-			if (m->pertag->tag_ratio_state[tag]) {
-				if (replace)
-					tag_ratio_state_replace_client_in_tag(m, tag, old, new);
-				else
-					tag_ratio_state_remove_client_in_tag(m, tag, old);
-			}
 			if (m->pertag->tab_state[tag]) {
 				if (replace)
 					tab_changed |= tab_replace_client_in_tag(m, tag, old, new);
@@ -3515,7 +3508,6 @@ void client_set_monitor(Client *c, Monitor *m, uint32_t newtags, bool focus) {
 		resize(c, c->geom, (ResizeOpts){.interact = 0});
 		client_reset_mon_tags(c, m, newtags);
 		check_match_tag_floating_rule(c, m);
-		tag_ratio_state_seed_client(c);
 		client_set_floating(c, c->isfloating, false);
 		client_set_fullscreen(c, c->isfullscreen,
 							  true); /* This will call arrange(c->mon) */
@@ -4174,7 +4166,6 @@ static void client_reassign_monitor(Client *c, Monitor *m) {
 	c->mon = m;
 	if (!VISIBLEON(c, m))
 		client_reset_mon_tags(c, m, 0);
-	tag_ratio_state_seed_client(c);
 	m->sel = c;
 	set_selected_monitor(m);
 }
@@ -4306,8 +4297,6 @@ void client_swap_monitors_and_tags(Client *c1, Client *c2) {
 	c1->mon = tmp_mon;
 	c2->tags = c1->tags;
 	c1->tags = tmp_tags;
-	tag_ratio_state_seed_client(c1);
-	tag_ratio_state_seed_client(c2);
 }
 
 void finish_exchange_arrange_and_focus(Client *c1, Client *c2, Monitor *m1,

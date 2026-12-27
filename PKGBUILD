@@ -39,11 +39,15 @@ source=(
   "wlroots-0.20.2.tar.gz::https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.20.2/wlroots-0.20.2.tar.gz"
   "scenefx-0.5.tar.gz::https://github.com/wlrfx/scenefx/archive/refs/tags/0.5.tar.gz"
 )
-sha256sums=('SKIP' 'SKIP' 'SKIP')
+sha256sums=(
+  'SKIP'
+  '972c7ac44b17828f4702bfae7cd8347346a3fb5b2c1076cfa2c3fcedac5ec343'
+  '0fa8ecca0e310f813efd052624c5ed7d9153d6a0fdead5cc957d34c07f9a86c6'
+)
 
 build() {
-  export CFLAGS="${CFLAGS/-march=x86-64/} -march=x86-64-v3 -mtune=generic"
-  export CXXFLAGS="${CXXFLAGS/-march=x86-64/} -march=x86-64-v3 -mtune=generic"
+  export CFLAGS="${CFLAGS/-march=x86-64/} -march=x86-64-v3"
+  export CXXFLAGS="${CXXFLAGS/-march=x86-64/} -march=x86-64-v3"
 
   local deps_prefix="$srcdir/deps"
   local priv_libdir="/usr/lib/arcwm"

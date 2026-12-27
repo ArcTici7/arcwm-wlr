@@ -690,14 +690,21 @@ void dwindle(Monitor *m) {
 	Client *c;
 	wl_list_for_each(c, &server.clients, link) total_clients++;
 
-	Client **vis = calloc(total_clients ? total_clients : 1, sizeof(*vis));
+	Client *vis_buf[32];
+	DwindleNode *leaves_buf[32];
+	DwindleNode *stack_buf[66];
+	bool use_heap = total_clients > 32;
+	Client **vis = use_heap ? calloc((size_t)total_clients, sizeof(*vis)) : vis_buf;
 	DwindleNode **leaves =
-		calloc(total_clients ? total_clients : 1, sizeof(*leaves));
-	DwindleNode **stack = calloc((size_t)total_clients * 2 + 2, sizeof(*stack));
+		use_heap ? calloc((size_t)total_clients, sizeof(*leaves)) : leaves_buf;
+	DwindleNode **stack =
+		use_heap ? calloc((size_t)total_clients * 2 + 2, sizeof(*stack)) : stack_buf;
 	if (!vis || !leaves || !stack) {
-		free(vis);
-		free(leaves);
-		free(stack);
+		if (use_heap) {
+			free(vis);
+			free(leaves);
+			free(stack);
+		}
 		return;
 	}
 
@@ -765,9 +772,11 @@ void dwindle(Monitor *m) {
 				   m->w.width - 2 * gap_oh, m->w.height - 2 * gap_ov, gap_ih,
 				   gap_iv);
 
-	free(vis);
-	free(leaves);
-	free(stack);
+	if (use_heap) {
+		free(vis);
+		free(leaves);
+		free(stack);
+	}
 }
 
 void cleanup_monitor_dwindle(Monitor *m) {
