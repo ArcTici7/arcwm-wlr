@@ -318,19 +318,6 @@ typedef struct {
 } AxisBinding;
 
 typedef struct {
-	uint32_t mod;
-	uint32_t motion;
-	uint32_t fingers_count;
-	int32_t (*func)(const Arg *);
-	Arg arg;
-	char mode[28];
-	bool iscommonmode;
-	bool isdefaultmode;
-	int line_number;
-	int file_index;
-} GestureBinding;
-
-typedef struct {
 	enum wlr_switch_type type;
 	enum wlr_switch_state state;
 } SwitchAction;
@@ -606,8 +593,6 @@ typedef struct {
 	SwitchBinding *switch_bindings;
 	int32_t switch_bindings_count;
 
-	GestureBinding *gesture_bindings;
-	int32_t gesture_bindings_count;
 
 	ConfigEnv **env;
 	int32_t env_count;
@@ -735,7 +720,6 @@ bool check_axis_binding_conflicts(Config *config);
 
 bool check_switch_binding_conflicts(Config *config);
 
-bool check_gesture_binding_conflicts(Config *config);
 
 void free_circle_layout(Config *config);
 

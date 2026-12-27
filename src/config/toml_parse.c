@@ -353,10 +353,6 @@ static bool toml_section_begin(Config *config, TomlSection *section,
 			   (name[8] == '\0' || name[8] == '.')) {
 		base = "axisbind";
 		suffix = name[8] == '.' ? name + 9 : "";
-	} else if (strncmp(name, "gesturebind", 11) == 0 &&
-			   (name[11] == '\0' || name[11] == '.')) {
-		base = "gesturebind";
-		suffix = name[11] == '.' ? name + 12 : "";
 	} else if (strncmp(name, "switchbind", 10) == 0 &&
 			   (name[10] == '\0' || name[10] == '.')) {
 		base = "switchbind";
@@ -483,14 +479,6 @@ static bool toml_bind_prefix(const char *base, const char *combo, char *prefix,
 
 	if (strcmp(base, "switchbind") == 0) {
 		snprintf(prefix, size, "%.255s,", segs[0]);
-		return true;
-	}
-
-	if (strcmp(base, "gesturebind") == 0) {
-		if (n < 3)
-			return false;
-		snprintf(prefix, size, "%.255s,%.255s,%.255s,", segs[0], segs[1],
-				 segs[2]);
 		return true;
 	}
 

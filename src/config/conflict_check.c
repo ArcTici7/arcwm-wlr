@@ -57,14 +57,6 @@ bool same_switchbind_key(const void *a, const void *b) {
 		   sa->switch_action.state == sb->switch_action.state;
 }
 
-bool same_gesturebind_key(const void *a, const void *b) {
-	const GestureBinding *ga = (const GestureBinding *)a;
-	const GestureBinding *gb = (const GestureBinding *)b;
-	return ga->mod == gb->mod && ga->fingers_count == gb->fingers_count &&
-		   (ga->motion == ALLDIR || gb->motion == ALLDIR ||
-			ga->motion == gb->motion);
-}
-
 void get_mousebind_meta(const void *elem, BindingConflictMeta *meta) {
 	const MouseBinding *b = (const MouseBinding *)elem;
 	meta->mode = b->mode;
@@ -83,14 +75,6 @@ void get_axisbind_meta(const void *elem, BindingConflictMeta *meta) {
 
 void get_switchbind_meta(const void *elem, BindingConflictMeta *meta) {
 	const SwitchBinding *b = (const SwitchBinding *)elem;
-	meta->mode = b->mode;
-	meta->iscommonmode = b->iscommonmode;
-	meta->file_index = b->file_index;
-	meta->line_number = b->line_number;
-}
-
-void get_gesturebind_meta(const void *elem, BindingConflictMeta *meta) {
-	const GestureBinding *b = (const GestureBinding *)elem;
 	meta->mode = b->mode;
 	meta->iscommonmode = b->iscommonmode;
 	meta->file_index = b->file_index;
@@ -245,9 +229,3 @@ bool check_simple_binding_conflicts(void *arr, size_t count, size_t elem_size,
 	return conflict_found;
 }
 
-bool check_gesture_binding_conflicts(Config *config) {
-	return check_simple_binding_conflicts(
-		config->gesture_bindings, config->gesture_bindings_count,
-		sizeof(GestureBinding), same_gesturebind_key, get_gesturebind_meta,
-		"gesturebind");
-}

@@ -364,8 +364,6 @@ bool parse_config(void) {
 	config.axis_bindings_count = 0;
 	config.switch_bindings = NULL;
 	config.switch_bindings_count = 0;
-	config.gesture_bindings = NULL;
-	config.gesture_bindings_count = 0;
 	config.env = NULL;
 	config.env_count = 0;
 	config.vars = NULL;
@@ -428,7 +426,6 @@ bool parse_config(void) {
 	keybindings_conflict |= check_mouse_binding_conflicts(&config);
 	keybindings_conflict |= check_axis_binding_conflicts(&config);
 	keybindings_conflict |= check_switch_binding_conflicts(&config);
-	keybindings_conflict |= check_gesture_binding_conflicts(&config);
 
 	bool result = parse_correct && !keybindings_conflict;
 	config_error_store_end();

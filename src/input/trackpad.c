@@ -57,41 +57,11 @@ bool check_trackpad_disabled(struct wlr_pointer *pointer) {
 
 bool trackpad_enabled(void) { return !config.disable_trackpad; }
 
-static bool gesture_binding_matches(const GestureBinding *g, uint32_t motion,
-									uint32_t fingers) {
-	uint32_t mods = keyboard_hard_modifiers();
-
-	return (g->iscommonmode ||
-			(g->isdefaultmode && server.key_mode.isdefault) ||
-			(strcmp(server.key_mode.mode, g->mode) == 0)) &&
-		   CLEANMASK(mods) == CLEANMASK(g->mod) &&
-		   fingers == g->fingers_count && g->func &&
-		   (g->motion == ALLDIR || motion == g->motion);
-}
-
 static bool fire_gesture_motion(uint32_t motion, uint32_t fingers) {
-	bool handled = false;
-
-	for (int32_t ji = 0; ji < config.gesture_bindings_count; ji++) {
-		const GestureBinding *g = &config.gesture_bindings[ji];
-		if (gesture_binding_matches(g, motion, fingers)) {
-			if (g->func == move_resize)
-				continue;
-			g->func(&g->arg);
-			handled = true;
-		}
-	}
-
-	return handled;
+	return false;
 }
 
 static bool gesture_has_axis_binding(uint32_t motion) {
-	for (int32_t i = 0; i < config.gesture_bindings_count; i++) {
-		const GestureBinding *g = &config.gesture_bindings[i];
-		if (g->func != move_resize && gesture_binding_matches(g, motion, 2)) {
-			return true;
-		}
-	}
 	return false;
 }
 
@@ -128,24 +98,9 @@ bool pointer_process_trackpad_axis(const struct wlr_pointer_axis_event *event) {
 	return true;
 }
 
-static bool pinch_find_binding(uint32_t motion, uint32_t fingers,
-							   const GestureBinding **out) {
-	for (int32_t i = 0; i < config.gesture_bindings_count; i++) {
-		const GestureBinding *g = &config.gesture_bindings[i];
-		if (g->func == move_resize)
-			continue;
-		if (gesture_binding_matches(g, motion, fingers)) {
-			if (out)
-				*out = g;
-			return true;
-		}
-	}
-	return false;
-}
 
 static bool pinch_has_binding(uint32_t fingers) {
-	return pinch_find_binding(PINCH_INWARD, fingers, NULL) ||
-		   pinch_find_binding(PINCH_OUTWARD, fingers, NULL);
+	return false;
 }
 
 static uint32_t swipe_opposite_motion(uint32_t motion) {
@@ -320,25 +275,6 @@ static bool swipe_func_drivable(FuncType func, const Arg *arg, uint32_t motion,
 	return false;
 }
 
-static bool swipe_find_binding(uint32_t motion, uint32_t fingers,
-							   const GestureBinding **out) {
-	uint32_t mods = keyboard_hard_modifiers();
-
-	for (int32_t ji = 0; ji < config.gesture_bindings_count; ji++) {
-		const GestureBinding *g = &config.gesture_bindings[ji];
-		if ((g->iscommonmode ||
-			 (g->isdefaultmode && server.key_mode.isdefault) ||
-			 (strcmp(server.key_mode.mode, g->mode) == 0)) &&
-			CLEANMASK(mods) == CLEANMASK(g->mod) &&
-			fingers == g->fingers_count && g->func &&
-			(g->motion == ALLDIR || motion == g->motion)) {
-			if (out)
-				*out = g;
-			return true;
-		}
-	}
-	return false;
-}
 
 static bool swipe_has_running_transition(Monitor *m) {
 	Client *c = NULL;
@@ -471,35 +407,7 @@ static void pinch_drive_apply(void) {
 }
 
 static bool pinch_drive_begin(uint32_t motion, uint32_t fingers, double scale) {
-	Monitor *m = server.selected_monitor;
-	const GestureBinding *binding = NULL;
-	if (!m || !pinch_find_binding(motion, fingers, &binding) ||
-		!pinch_func_drivable(binding->func, m))
-		return false;
-
-	bool active = gesture_workspace_overview_active(m);
-	bool closing = binding->func == leave_workspace_overview ||
-				   (binding->func == toggle_workspace_overview && active &&
-					!workspace_overview_is_closing_on(m));
-
-	FuncType exec_func = binding->func;
-	Arg exec_arg = binding->arg;
-
-	gesture_drive_freeze(m);
-	pinch_gesture.action_executed = true;
-	exec_func(&exec_arg);
-	if (!workspace_overview_gesture_begin(m, closing)) {
-		gesture_drive_unfreeze();
-		return false;
-	}
-
-	pinch_drive.active = true;
-	pinch_drive.mon = m;
-	pinch_drive.motion = motion;
-	pinch_drive.progress = pinch_drive_progress(scale, motion);
-	pinch_drive.closing = closing;
-	pinch_drive_apply();
-	return true;
+	return false;
 }
 
 static bool pinch_drive_end(bool cancelled) {
@@ -669,119 +577,7 @@ static bool swipe_drive_pan_flick_target(Monitor *m, double dir,
 }
 
 static bool swipe_drive_begin(uint32_t fingers) {
-	Monitor *m = server.selected_monitor;
-	if (!m)
-		return false;
-	Client *sel_before = m->sel;
-
-	double axis = swipe_drive_axis();
-	uint32_t motion = swipe_horizontal ? (axis < 0 ? SWIPE_LEFT : SWIPE_RIGHT)
-									   : (axis < 0 ? SWIPE_UP : SWIPE_DOWN);
-
-	const GestureBinding *binding = NULL;
-	if (!swipe_find_binding(motion, fingers, &binding) ||
-		!swipe_func_drivable(binding->func, &binding->arg, motion, m))
-		return false;
-
-	FuncType exec_func = binding->func;
-	Arg exec_arg = binding->arg;
-
-	bool drag = exec_func == move_resize;
-	if (!config.gesture_live && !drag)
-		return false;
-
-	swipe_drive.consumed = true;
-	swipe_drive.mon = m;
-	swipe_drive.fingers = fingers;
-	swipe_drive.horizontal = swipe_horizontal;
-	swipe_drive.dir = axis < 0 ? -1.0 : 1.0;
-	swipe_drive.base = axis - swipe_drive.dir * SWIPE_LOCK_DISTANCE;
-	swipe_drive.motion = motion;
-	swipe_drive.func = exec_func;
-	swipe_drive.arg = exec_arg;
-	swipe_drive.active = false;
-	swipe_drive.pan = false;
-	swipe_drive.drag = false;
-	swipe_drive.start_sel = sel_before;
-
-	if (drag) {
-		Client *target = m->sel;
-
-		if (!pointer_begin_move_resize(target, exec_arg.ui, server.cursor->x,
-									   server.cursor->y, 0)) {
-			swipe_drive.consumed = false;
-			swipe_drive_log_state(m, "drag: no window to move", false,
-								  sel_before);
-			return false;
-		}
-
-		swipe_drive.drag = true;
-		swipe_drive.active = true;
-		swipe_drive.drag_prev_dx = server.swipe_dx;
-		swipe_drive.drag_prev_dy = server.swipe_dy;
-		swipe_drive_log_state(m, "dragging window", false, sel_before);
-		return true;
-	}
-
-	if (exec_func == focus_direction) {
-		swipe_drive.base = axis;
-		swipe_drive.pan = true;
-		swipe_drive.active = true;
-		gesture_drive_freeze(m);
-		swipe_drive_apply_pan(m, 0.0);
-		swipe_drive_log_state(m, "panning scroller", false, sel_before);
-		return true;
-	}
-
-	if (gesture_func_is_workspace_overview(exec_func)) {
-		bool closing = exec_func == leave_workspace_overview ||
-					   (exec_func == toggle_workspace_overview &&
-						gesture_workspace_overview_active(m));
-		gesture_drive_freeze(m);
-		exec_func(&exec_arg);
-		if (!workspace_overview_gesture_begin(m, closing)) {
-			gesture_drive_unfreeze();
-			swipe_drive_log_state(m, "workspace overview did not open", false,
-								  sel_before);
-			return true;
-		}
-
-		swipe_drive.workspace_overview = true;
-		swipe_drive.workspace_overview_closing = closing;
-		swipe_drive.active = true;
-		gesture_drive_apply_workspace_overview(m, 0.0, closing);
-		swipe_drive_log_state(m,
-							  closing ? "closing workspace overview"
-									  : "opening workspace overview",
-							  false, sel_before);
-		return true;
-	}
-
-	gesture_drive_freeze(m);
-	exec_func(&exec_arg);
-
-	if (!swipe_has_running_transition(m)) {
-		gesture_drive_unfreeze();
-		swipe_drive_log_state(m, "fired but no transition",
-							  m->sel != sel_before, sel_before);
-		mango_error(true, WLR_DEBUG,
-					"swipe drive: %s fired but produced no transition\n",
-					binding->func == toggle_overview   ? "toggle_overview"
-					: binding->func == enter_overview  ? "enter_overview"
-					: binding->func == leave_overview  ? "leave_overview"
-					: binding->func == focus_direction ? "focus_direction"
-													   : "view switch");
-		return true; /* command had no effect (edge, empty tag, ...) */
-	}
-
-	swipe_drive.active = true;
-	swipe_drive_apply(m, 0.0);
-	swipe_drive_log_state(m, "driving transition", m->sel != sel_before,
-						  sel_before);
-	mango_error(true, WLR_DEBUG,
-				"swipe drive: driving transition, motion=%u fingers=%u\n",
-				swipe_drive.motion, swipe_drive.fingers);
-	return true;
+	return false;
 }
 
 static bool swipe_drive_fire_opposite(void) {

@@ -146,27 +146,6 @@ void free_config(void) {
 		config.switch_bindings_count = 0;
 	}
 
-	// Frees gesture_bindings.
-	if (config.gesture_bindings) {
-		for (i = 0; i < config.gesture_bindings_count; i++) {
-			if (config.gesture_bindings[i].arg.v) {
-				free((void *)config.gesture_bindings[i].arg.v);
-				config.gesture_bindings[i].arg.v = NULL;
-			}
-			if (config.gesture_bindings[i].arg.v2) {
-				free((void *)config.gesture_bindings[i].arg.v2);
-				config.gesture_bindings[i].arg.v2 = NULL;
-			}
-			if (config.gesture_bindings[i].arg.v3) {
-				free((void *)config.gesture_bindings[i].arg.v3);
-				config.gesture_bindings[i].arg.v3 = NULL;
-			}
-		}
-		free(config.gesture_bindings);
-		config.gesture_bindings = NULL;
-		config.gesture_bindings_count = 0;
-	}
-
 	// Frees tag_rules.
 	if (config.tag_rules) {
 		for (int32_t i = 0; i < config.tag_rules_count; i++) {
