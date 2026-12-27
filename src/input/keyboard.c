@@ -12,7 +12,6 @@
 #include "mango/manage/client.h"
 #include "mango/manage/misc.h"
 #include "mango/manage/monitor.h"
-#include "mango/switcher/switcher.h"
 #include "mango/workspace_overview/workspace_overview.h"
 #include <wlr/backend/libinput.h>
 #include <wlr/interfaces/wlr_keyboard.h>
@@ -742,17 +741,6 @@ void handle_keyboard_key(struct wl_listener *listener, void *data) {
 		toggle_overview(&(Arg){0});
 	}
 
-	if (switcher_is_active()) {
-		if (server.session_locked) {
-			switcher_close();
-		} else if (!group->virtual_keyboard &&
-				   event->state == WL_KEYBOARD_KEY_STATE_RELEASED &&
-				   ISMODEKEYCODE(keycode)) {
-			switcher_commit();
-			group->nsyms = 0;
-			wl_event_source_timer_update(group->key_repeat_source, 0);
-		}
-	}
 
 	if (config.cursor_hide_on_keypress && !server.cursor_hidden &&
 		event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {

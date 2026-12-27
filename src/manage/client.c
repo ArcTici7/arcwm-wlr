@@ -25,7 +25,6 @@
 #include "mango/manage/tab.h"
 #include "mango/manage/xwayland_primary.h"
 #include "mango/overview/overview.h"
-#include "mango/switcher/switcher.h"
 #include "mango/workspace_overview/workspace_overview.h"
 #include <fcntl.h>
 #include <scenefx/render/fx_renderer/fx_renderer.h>
@@ -2703,7 +2702,6 @@ void handle_client_unmap(struct wl_listener *listener, void *data) {
 		workspace_overview_active_workspace_will_empty(c);
 	c->iskilling = 1;
 	client_drag_card_cancel(c);
-	switcher_remove_client(c);
 	struct ScrollerStackNode *target_node =
 		c->mon ? find_scroller_node(
 					 c->mon->pertag->scroller_state[get_client_tag_idx(c)], c)
@@ -2913,7 +2911,6 @@ void handle_client_destroy(struct wl_listener *listener, void *data) {
 		wl_list_remove(&c->destroy_decoration.link);
 		wl_list_remove(&c->set_decoration_mode.link);
 	}
-	switcher_remove_client(c);
 	workspace_overview_client_removed(c);
 	pointer_client_destroyed(c);
 	client_tag_states_remove(c);

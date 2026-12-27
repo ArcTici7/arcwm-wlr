@@ -19,7 +19,6 @@
 #include "mango/manage/layer.h"
 #include "mango/manage/misc.h"
 #include "mango/manage/monitor.h"
-#include "mango/switcher/switcher.h"
 #include "mango/workspace_overview/workspace_overview.h"
 #include <math.h>
 #include <scenefx/types/wlr_scene.h>

@@ -14,7 +14,6 @@
 #include "mango/dispatch/bind.h"
 #include "mango/input/pointer.h"
 #include "mango/manage/client.h"
-#include "mango/switcher/switcher.h"
 #include <wlr/types/wlr_keyboard.h>
 
 static struct xkb_keymap *reference_keymap_instance = NULL;
@@ -644,27 +643,6 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 		func = center_window;
 	} else if (strcmp(func_name, "focuslast") == 0) {
 		func = focus_last;
-	} else if (strcmp(func_name, "switcher") == 0) {
-		func = switcher;
-		if (strcmp(arg_value, "all_next") == 0) {
-			(*arg).i = NEXT;
-			(*arg).i2 = SW_ALL_MON;
-		} else if (strcmp(arg_value, "all_prev") == 0) {
-			(*arg).i = PREV;
-			(*arg).i2 = SW_ALL_MON;
-		} else if (strcmp(arg_value, "all_tag_next") == 0) {
-			(*arg).i = NEXT;
-			(*arg).i2 = SW_ALL_TAG;
-		} else if (strcmp(arg_value, "all_tag_prev") == 0) {
-			(*arg).i = PREV;
-			(*arg).i2 = SW_ALL_TAG;
-		} else if (strcmp(arg_value, "prev") == 0) {
-			(*arg).i = PREV;
-			(*arg).i2 = SW_CURRENT_TAG;
-		} else {
-			(*arg).i = NEXT;
-			(*arg).i2 = SW_CURRENT_TAG;
-		}
 	} else if (strcmp(func_name, "toggle_trackpad_enable") == 0) {
 		func = toggle_trackpad_enable;
 	} else if (strcmp(func_name, "setoption") == 0) {

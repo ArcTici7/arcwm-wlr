@@ -19,7 +19,6 @@
 #include "mango/manage/monitor.h"
 #include "mango/manage/tab.h"
 #include "mango/overview/overview.h"
-#include "mango/switcher/switcher.h"
 #include "mango/workspace_overview/workspace_overview.h"
 #include <scenefx/types/wlr_scene.h>
 #include <wlr/backend/libinput.h>
@@ -1638,19 +1637,6 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 		if (server.session_locked)
 			break;
 
-		if (switcher_is_active() &&
-			(event->button == BTN_LEFT || event->button == BTN_RIGHT)) {
-			Client *switcher_c =
-				switcher_client_at(server.cursor->x, server.cursor->y);
-			if (!switcher_c)
-				switcher_close();
-			else if (event->button == BTN_LEFT)
-				switcher_commit_client(switcher_c);
-			else
-				pending_kill_client(switcher_c);
-			mango_seat_pointer_notify_clear_focus(server.seat);
-			return true;
-		}
 
 		node_at_point(server.cursor->x, server.cursor->y, &surface, NULL, NULL,
 					  &bar, NULL, NULL);

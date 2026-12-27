@@ -4,7 +4,6 @@
 #include "mango/draw/title-message-bar.h"
 #include "mango/manage/client.h"
 #include "mango/manage/monitor.h"
-#include "mango/switcher/switcher.h"
 #include <glib.h>
 #include <scenefx/types/wlr_scene.h>
 #include <string.h>
@@ -74,8 +73,6 @@ static bool overcircle_title_bar_geometry(Monitor *m, bool use_animation,
 
 static bool title_message_bar_geometry(Monitor *m, bool use_animation,
 									   Client **client, struct wlr_box *box) {
-	if (switcher_title_message_bar_geometry(m, client, box))
-		return true;
 	return overcircle_title_bar_geometry(m, use_animation, client, box);
 }
 
@@ -109,11 +106,7 @@ void title_message_bar_update_title(Client *c) {
 	if (!c->mon->title_message_bar->scene->node.enabled)
 		return;
 
-	Client *target = NULL;
-	if (switcher_title_message_bar_geometry(c->mon, &target, NULL)) {
-		if (target != c)
-			return;
-	} else if (is_overcircle_mode(c->mon)) {
+	if (is_overcircle_mode(c->mon)) {
 		if (c->mon->sel != c)
 			return;
 	} else {
