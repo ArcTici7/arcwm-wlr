@@ -2377,152 +2377,16 @@ static bool overview_client_on_current_tags(Client *c, bool only_current,
 
 /* Enter or leave overview mode on the given monitor. */
 void set_overview(const Arg *arg, bool enter, Monitor *m) {
-	Client *c = NULL;
-	Client *sel = NULL;
-	uint32_t target = 0;
-	uint32_t visible_client_number = 0;
-	bool only_current = false;
-	uint32_t current_tags = 0;
-
-	if (!arg || !m || m->is_ws_overview)
-		return;
-
-	only_current = arg->i == 1;
-	sel = arg->tc ? arg->tc : m->sel;
-	m->isoverview = enter;
-
-	if (!enter) {
-		m->ov_tab_layout = 0;
-		title_message_bar_hide(m);
-		if (m->is_jump_mode)
-			finish_jump_mode(m);
-	}
-
-	if (enter) {
-		current_tags = m->tagset[m->seltags] & TAGMASK;
-		wl_list_for_each(c, &server.clients, link) {
-			if (!c || c->mon != m)
-				continue;
-			if (!client_is_unmanaged(c) && !client_is_x11_popup(c) &&
-				!c->isminimized && !c->isunglobal && !(c->tags & TAG0_MASK) &&
-				overview_client_on_current_tags(c, only_current, current_tags))
-				visible_client_number++;
-		}
-		if (visible_client_number > 0) {
-			m->ovbk_current_tagset = m->tagset[m->seltags];
-			m->ovbk_prev_tagset = m->tagset[m->seltags ^ 1];
-			target = only_current ? current_tags : (~0 & TAGMASK);
-		} else {
-			m->isoverview = false;
-			m->ov_tab_layout = 0;
-			title_message_bar_hide(m);
-			return;
-		}
-	} else if (sel && (sel->tags & TAGMASK) != 0) {
-		target = get_tags_first_tag(sel->tags);
-	} else {
-		target =
-			m->ovbk_current_tagset
-				? (m->ovbk_current_tagset & TAGMASK)
-				: (m->pertag->prevtag ? (1 << (m->pertag->prevtag - 1)) : 1);
-		if (!target)
-			target = 1;
-	}
-
-	if (enter) {
-		mango_seat_pointer_clear_focus(server.seat);
-
-		if (server.cursor_hidden) {
-			pointer_cursor_activity();
-		} else {
-			wlr_cursor_set_xcursor(server.cursor, server.cursor_manager,
-								   "default");
-		}
-
-		wl_list_for_each(c, &server.clients, link) {
-			if (!c || c->mon != m)
-				continue;
-			if (client_is_unmanaged(c) || client_is_x11_popup(c) ||
-				c->isunglobal || c->isminimized || (c->tags & TAG0_MASK) ||
-				!client_surface(c)->mapped ||
-				!overview_client_on_current_tags(c, only_current, current_tags))
-				continue;
-			c->animation.overining = !c->isglobal && !(c->tags & current_tags);
-			c->animation.overview_transition = true;
-			c->animation.overview_enter_anim_set = false;
-			overview_backup(c);
-		}
-	} else {
-		m->ov_normal_mode =
-			0; /* Clears hot-area normal mode when exiting overview. */
-
-		m->tagset[m->seltags] = target;
-		wl_list_for_each(c, &server.clients, link) {
-			if (c && c->mon == m && !c->iskilling && !client_is_unmanaged(c) &&
-				!c->isunglobal && !c->isminimized && !client_is_x11_popup(c) &&
-				client_surface(c)->mapped && !(c->tags & TAG0_MASK)) {
-				c->animation.overview_transition = true;
-				overview_restore(c, &(Arg){.ui = target});
-			}
-		}
-	}
-
-	client_view_on_monitor(&(Arg){.ui = target}, false, m, true);
-
-	/* Finish the entry animation in one place for every overview mode. */
-	if (enter && !m->ov_normal_mode) {
-		arrange(m, true, false);
-	}
-	fix_mon_tagset_from_overview(m);
-	refresh_monitors_workspaces_status(m);
-
-	if (!enter && sel && (sel->tags & target)) {
-		client_focus(sel, (FocusOpts){.lift = true});
-	}
-
-	return;
+	(void)arg; (void)enter; (void)m;
 }
 
-int32_t toggle_overview(const Arg *arg) {
-	if (!server.selected_monitor || server.grab_client)
-		return 0;
+int32_t toggle_overview(const Arg *arg) { (void)arg; return 0; }
 
-	set_overview(arg, !server.selected_monitor->isoverview,
-				 server.selected_monitor);
-	return 0;
-}
+int32_t enter_overview(const Arg *arg) { (void)arg; return 0; }
 
-int32_t enter_overview(const Arg *arg) {
-	if (!server.selected_monitor || server.grab_client ||
-		server.selected_monitor->isoverview)
-		return 0;
+int32_t leave_overview(const Arg *arg) { (void)arg; return 0; }
 
-	set_overview(arg, true, server.selected_monitor);
-	return 0;
-}
-
-int32_t leave_overview(const Arg *arg) {
-	if (!server.selected_monitor || server.grab_client ||
-		!server.selected_monitor->isoverview)
-		return 0;
-
-	set_overview(arg, false, server.selected_monitor);
-	return 0;
-}
-
-int32_t toggle_jump(const Arg *arg) {
-	if (!server.selected_monitor)
-		return 0;
-
-	if (server.selected_monitor->is_ws_overview)
-		return 0;
-
-	if (!server.selected_monitor->isoverview)
-		begin_jump_mode(server.selected_monitor);
-
-	toggle_overview(arg);
-	return 0;
-}
+int32_t toggle_jump(const Arg *arg) { (void)arg; return 0; }
 
 int32_t disable_monitor(const Arg *arg) {
 	Monitor *m = NULL;
