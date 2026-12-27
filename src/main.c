@@ -74,7 +74,6 @@
 #include <wlr/types/wlr_ext_image_copy_capture_v1.h>
 #include <wlr/types/wlr_fixes.h>
 #include <wlr/types/wlr_fractional_scale_v1.h>
-#include <wlr/types/wlr_gamma_control_v1.h>
 #include <wlr/types/wlr_idle_notify_v1.h>
 #include <wlr/types/wlr_input_device.h>
 #include <wlr/types/wlr_keyboard.h>
@@ -107,7 +106,6 @@
 #include <wlr/types/wlr_touch.h>
 #include <wlr/types/wlr_viewporter.h>
 #include <wlr/types/wlr_virtual_keyboard_v1.h>
-#include <wlr/types/wlr_virtual_pointer_v1.h>
 #include <wlr/types/wlr_xcursor_manager.h>
 #include <wlr/types/wlr_xdg_activation_v1.h>
 #include <wlr/types/wlr_xdg_decoration_v1.h>
@@ -202,7 +200,6 @@ void cleanup_listeners(void) {
 	wl_list_remove(&server.layout_change_listener.link);
 	wl_list_remove(&server.new_input_device_listener.link);
 	wl_list_remove(&server.new_virtual_keyboard_listener.link);
-	wl_list_remove(&server.new_virtual_pointer_listener.link);
 	wl_list_remove(&server.new_pointer_constraint_listener.link);
 	wl_list_remove(&server.new_output_listener.link);
 	wl_list_remove(&server.new_xdg_toplevel_listener.link);
@@ -642,8 +639,6 @@ void setup(void) {
 
 	xdg_activation_init();
 
-	wlr_scene_set_gamma_control_manager_v1(
-		server.scene, wlr_gamma_control_manager_v1_create(server.display));
 
 	server.power_manager = wlr_output_power_manager_v1_create(server.display);
 	wl_signal_add(&server.power_manager->events.set_mode,
@@ -807,10 +802,6 @@ void setup(void) {
 		wlr_virtual_keyboard_manager_v1_create(server.display);
 	wl_signal_add(&server.virtual_keyboard_manager->events.new_virtual_keyboard,
 				  &server.new_virtual_keyboard_listener);
-	server.virtual_pointer_manager =
-		wlr_virtual_pointer_manager_v1_create(server.display);
-	wl_signal_add(&server.virtual_pointer_manager->events.new_virtual_pointer,
-				  &server.new_virtual_pointer_listener);
 
 	server.pointer_gestures = wlr_pointer_gestures_v1_create(server.display);
 	LISTEN_STATIC(&server.cursor->events.swipe_begin,

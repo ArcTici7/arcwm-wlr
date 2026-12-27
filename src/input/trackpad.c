@@ -33,7 +33,6 @@
 #include <wlr/types/wlr_pointer_gestures_v1.h>
 #include <wlr/types/wlr_relative_pointer_v1.h>
 #include <wlr/types/wlr_seat.h>
-#include <wlr/types/wlr_virtual_pointer_v1.h>
 #include <wlr/util/region.h>
 
 bool pointer_is_trackpad(struct wlr_pointer *pointer) {

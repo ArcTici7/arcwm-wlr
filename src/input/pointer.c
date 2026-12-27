@@ -32,7 +32,6 @@
 #include <wlr/types/wlr_pointer_gestures_v1.h>
 #include <wlr/types/wlr_relative_pointer_v1.h>
 #include <wlr/types/wlr_seat.h>
-#include <wlr/types/wlr_virtual_pointer_v1.h>
 #ifdef XWAYLAND
 #include <wlr/xwayland.h>
 #endif
@@ -1583,18 +1582,6 @@ void pointer_warp_to_monitor(Monitor *m) {
 	pointer_cursor_activity();
 }
 
-void handle_new_virtual_pointer(struct wl_listener *listener, void *data) {
-	struct wlr_virtual_pointer_v1_new_pointer_event *event = data;
-	struct wlr_input_device *device = &event->new_pointer->pointer.base;
-
-	seat_device_add(device);
-	wlr_cursor_attach_input_device(server.cursor, device);
-	if (event->suggested_output)
-		wlr_cursor_map_input_to_output(server.cursor, device,
-									   event->suggested_output);
-
-	pointer_cursor_activity();
-}
 bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 	uint32_t mods;
 	Client *c = NULL;

@@ -67,7 +67,6 @@ struct MangoServer {
 	struct wlr_virtual_keyboard_manager_v1 *virtual_keyboard_manager;
 	struct wlr_keyboard_shortcuts_inhibit_manager_v1
 		*keyboard_shortcuts_inhibit;
-	struct wlr_virtual_pointer_manager_v1 *virtual_pointer_manager;
 	struct wlr_output_power_manager_v1 *power_manager;
 	struct wlr_ext_image_copy_capture_manager_v1
 		*ext_image_copy_capture_manager;
@@ -206,7 +205,6 @@ struct MangoServer {
 	struct wl_listener layout_change_listener;
 	struct wl_listener new_input_device_listener;
 	struct wl_listener new_virtual_keyboard_listener;
-	struct wl_listener new_virtual_pointer_listener;
 	struct wl_listener new_pointer_constraint_listener;
 	struct wl_listener new_output_listener;
 	struct wl_listener new_xdg_toplevel_listener;

@@ -40,7 +40,6 @@ struct MangoServer server = {
 	.layout_change_listener = {.notify = handle_output_layout_change},
 	.new_input_device_listener = {.notify = handle_new_input_device},
 	.new_virtual_keyboard_listener = {.notify = handle_new_virtual_keyboard},
-	.new_virtual_pointer_listener = {.notify = handle_new_virtual_pointer},
 	.new_pointer_constraint_listener = {.notify =
 											handle_new_pointer_constraint},
 	.new_output_listener = {.notify = handle_new_output},

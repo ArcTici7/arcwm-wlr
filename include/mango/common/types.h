@@ -137,7 +137,6 @@ struct wlr_text_input_manager_v3;
 struct wlr_text_input_v3;
 struct wlr_touch;
 struct wlr_virtual_keyboard_manager_v1;
-struct wlr_virtual_pointer_manager_v1;
 struct wlr_xcursor_manager;
 struct wlr_xdg_activation_token_v1;
 struct wlr_xdg_decoration_manager_v1;
