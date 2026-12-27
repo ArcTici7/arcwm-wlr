@@ -21,6 +21,8 @@ depends=(
   'libdisplay-info'
   'seatd'
   'xcb-util-wm'
+  'xcb-util-renderutil'
+  'lcms2'
   'xorg-xwayland'
 )
 makedepends=(

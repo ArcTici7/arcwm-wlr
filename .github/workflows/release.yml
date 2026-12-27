@@ -20,7 +20,7 @@ jobs:
             git meson ninja pkgconf wayland-protocols wayland \
             libinput libxkbcommon mesa pixman libdrm pango cairo \
             cjson pcre2 libliftoff libdisplay-info seatd \
-            xcb-util-wm xorg-xwayland libxcb gnupg
+            xcb-util-wm xcb-util-renderutil lcms2 xorg-xwayland libxcb gnupg
       - name: Build package
         run: |
           useradd -m builder
