@@ -19,6 +19,7 @@ depends=(
   'pcre2'
   'libliftoff'
   'libdisplay-info'
+  'seatd'
   'xcb-util-wm'
   'xorg-xwayland'
 )
@@ -39,12 +40,32 @@ source=(
 sha256sums=('SKIP' 'SKIP' 'SKIP')
 
 build() {
-  cd "$srcdir/$pkgname-wlr-$pkgver"
-  # Build pinned wlroots 0.20.2 and scenefx 0.5 statically into arcwm
-  arch-meson build \
+  local deps_prefix="$srcdir/deps"
+
+  # 1. Static pinned wlroots 0.20.2
+  meson setup "$srcdir/build-wlroots" "$srcdir/wlroots-0.20.2" \
+    --prefix="$deps_prefix" --libdir=lib \
+    --buildtype=release \
     --default-library=static \
-    -Dwrap_mode=nodownload \
-    -Dxwayland=enabled
+    -Dexamples=false -Dtests=false -Dbackends=drm,libinput,x11 \
+    -Drenderers=gles2 -Dxwayland=enabled
+  meson compile -C "$srcdir/build-wlroots"
+  meson install -C "$srcdir/build-wlroots"
+
+  # 2. Static pinned scenefx 0.5
+  PKG_CONFIG_PATH="$deps_prefix/lib/pkgconfig" \
+  meson setup "$srcdir/build-scenefx" "$srcdir/scenefx-0.5" \
+    --prefix="$deps_prefix" --libdir=lib \
+    --buildtype=release \
+    --default-library=static \
+    -Dexamples=false
+  meson compile -C "$srcdir/build-scenefx"
+  meson install -C "$srcdir/build-scenefx"
+
+  # 3. arcwm linked against the private static prefix
+  cd "$srcdir/$pkgname-wlr-$pkgver"
+  PKG_CONFIG_PATH="$deps_prefix/lib/pkgconfig" \
+  arch-meson build -Dxwayland=enabled
   meson compile -C build
 }
 

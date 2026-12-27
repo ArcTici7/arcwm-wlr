@@ -15,13 +15,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install build deps
-        run: pacman -Syu --noconfirm git meson ninja wayland-protocols libinput mesa pixman libdrm pango cairo xorg-xwayland gnupg
+        run: |
+          pacman -Syu --noconfirm \
+            git meson ninja pkgconf wayland-protocols wayland \
+            libinput libxkbcommon mesa pixman libdrm pango cairo \
+            cjson pcre2 libliftoff libdisplay-info seatd \
+            xcb-util-wm xorg-xwayland libxcb gnupg
       - name: Build package
         run: |
           useradd -m builder
           chown -R builder:builder .
-          su - builder -c "cd $PWD && makepkg -s --noconfirm"
-      - name: Sign package & update pacman repo (enable after Step 4)
+          su - builder -c "cd $PWD && makepkg --noconfirm"
+      - name: Sign package & update pacman repo
         env:
           GPG_PRIVATE_KEY: ${{ secrets.ARCWM_GPG_KEY }}
         run: |
@@ -34,6 +39,9 @@ jobs:
           else
             repo-add repo/arcwm.db.tar.gz repo/*.pkg.tar.zst
           fi
+          rm -f repo/arcwm.db repo/arcwm.files
+          cp repo/arcwm.db.tar.gz repo/arcwm.db
+          cp repo/arcwm.files.tar.gz repo/arcwm.files
       - name: Upload to GitHub Releases repo
         uses: softprops/action-gh-release@v2
         with:
