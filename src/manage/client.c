@@ -3962,113 +3962,15 @@ void client_pending_minimized_state(Client *c, int32_t isminimized) {
 }
 
 void show_scratchpad(Client *c) {
-	if (c->isfullscreen || c->ismaximizescreen) {
-		client_pending_fullscreen_state(c, 0);
-		client_pending_maximized_state(c, 0);
-		c->bw = c->no_border ? 0 : config.borderpx;
-	}
-
-	if (!c->isfloating) {
-		client_set_floating(c, 1, false);
-	}
-
-	if (!c->iscustomsize) {
-		bool force_width = config.scratchpad_width_ratio > 0.0f;
-		bool force_height = config.scratchpad_height_ratio > 0.0f;
-
-		if (force_width || force_height) {
-			if (force_width)
-				c->geom.width = c->mon->w.width * config.scratchpad_width_ratio;
-			if (force_height)
-				c->geom.height =
-					c->mon->w.height * config.scratchpad_height_ratio;
-			// Recomputes the centered coordinates.
-			c->float_geom = c->geom = c->animainit_geom = c->animation.current =
-				client_center_geometry(c, c->mon, c->geom, 0, 0);
-			c->iscustomsize = 1;
-			resize(c, c->geom, (ResizeOpts){.interact = 0});
-		}
-	}
-
-	client_reparent_group(c);
-	c->oldtags = c->mon->tagset[c->mon->seltags];
-	wl_list_safe_reinsert_next(&server.clients, &c->link);
-	show_hide_client(c);
-	client_update_border_color(c);
+	(void)c;
 }
 
 bool switch_scratchpad_client_state(Client *c) {
-	if (!c || !c->mon)
-		return false;
-
-	if (config.scratchpad_cross_monitor && server.selected_monitor &&
-		c->mon != server.selected_monitor && c->is_in_scratchpad) {
-		// Saves the original monitor for size computation.
-		Monitor *oldmon = c->mon;
-		c->scratchpad_switching_mon = true;
-		c->mon = server.selected_monitor;
-		reset_foreign_tolevel(c, oldmon, c->mon);
-		client_update_oldmonname_record(c, server.selected_monitor);
-
-		client_adapt_geometry_to_monitor(c, oldmon);
-
-		// Only a visible scratchpad needs focus and returns true.
-		if (SCRATCHPAD_SHOWN(c)) {
-			c->tags = get_tags_first_tag(
-				server.selected_monitor
-					->tagset[server.selected_monitor->seltags]);
-			resize(c, c->float_geom, (ResizeOpts){.interact = 0});
-			arrange(server.selected_monitor, false, false);
-			client_focus(c, (FocusOpts){.lift = true});
-			c->scratchpad_switching_mon = false;
-			return true;
-		} else {
-			resize(c, c->float_geom, (ResizeOpts){.interact = 0});
-			c->scratchpad_switching_mon = false;
-		}
-	}
-
-	// visible on this tag -> hide
-	if (SCRATCHPAD_SHOWN(c) && (c->mon->tagset[c->mon->seltags] & c->tags)) {
-		set_minimized(c);
-		return true;
-	} else if (c->is_in_scratchpad) {
-		// not visible on this tag: move the scratchpad here and show it
-		c->tags = c->mon->tagset[c->mon->seltags];
-		c->oldtags = c->tags;
-		c->scratchpad_tagin = true; // apply the scratchpad tagin animation
-		if (SCRATCHPAD_SHOWN(c)) {
-			arrange(c->mon, false, false);
-			client_focus(c, (FocusOpts){.lift = true});
-		} else {
-			show_scratchpad(c);
-		}
-		return true;
-	}
-
-	return false;
+	(void)c; return false;
 }
 
 void apply_named_scratchpad(Client *target_client) {
-	Client *c = NULL;
-	wl_list_for_each(c, &server.clients, link) {
-
-		if (!config.scratchpad_cross_monitor &&
-			c->mon != server.selected_monitor) {
-			continue;
-		}
-
-		if (config.single_scratchpad && SCRATCHPAD_SHOWN(c) &&
-			c != target_client) {
-			set_minimized(c);
-		}
-	}
-
-	if (!target_client->is_in_scratchpad) {
-		set_minimized(target_client);
-		switch_scratchpad_client_state(target_client);
-	} else
-		switch_scratchpad_client_state(target_client);
+	(void)target_client;
 }
 
 void client_update_border_color(Client *c) {
@@ -4603,30 +4505,11 @@ void client_sync_layer(Client *c) {
 }
 
 bool client_wants_group_bar(Client *c) {
-	if (!c)
-		return false;
-	if (client_is_group_member(c))
-		return true;
-	return config.always_show_group_bar;
+	(void)c; return false;
 }
 
 void client_add_group_bar(Client *c) {
-
-	if (config.group_bar_height <= 0) {
-		return;
-	}
-
-	uint32_t layer = client_target_layer(c);
-
-	c->group_bar = mango_bar_decoration_create(
-		c, GroupBar, false, server.layers[layer], config.groupbardata, 0, 0);
-	if (!c->group_bar)
-		return;
-	wlr_scene_node_lower_to_bottom(&c->group_bar->scene->node);
-	wlr_scene_node_set_enabled(&c->group_bar->scene->node, false);
-	mango_bar_decoration_set_close_color(c->group_bar,
-										 config.group_bar_button_color);
-	client_update_group_bar_title(c);
+	(void)c;
 }
 
 void client_update_group_bar_title(Client *c) {

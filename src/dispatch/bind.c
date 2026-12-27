@@ -1672,24 +1672,7 @@ int32_t tag_to_right(const Arg *arg) {
 }
 
 int32_t toggle_named_scratchpad(const Arg *arg) {
-	Client *target_client = NULL;
-	char *arg_id = arg->v;
-	char *arg_title = arg->v2;
-
-	if (server.selected_monitor && server.selected_monitor->isoverview)
-		return 0;
-
-	target_client = get_client_by_id_or_title(arg_id, arg_title);
-
-	if (!target_client && arg->v3) {
-		Arg arg_spawn = {.v = arg->v3};
-		spawn_shell(&arg_spawn);
-		return 0;
-	}
-
-	target_client->isnamedscratchpad = 1;
-	apply_named_scratchpad(target_client);
-	return 0;
+	(void)arg; return 0;
 }
 
 int32_t toggle_render_border(const Arg *arg) {
@@ -1701,40 +1684,7 @@ int32_t toggle_render_border(const Arg *arg) {
 }
 
 int32_t toggle_scratchpad(const Arg *arg) {
-	Client *c = NULL;
-	Client *shown = NULL;
-	Client *hidden = NULL;
-	Client *tmp = NULL;
-
-	if (server.selected_monitor && server.selected_monitor->isoverview)
-		return 0;
-
-	wl_list_for_each_safe(c, tmp, &server.clients, link) {
-		if (!config.scratchpad_cross_monitor &&
-			c->mon != server.selected_monitor) {
-			continue;
-		}
-
-		if (config.single_scratchpad && c->isnamedscratchpad &&
-			!c->isminimized) {
-			set_minimized(c);
-			continue;
-		}
-
-		if (c->isnamedscratchpad)
-			continue;
-
-		if (!shown && SCRATCHPAD_SHOWN(c))
-			shown = c;
-		else if (c->is_in_scratchpad)
-			hidden = c; // LIFO insertion puts the oldest scratchpad last.
-	}
-
-	if (shown)
-		switch_scratchpad_client_state(shown);
-	else if (hidden)
-		switch_scratchpad_client_state(hidden);
-	return 0;
+	(void)arg; return 0;
 }
 
 static void special_tag_migrate_clients(Monitor *target) {
@@ -1932,14 +1882,7 @@ int32_t toggle_gaps(const Arg *arg) {
 }
 
 int32_t toggle_group_bar(const Arg *arg) {
-	config.always_show_group_bar ^= 1;
-
-	Monitor *m = NULL;
-	wl_list_for_each(m, &server.monitors, link) {
-		if (m->wlr_output->enabled)
-			arrange(m, false, false);
-	}
-	return 0;
+	(void)arg; return 0;
 }
 
 int32_t toggle_maximize_screen(const Arg *arg) {
