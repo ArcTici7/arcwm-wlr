@@ -1,5 +1,5 @@
-#include "mango/config/internal.h"
-#include "mango/config/parse.h"
+#include "arcwm/config/internal.h"
+#include "arcwm/config/parse.h"
 
 #include <ctype.h>
 #include <libgen.h>
@@ -10,27 +10,27 @@
 #include <string.h>
 #include <strings.h>
 
-#include "mango/animation/common.h"
-#include "mango/common/input-event-codes.h"
-#include "mango/common/log.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/config/error_nag.h"
-#include "mango/config/error_store.h"
-#include "mango/config/watcher.h"
-#include "mango/dispatch/bind.h"
-#include "mango/ext-protocol/hdr.h"
-#include "mango/input/device.h"
-#include "mango/input/keyboard.h"
-#include "mango/input/pointer.h"
-#include "mango/ipc/ipc.h"
-#include "mango/layout/arrange.h"
-#include "mango/layout/layout.h"
-#include "mango/manage/client.h"
-#include "mango/manage/layer.h"
-#include "mango/manage/misc.h"
-#include "mango/manage/monitor.h"
-#include "mango/manage/tab.h"
+#include "arcwm/animation/common.h"
+#include "arcwm/common/input-event-codes.h"
+#include "arcwm/common/log.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/config/error_nag.h"
+#include "arcwm/config/error_store.h"
+#include "arcwm/config/watcher.h"
+#include "arcwm/dispatch/bind.h"
+#include "arcwm/ext-protocol/hdr.h"
+#include "arcwm/input/device.h"
+#include "arcwm/input/keyboard.h"
+#include "arcwm/input/pointer.h"
+#include "arcwm/ipc/ipc.h"
+#include "arcwm/layout/arrange.h"
+#include "arcwm/layout/layout.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/layer.h"
+#include "arcwm/manage/misc.h"
+#include "arcwm/manage/monitor.h"
+#include "arcwm/manage/tab.h"
 #include <scenefx/types/wlr_scene.h>
 #include <unistd.h>
 #include <wlr/backend/libinput.h>
@@ -165,7 +165,7 @@ static bool resolve_config_path(const char *file_path, char *full_path,
 							"HOME environment variable not set.\n");
 				return false;
 			}
-			snprintf(full_path, size, "%s/.config/mango/%s", home, rel);
+			snprintf(full_path, size, "%s/.config/arcwm/%s", home, rel);
 		}
 	} else if (file_path[0] == '~' &&
 			   (file_path[1] == '/' || file_path[1] == '\0')) {
@@ -393,10 +393,10 @@ bool parse_config(void) {
 			config_error_store_end();
 			return false;
 		}
-		snprintf(filename, sizeof(filename), "%s/.config/mango/config.toml",
+		snprintf(filename, sizeof(filename), "%s/.config/arcwm/config.toml",
 				 homedir);
 		if (access(filename, F_OK) != 0) {
-			snprintf(filename, sizeof(filename), "%s/mango/config.toml",
+			snprintf(filename, sizeof(filename), "%s/arcwm/config.toml",
 					 SYSCONFDIR);
 		}
 	}

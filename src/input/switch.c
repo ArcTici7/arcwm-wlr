@@ -1,8 +1,8 @@
-#include "mango/input/switch.h"
-#include "mango/common/server.h"
-#include "mango/config/parse.h"
-#include "mango/input/device.h"
-#include "mango/ipc/ipc.h"
+#include "arcwm/input/switch.h"
+#include "arcwm/common/server.h"
+#include "arcwm/config/parse.h"
+#include "arcwm/input/device.h"
+#include "arcwm/ipc/ipc.h"
 #include <wlr/backend/libinput.h>
 #include <wlr/types/wlr_input_device.h>
 #include <wlr/types/wlr_switch.h>

@@ -11,10 +11,10 @@
 
 #include <wlr/types/wlr_compositor.h>
 
-#include "mango/common/server.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
-#include "mango/manage/throttle.h"
+#include "arcwm/common/server.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
+#include "arcwm/manage/throttle.h"
 
 #define TICK_MS 4
 #define MAX_HELD 16

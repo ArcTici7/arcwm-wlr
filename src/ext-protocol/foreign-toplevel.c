@@ -1,9 +1,9 @@
-#include "mango/ext-protocol/foreign-toplevel.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/layout/arrange.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/ext-protocol/foreign-toplevel.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/layout/arrange.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
 #include <scenefx/types/wlr_scene.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_xdg_shell.h>

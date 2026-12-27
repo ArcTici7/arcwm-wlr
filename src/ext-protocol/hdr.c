@@ -1,7 +1,7 @@
-#include "mango/ext-protocol/hdr.h"
-#include "mango/common/log.h"
-#include "mango/common/server.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/ext-protocol/hdr.h"
+#include "arcwm/common/log.h"
+#include "arcwm/common/server.h"
+#include "arcwm/manage/monitor.h"
 
 static uint32_t output_formats_8bit[] = {
 	DRM_FORMAT_XRGB8888, DRM_FORMAT_XBGR8888, DRM_FORMAT_RGBX8888,

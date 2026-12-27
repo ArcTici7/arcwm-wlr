@@ -1,12 +1,12 @@
-#include "mango/animation/tag.h"
-#include "mango/animation/client.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/layout/layout.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
-#include "mango/manage/tab.h"
-#include "mango/workspace_overview/workspace_overview.h"
+#include "arcwm/animation/tag.h"
+#include "arcwm/animation/client.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/layout/layout.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
+#include "arcwm/manage/tab.h"
+#include "arcwm/workspace_overview/workspace_overview.h"
 
 void set_tagin_animation(Monitor *m, Client *c) {
 	if (workspace_overview_is_active_on(m))

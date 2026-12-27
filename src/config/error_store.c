@@ -1,6 +1,6 @@
 #define _GNU_SOURCE
 
-#include "mango/config/error_store.h"
+#include "arcwm/config/error_store.h"
 
 #include <fcntl.h>
 #include <limits.h>

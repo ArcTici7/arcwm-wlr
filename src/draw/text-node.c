@@ -1,5 +1,5 @@
-#include "mango/draw/text-node.h"
-#include "mango/common/scene_node.h"
+#include "arcwm/draw/text-node.h"
+#include "arcwm/common/scene_node.h"
 
 #include <cairo.h>
 #include <drm_fourcc.h>

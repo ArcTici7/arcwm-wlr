@@ -1,8 +1,8 @@
-#include "mango/layout/tag_ratio.h"
-#include "mango/common/server.h"
-#include "mango/layout/layout.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/layout/tag_ratio.h"
+#include "arcwm/common/server.h"
+#include "arcwm/layout/layout.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
 #include <stdlib.h>
 
 struct TagRatioNode {

@@ -1,12 +1,12 @@
-#include "mango/ext-protocol/text-input.h"
-#include "mango/common/scene_node.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/input/device.h"
-#include "mango/input/keyboard.h"
-#include "mango/input/seat.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/ext-protocol/text-input.h"
+#include "arcwm/common/scene_node.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/input/device.h"
+#include "arcwm/input/keyboard.h"
+#include "arcwm/input/seat.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
 
 #include <assert.h>
 #include <wlr/types/wlr_compositor.h>

@@ -1,31 +1,31 @@
 /*
  * See LICENSE file for copyright and license details.
  */
-#include "mango/animation/common.h"
-#include "mango/common/input-event-codes.h"
-#include "mango/common/log.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/config/error_nag.h"
-#include "mango/config/parse.h"
-#include "mango/config/watcher.h"
-#include "mango/dispatch/bind.h"
-#include "mango/draw/text-node.h"
-#include "mango/ext-protocol/ext-workspace.h"
-#include "mango/ext-protocol/foreign-toplevel.h"
-#include "mango/ext-protocol/hdr.h"
-#include "mango/ext-protocol/tearing.h"
-#include "mango/ext-protocol/text-input.h"
-#include "mango/ext-protocol/xdg-activation.h"
-#include "mango/ext-protocol/xdg-output.h"
-#include "mango/input/device.h"
-#include "mango/input/keyboard.h"
-#include "mango/input/pointer.h"
-#include "mango/input/trackpad.h"
-#include "mango/ipc/ipc.h"
-#include "mango/layout/arrange.h"
-#include "mango/manage/misc.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/animation/common.h"
+#include "arcwm/common/input-event-codes.h"
+#include "arcwm/common/log.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/config/error_nag.h"
+#include "arcwm/config/parse.h"
+#include "arcwm/config/watcher.h"
+#include "arcwm/dispatch/bind.h"
+#include "arcwm/draw/text-node.h"
+#include "arcwm/ext-protocol/ext-workspace.h"
+#include "arcwm/ext-protocol/foreign-toplevel.h"
+#include "arcwm/ext-protocol/hdr.h"
+#include "arcwm/ext-protocol/tearing.h"
+#include "arcwm/ext-protocol/text-input.h"
+#include "arcwm/ext-protocol/xdg-activation.h"
+#include "arcwm/ext-protocol/xdg-output.h"
+#include "arcwm/input/device.h"
+#include "arcwm/input/keyboard.h"
+#include "arcwm/input/pointer.h"
+#include "arcwm/input/trackpad.h"
+#include "arcwm/ipc/ipc.h"
+#include "arcwm/layout/arrange.h"
+#include "arcwm/manage/misc.h"
+#include "arcwm/manage/monitor.h"
 #include "wlr/util/box.h"
 #include <fcntl.h>
 #include <getopt.h>
@@ -302,7 +302,7 @@ void set_activation_env() {
 	const char *action = "import-environment";
 	char *cmd2 = string_printf("systemctl --user %s %s; "
 							   "systemctl --user --no-block start "
-							   "mango-session.target",
+							   "arcwm-session.target",
 							   action, env_keys);
 	if (!cmd2) {
 		mango_error(true, WLR_ERROR, "Failed to allocate command string");

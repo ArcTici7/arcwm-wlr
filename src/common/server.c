@@ -1,16 +1,16 @@
-#include "mango/common/server.h"
+#include "arcwm/common/server.h"
 
-#include "mango/ext-protocol/ext-workspace.h"
-#include "mango/ext-protocol/tearing.h"
-#include "mango/input/device.h"
-#include "mango/input/keyboard.h"
-#include "mango/input/pointer.h"
-#include "mango/input/trackpad.h"
-#include "mango/ipc/ipc.h"
-#include "mango/manage/client.h"
-#include "mango/manage/layer.h"
-#include "mango/manage/misc.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/ext-protocol/ext-workspace.h"
+#include "arcwm/ext-protocol/tearing.h"
+#include "arcwm/input/device.h"
+#include "arcwm/input/keyboard.h"
+#include "arcwm/input/pointer.h"
+#include "arcwm/input/trackpad.h"
+#include "arcwm/ipc/ipc.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/layer.h"
+#include "arcwm/manage/misc.h"
+#include "arcwm/manage/monitor.h"
 
 struct MangoServer server = {
 	.child_pid = -1,

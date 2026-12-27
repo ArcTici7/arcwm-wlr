@@ -1,6 +1,6 @@
-#include "mango/config/internal.h"
-#include "mango/config/parse.h"
-#include "mango/config/preset.h"
+#include "arcwm/config/internal.h"
+#include "arcwm/config/parse.h"
+#include "arcwm/config/preset.h"
 
 #include <ctype.h>
 #include <stdbool.h>
@@ -9,11 +9,11 @@
 #include <string.h>
 #include <strings.h>
 
-#include "mango/common/input-event-codes.h"
-#include "mango/common/log.h"
-#include "mango/dispatch/bind.h"
-#include "mango/input/pointer.h"
-#include "mango/manage/client.h"
+#include "arcwm/common/input-event-codes.h"
+#include "arcwm/common/log.h"
+#include "arcwm/dispatch/bind.h"
+#include "arcwm/input/pointer.h"
+#include "arcwm/manage/client.h"
 #include <wlr/types/wlr_keyboard.h>
 
 static struct xkb_keymap *reference_keymap_instance = NULL;

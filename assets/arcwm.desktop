@@ -1,0 +1,8 @@
+[Desktop Entry]
+Encoding=UTF-8
+Name=ArcWM
+DesktopNames=arcwm;wlroots
+Comment=arcwm WM
+Exec=arcwm
+Icon=arcwm
+Type=Application

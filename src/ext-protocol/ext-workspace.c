@@ -1,10 +1,10 @@
-#include "mango/ext-protocol/ext-workspace.h"
-#include "mango/common/log.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/dispatch/bind.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/ext-protocol/ext-workspace.h"
+#include "arcwm/common/log.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/dispatch/bind.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
 
 static struct wl_list workspaces;
 

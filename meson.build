@@ -1,4 +1,4 @@
-project('mango', ['c'],
+project('arcwm', ['c'],
   version : '0.19.22',
 )
 
@@ -105,17 +105,17 @@ endif
 
 # Auto-include every .c file under src/ (recursively) so new source files
 # are picked up at `meson setup` time without editing this file.
-# NOTE: mmsg/mmsg.c lives outside src/ on purpose (separate binary, own main()).
+# NOTE: arctl/arctl.c lives outside src/ on purpose (separate binary, own main()).
 find = find_program('find')
-mango_sources = files(run_command(find, 'src', '-name', '*.c', check: true).stdout().split())
+arcwm_sources = files(run_command(find, 'src', '-name', '*.c', check: true).stdout().split())
 
-mango_inc = include_directories('.', 'include')
+arcwm_inc = include_directories('.', 'include')
 
-executable('mango',
-  mango_sources,
+executable('arcwm',
+  arcwm_sources,
 
   wayland_sources,
-  include_directories : mango_inc,
+  include_directories : arcwm_inc,
   dependencies : [
     libm,
     libdrm,
@@ -139,7 +139,7 @@ executable('mango',
   link_args : link_args,
 )
 
-# build mmsg
+# build arctl
 
 wayland_scanner_client_header = generator(
   wayland_scanner,
@@ -153,16 +153,16 @@ wayland_scanner_private_code = generator(
   arguments: ['private-code', '@INPUT@', '@OUTPUT@']
 )
 
-# use generator in mmsg target
-executable('mmsg',
-  'mmsg/mmsg.c',
+# use generator in arctl target
+executable('arctl',
+  'arctl/arctl.c',
   'src/config/error_store.c',
   'src/common/log.c',
   'src/common/util.c',
 
   wayland_sources,
 
-  include_directories : mango_inc,
+  include_directories : arcwm_inc,
 
   dependencies: [
     libwayland_client_dep,
@@ -183,40 +183,40 @@ executable('mmsg',
   ],
 )
 
-# build mangonag (layer-shell nag/notification client)
+# build arcwmnag (layer-shell nag/notification client)
 
-mangonag_proto_h = custom_target('mangonag-layer-shell-client-proto',
+arcwmnag_proto_h = custom_target('arcwmnag-layer-shell-client-proto',
   input : 'protocols/wlr-layer-shell-unstable-v1.xml',
   output : 'wlr-layer-shell-unstable-v1-client-protocol.h',
   command : [wayland_scanner, 'client-header', '@INPUT@', '@OUTPUT@'],
 )
 
-mangonag_proto_c = custom_target('mangonag-layer-shell-private-code',
+arcwmnag_proto_c = custom_target('arcwmnag-layer-shell-private-code',
   input : 'protocols/wlr-layer-shell-unstable-v1.xml',
   output : 'wlr-layer-shell-unstable-v1-protocol.c',
   command : [wayland_scanner, 'private-code', '@INPUT@', '@OUTPUT@'],
 )
 
-mangonag_xdg_proto_h = custom_target('mangonag-xdg-shell-client-proto',
+arcwmnag_xdg_proto_h = custom_target('arcwmnag-xdg-shell-client-proto',
   input : wl_protocol_dir + '/stable/xdg-shell/xdg-shell.xml',
   output : 'xdg-shell-client-protocol.h',
   command : [wayland_scanner, 'client-header', '@INPUT@', '@OUTPUT@'],
 )
 
-mangonag_xdg_proto_c = custom_target('mangonag-xdg-shell-private-code',
+arcwmnag_xdg_proto_c = custom_target('arcwmnag-xdg-shell-private-code',
   input : wl_protocol_dir + '/stable/xdg-shell/xdg-shell.xml',
   output : 'xdg-shell-protocol.c',
   command : [wayland_scanner, 'private-code', '@INPUT@', '@OUTPUT@'],
 )
 
-executable('mangonag',
-  'mangonag/mangonag.c',
-  mangonag_proto_h,
-  mangonag_proto_c,
-  mangonag_xdg_proto_h,
-  mangonag_xdg_proto_c,
+executable('arcwmnag',
+  'arcwmnag/arcwmnag.c',
+  arcwmnag_proto_h,
+  arcwmnag_proto_c,
+  arcwmnag_xdg_proto_h,
+  arcwmnag_xdg_proto_c,
 
-  include_directories : mango_inc,
+  include_directories : arcwm_inc,
 
   dependencies: [
     libwayland_client_dep,
@@ -239,40 +239,39 @@ executable('mangonag',
 mandir = get_option('mandir')
 desktop_install_dir = join_paths(prefix, 'share/wayland-sessions')
 portal_install_dir = join_paths(prefix, 'share/xdg-desktop-portal')
-install_data('assets/mango.desktop', install_dir : desktop_install_dir)
-install_data('assets/mango-portals.conf', install_dir : portal_install_dir)
-install_data('assets/config.conf', install_dir : join_paths(sysconfdir, 'mango'))
-install_data('assets/config.toml', install_dir : join_paths(sysconfdir, 'mango'))
+install_data('assets/arcwm.desktop', install_dir : desktop_install_dir)
+install_data('assets/arcwm-portals.conf', install_dir : portal_install_dir)
+install_data('assets/config.toml', install_dir : join_paths(sysconfdir, 'arcwm'))
 
-# Ship mango-session.target so that systemd user services declaring
+# Ship arcwm-session.target so that systemd user services declaring
 # WantedBy=graphical-session.target (portals, panels, ...) are started together
 # with the session. mango activates the target itself, see
 # set_activation_env() in src/main.c
-install_data('assets/mango-session.target',
+install_data('assets/arcwm-session.target',
   install_dir : join_paths(prefix, 'lib/systemd/user'))
 
-# generate the mmsg man page at build time so the version always
+# generate the arctl man page at build time so the version always
 # matches the project version
-mmsg_man_conf = configuration_data()
-mmsg_man_conf.set('VERSION', meson.project_version())
+arctl_man_conf = configuration_data()
+arctl_man_conf.set('VERSION', meson.project_version())
 install_data(
   configure_file(
-    input : 'mmsg/mmsg.1.in',
-    output : 'mmsg.1',
-    configuration : mmsg_man_conf,
+    input : 'arctl/arctl.1.in',
+    output : 'arctl.1',
+    configuration : arctl_man_conf,
   ),
   install_dir : join_paths(mandir, 'man1'),
 )
 
-# generate the mangonag man page at build time so the version always
+# generate the arcwmnag man page at build time so the version always
 # matches the project version
-mangonag_man_conf = configuration_data()
-mangonag_man_conf.set('VERSION', meson.project_version())
+arcwmnag_man_conf = configuration_data()
+arcwmnag_man_conf.set('VERSION', meson.project_version())
 install_data(
   configure_file(
-    input : 'mangonag/mangonag.1.in',
-    output : 'mangonag.1',
-    configuration : mangonag_man_conf,
+    input : 'arcwmnag/arcwmnag.1.in',
+    output : 'arcwmnag.1',
+    configuration : arcwmnag_man_conf,
   ),
   install_dir : join_paths(mandir, 'man1'),
 )

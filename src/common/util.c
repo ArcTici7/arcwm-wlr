@@ -8,8 +8,8 @@
 
 #include <wlr/util/log.h>
 
-#include "mango/common/log.h"
-#include "mango/common/util.h"
+#include "arcwm/common/log.h"
+#include "arcwm/common/util.h"
 
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include <pcre2.h>

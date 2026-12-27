@@ -1,7 +1,7 @@
-#include "mango/manage/xwayland_primary.h"
+#include "arcwm/manage/xwayland_primary.h"
 
-#include "mango/common/server.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/common/server.h"
+#include "arcwm/manage/monitor.h"
 
 #ifdef XWAYLAND
 #include <stdlib.h>

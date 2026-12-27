@@ -1,4 +1,4 @@
-#include "mango/draw/dim-node.h"
+#include "arcwm/draw/dim-node.h"
 
 #include <drm_fourcc.h>
 #include <stdlib.h>

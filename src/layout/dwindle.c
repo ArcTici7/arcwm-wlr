@@ -1,9 +1,9 @@
-#include "mango/layout/dwindle.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/layout/arrange.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
+#include "arcwm/layout/dwindle.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/layout/arrange.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
 #include <wlr/types/wlr_cursor.h>
 
 static DwindleNode *locked_horizontal_resize_node = NULL;
