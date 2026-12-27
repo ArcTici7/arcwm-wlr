@@ -1618,12 +1618,10 @@ void reset_fixed_rule_properties(Client *c) {
 }
 
 void apply_fixed_rule_properties(Client *c, const ConfigWinRule *r) {
-	APPLY_INT_PROP(c, r, isterm);
 	APPLY_INT_PROP(c, r, allow_csd);
 	APPLY_INT_PROP(c, r, force_fakemaximize);
 	APPLY_INT_PROP(c, r, force_tiled_state);
 	APPLY_INT_PROP(c, r, force_tearing);
-	APPLY_INT_PROP(c, r, no_swallow);
 	APPLY_INT_PROP(c, r, confine_pointer);
 	APPLY_INT_PROP(c, r, no_focus);
 	APPLY_INT_PROP(c, r, no_fade_in);
@@ -1638,7 +1636,6 @@ void apply_fixed_rule_properties(Client *c, const ConfigWinRule *r) {
 	APPLY_INT_PROP(c, r, istagsilent);
 	APPLY_INT_PROP(c, r, shield_when_capture);
 	APPLY_INT_PROP(c, r, ignore_maximize);
-	APPLY_INT_PROP(c, r, ignore_minimize);
 	APPLY_INT_PROP(c, r, no_size_hint);
 	APPLY_INT_PROP(c, r, vrr_only_fullscreen);
 	APPLY_INT_PROP(c, r, force_render);
@@ -1657,7 +1654,6 @@ void apply_runtime_rule_properties(Client *c, const ConfigWinRule *r) {
 	APPLY_INT_PROP(c, r, isfloating);
 	APPLY_INT_PROP(c, r, isfullscreen);
 	APPLY_INT_PROP(c, r, ismaximizescreen);
-	APPLY_INT_PROP(c, r, isfakefullscreen);
 	APPLY_INT_PROP(c, r, isnamedscratchpad);
 	APPLY_INT_PROP(c, r, isglobal);
 	APPLY_INT_PROP(c, r, isoverlay);
@@ -1879,7 +1875,7 @@ void client_set_rules(Client *c, Monitor **rule_mon, uint32_t *rule_tags) {
 
 	// apply swallow rule
 	c->pid = client_get_pid(c);
-	if (!c->no_swallow && !c->isfloating && !client_is_float_type(c) &&
+	if (false && !c->no_swallow && !c->isfloating && !client_is_float_type(c) &&
 		!c->surface.xdg->initial_commit) {
 		Client *p = client_find_terminal(c);
 		if (p && !p->isminimized) {
@@ -3740,14 +3736,7 @@ void client_set_fullscreen(
 }
 
 void client_set_fake_fullscreen(Client *c, int32_t fakefullscreen) {
-	c->isfakefullscreen = fakefullscreen;
-	if (!c->mon)
-		return;
-
-	if (c->isfullscreen)
-		client_set_fullscreen(c, 0, true);
-
-	client_notify_fullscreen(c, fakefullscreen);
+	(void)fakefullscreen; if (c) c->isfakefullscreen = 0;
 }
 
 static void maximize_screen_gaps(Client *c, int32_t *gappoh, int32_t *gappov) {
@@ -3955,10 +3944,7 @@ void client_pending_maximized_state(Client *c, int32_t ismaximized) {
 }
 
 void client_pending_minimized_state(Client *c, int32_t isminimized) {
-	c->isminimized = isminimized;
-	if (c->foreign_toplevel && !c->iskilling)
-		wlr_foreign_toplevel_handle_v1_set_minimized(c->foreign_toplevel,
-													 isminimized);
+	(void)isminimized; if (c) c->isminimized = 0;
 }
 
 void show_scratchpad(Client *c) {
