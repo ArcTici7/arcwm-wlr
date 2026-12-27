@@ -51,7 +51,7 @@ export CXXFLAGS="${CXXFLAGS/-march=x86-64/} -march=x86-64-v3 -mtune=generic"
   meson setup "$srcdir/build-wlroots" "$srcdir/wlroots-0.20.2" \
     --prefix="$deps_prefix" --libdir=lib \
     --buildtype=release \
-    --default-library=static \
+    --default-library=static -Dwerror=false \
     -Dexamples=false -Dbackends=drm,libinput,x11 \
     -Drenderers=gles2 -Dxwayland=enabled
   meson compile -C "$srcdir/build-wlroots"
@@ -62,7 +62,7 @@ export CXXFLAGS="${CXXFLAGS/-march=x86-64/} -march=x86-64-v3 -mtune=generic"
   meson setup "$srcdir/build-scenefx" "$srcdir/scenefx-0.5" \
     --prefix="$deps_prefix" --libdir=lib \
     --buildtype=release \
-    --default-library=static \
+    --default-library=static -Dwerror=false \
     -Dexamples=false
   meson compile -C "$srcdir/build-scenefx"
   meson install -C "$srcdir/build-scenefx"
