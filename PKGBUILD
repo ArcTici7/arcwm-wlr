@@ -1,6 +1,6 @@
 # Maintainer: arcwire <https://github.com/ArcTici7/arcwm-wlr>
 pkgname=arcwm
-pkgver=0.1.2
+pkgver=0.1.3
 pkgrel=1
 pkgdesc='Lean dwindle-only Wayland compositor (x86-64-v3) forked from MangoWM 0.19.22'
 arch=('x86_64')
@@ -53,7 +53,7 @@ build() {
   local priv_libdir="/usr/lib/arcwm"
 
   # 1. Pinned wlroots 0.20.2 (private shared lib bundled into /usr/lib/arcwm)
-  meson setup "$srcdir/build-wlroots" "$srcdir/wlroots-0.20.2" \
+  meson setup "$srcdir/build-wlroots" "$srcdir/wlroots-d783533489e1f75d6886c2ab5c5960090ef268f8" \
     --prefix="$deps_prefix" --libdir=lib \
     --buildtype=release \
     --default-library=shared \
