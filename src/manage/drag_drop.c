@@ -96,49 +96,10 @@ static void client_drag_card_surface_add(struct wlr_surface *surface, int sx,
 	wl_list_insert(&c->drag_card_surfaces, &entry->link);
 }
 
-static void client_drag_card_attach_group_bars(Client *c) {
-	if (!c || !c->drag_card_tree)
-		return;
-
-	for (Client *cur = client_group_head(c); cur; cur = cur->group_next) {
-		if (!cur->group_bar)
-			continue;
-		struct wlr_scene_node *node = &cur->group_bar->scene->node;
-		if (node->parent != c->drag_card_tree)
-			wlr_scene_node_reparent(node, c->drag_card_tree);
-	}
-}
-
-static void client_drag_card_restore_group_bars(Client *c) {
-	if (!c || !c->drag_card_tree)
-		return;
-
-	struct wlr_scene_tree *drag_tree = c->drag_card_tree;
-	struct wlr_scene_node *node, *tmp;
-	wl_list_for_each_safe(node, tmp, &drag_tree->children, link) {
-		ArcwmSceneNode *data = node->data;
-		if (!data || data->type != GroupBar)
-			continue;
-
-		ArcwmBarDecoration *bar = data->owner;
-		Client *owner = bar ? bar->node_data : NULL;
-		int32_t x = node->x;
-		int32_t y = node->y;
-		struct wlr_scene_tree *parent = server.layers[LyrOverlay];
-		if (owner && owner->mon)
-			parent = server.layers[client_target_layer(owner)];
-
-		wlr_scene_node_reparent(node, parent);
-		wlr_scene_node_set_position(node, drag_tree->node.x + x,
-									drag_tree->node.y + y);
-	}
-}
-
 static void client_drag_card_destroy_nodes(Client *c) {
 	if (!c)
 		return;
 
-	client_drag_card_restore_group_bars(c);
 	struct client_drag_card_surface *entry, *tmp;
 	wl_list_for_each_safe(entry, tmp, &c->drag_card_surfaces, link) {
 		wl_list_remove(&entry->commit.link);
@@ -253,7 +214,6 @@ void client_drag_card_layout(Client *c) {
 
 	c->animation.current = card;
 	wlr_scene_node_set_position(&c->drag_card_tree->node, card.x, card.y);
-	client_draw_group_bar(c, (struct ivec2){0});
 	wlr_scene_node_raise_to_top(&c->drag_card_tree->node);
 
 	double scale_x = (double)card.width / source.width;
@@ -427,10 +387,7 @@ bool client_drag_card_begin(Client *c, const struct wlr_box *geometry) {
 	}
 	wlr_scene_node_set_enabled(&c->drag_card_shield->node, false);
 
-	client_drag_card_attach_group_bars(c);
 	client_drag_card_update(c, geometry);
-	if (c->tab_bar)
-		wlr_scene_node_set_enabled(&c->tab_bar->scene->node, false);
 	client_update_visibility(c);
 	request_fresh_all_monitors();
 	return true;
@@ -477,84 +434,14 @@ void client_drag_card_cancel(Client *c) {
 	request_fresh_all_monitors();
 }
 
-static Client *client_drag_group_bar_target_at(double x, double y,
-											   Client *ignore) {
-	/* Borrow the transparency flag so the dragged window cannot swallow the
-	 * hit test aimed at the bar underneath it. */
-	bool scene_hit = false, bar_hit = false;
-
-	if (ignore) {
-		scene_hit = arcwm_scene_node_get_ignore_hit(&ignore->scene->node);
-		arcwm_scene_node_set_ignore_hit(&ignore->scene->node, true);
-		if (ignore->group_bar) {
-			bar_hit = arcwm_scene_node_get_ignore_hit(
-				&ignore->group_bar->scene->node);
-			arcwm_scene_node_set_ignore_hit(&ignore->group_bar->scene->node,
-											true);
-		}
-	}
-
-	ArcwmBarDecoration *bar = NULL;
-	node_at_point(x, y, NULL, NULL, NULL, &bar, NULL, NULL);
-
-	if (ignore) {
-		arcwm_scene_node_set_ignore_hit(&ignore->scene->node, scene_hit);
-		if (ignore->group_bar)
-			arcwm_scene_node_set_ignore_hit(&ignore->group_bar->scene->node,
-											bar_hit);
-	}
-
-	Client *owner = (bar && bar->node_data) ? (Client *)bar->node_data : NULL;
-	Client *target = client_group_active(owner);
-	return target != ignore ? target : NULL;
-}
-
-void client_drag_update_wsov_drop_area(Client *c, double x, double y) {
-	Client *target = NULL;
-	Client *drop_target = NULL;
-
-	if (c && c->drag_to_tile) {
-		target = client_drag_group_bar_target_at(x, y, c);
-		if (config.drag_tile_to_tile)
-			drop_target = target ? target : client_drag_find_closest_tiled(c);
-		else
-			drop_target = target;
-	}
-	server.drop_to_group = target != NULL;
-
-	if (drop_target == server.drop_client) {
-		if (drop_target) {
-			drop_target->enable_drop_area_draw = true;
-			client_set_drop_area(drop_target);
-		}
-		return;
-	}
-	if (server.drop_client) {
-		server.drop_client->enable_drop_area_draw = false;
-		client_set_drop_area(server.drop_client);
-	}
-	server.drop_client = drop_target;
-	if (server.drop_client) {
-		server.drop_client->enable_drop_area_draw = true;
-		client_set_drop_area(server.drop_client);
-	}
-}
-
-void client_drag_motion(Client *c, double x, double y, bool wsov_drop_target) {
+void client_drag_motion(Client *c, double x, double y) {
 	if (!c || server.cursor_mode != CurMove)
 		return;
 
 	c->iscustomsize = 1;
-	Client *target = NULL;
-	if (c->drag_to_tile)
-		target = client_drag_group_bar_target_at(x, y, c);
-	server.drop_to_group = target != NULL;
-
 	Client *closest = NULL;
 	if (config.drag_tile_to_tile && c->drag_to_tile)
-		closest = target ? target : client_drag_find_closest_tiled(c);
-	else
-		closest = target;
+		closest = client_drag_find_closest_tiled(c);
 
 	if (closest && server.drop_client && closest != server.drop_client) {
 		server.drop_client->enable_drop_area_draw = false;
@@ -586,61 +473,6 @@ void client_drag_motion(Client *c, double x, double y, bool wsov_drop_target) {
 		};
 		resize(c, c->float_geom, (ResizeOpts){.interact = 1});
 	}
-}
-
-void client_drag_motion_wsov(double x, double y) {
-	(void)x;
-	(void)y;
-}
-
-bool client_drag_finish_on_group(Client *c, double x, double y) {
-	if (!c || server.cursor_mode != CurMove || !c->drag_to_tile)
-		return false;
-
-	Client *target = client_drag_group_bar_target_at(x, y, c);
-	if (!target)
-		return false;
-
-	client_drag_card_finish(c);
-	server.grab_client = NULL;
-	server.grab_button = 0;
-	server.cursor_mode = CurNormal;
-	server.start_drag_window = false;
-	client_drag_restore_state(c);
-	c->drag_to_tile = false;
-	if (server.drop_client) {
-		server.drop_client->enable_drop_area_draw = false;
-		client_set_drop_area(server.drop_client);
-		server.drop_client = NULL;
-	}
-	client_group_join(c, target);
-	arcwm_seat_pointer_clear_focus(server.seat);
-	return true;
-}
-
-void client_drag_cancel_wsov_handoff(Client *c) {
-	if (!c || server.grab_client != c)
-		return;
-
-	if (server.cursor_mode == CurMove)
-		client_drag_card_finish(c);
-	server.cursor_mode = CurNormal;
-	server.grab_client = NULL;
-	server.grab_button = 0;
-	server.grab_is_border_resize = false;
-	server.start_drag_window = false;
-	server.drop_to_group = false;
-	server.group_bar_drag_pending = false;
-	server.group_bar_drag_client = NULL;
-	c->drag_state_saved = false;
-	c->drag_was_fullscreen = false;
-	c->drag_was_maximizescreen = false;
-	if (server.drop_client) {
-		server.drop_client->enable_drop_area_draw = false;
-		client_set_drop_area(server.drop_client);
-		server.drop_client = NULL;
-	}
-	arcwm_seat_pointer_clear_focus(server.seat);
 }
 
 Client *client_drag_find_closest_tiled(Client *c) {

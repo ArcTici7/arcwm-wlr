@@ -295,44 +295,10 @@ struct fx_corner_radii set_client_corner_location(Client *c) {
 	return current_corner_location;
 }
 
-bool is_horizontal_stack_layout(Monitor *m) {
-	uint32_t tag = get_mon_curtag(m);
-	return m->pertag->ltidxs[tag]->id == TILE ||
-		   m->pertag->ltidxs[tag]->id == DECK;
-}
-
-bool is_horizontal_right_stack_layout(Monitor *m) {
-	uint32_t tag = get_mon_curtag(m);
-	return m->pertag->ltidxs[tag]->id == RIGHT_TILE;
-}
-
 int32_t is_special_animation_rule(Client *c) {
-	if (c->mon->visible_tiling_clients <= 1 && !c->isfloating) {
+	if (c->mon->visible_tiling_clients <= 1 && !c->isfloating)
 		return DOWN;
-	} else if (c->mon->visible_tiling_clients == 2 && !c->isfloating &&
-			   !config.new_is_master && is_horizontal_stack_layout(c->mon)) {
-		return RIGHT;
-	} else if (!c->isfloating && config.new_is_master &&
-			   is_horizontal_stack_layout(c->mon)) {
-		return LEFT;
-	} else if (c->mon->visible_tiling_clients == 2 && !c->isfloating &&
-			   !config.new_is_master &&
-			   is_horizontal_right_stack_layout(c->mon)) {
-		return LEFT;
-	} else if (!c->isfloating && config.new_is_master &&
-			   is_horizontal_right_stack_layout(c->mon)) {
-		return RIGHT;
-	} else {
-		return UNDIR;
-	}
-}
-
-void set_overview_enter_animation(Client *c) {
-	struct wlr_box geo = c->geom;
-	c->animainit_geom.width = geo.width * 1.2;
-	c->animainit_geom.height = geo.height * 1.2;
-	c->animainit_geom.x = geo.x + (geo.width - c->animainit_geom.width) / 2;
-	c->animainit_geom.y = geo.y + (geo.height - c->animainit_geom.height) / 2;
+	return UNDIR;
 }
 
 void set_client_open_animation(Client *c, struct wlr_box geo) {
@@ -416,11 +382,6 @@ void buffer_set_effect(Client *c, BufferData data) {
 
 	if (config.blur && !c->no_blur)
 		wlr_scene_blur_set_corner_radii(c->blur, data.corner_location);
-
-	/* Overview cards get rounded corners directly. */
-	if (c->ov_card_tree) {
-		return;
-	}
 
 	wlr_scene_node_for_each_buffer(&c->scene_surface->node,
 								   scene_buffer_apply_effect, &data);
@@ -514,90 +475,6 @@ void client_draw_shadow(Client *c, struct ivec2 offsets) {
 	wlr_scene_shadow_set_clipped_region(c->shadow, clipped_region);
 }
 
-void client_draw_group_bar(Client *c, struct ivec2 offsets) {
-	if (!c || !c->group_bar)
-		return;
-
-	if (!client_wants_group_bar(c)) {
-		if (c->group_bar->scene->node.enabled)
-			wlr_scene_node_set_enabled(&c->group_bar->scene->node, false);
-		return;
-	}
-
-	/* Owner hidden by tab: hide the whole strip, otherwise its nodes (they are
-	 * not children of the window) would float over the visible window. */
-	if (c->is_tab_hidden) {
-		for (Client *cur = client_group_head(c); cur; cur = cur->group_next) {
-			if (cur->group_bar)
-				wlr_scene_node_set_enabled(&cur->group_bar->scene->node, false);
-		}
-		return;
-	}
-
-	int count = 0;
-	Client *cur = client_group_head(c);
-	while (cur) {
-		count++;
-		cur = cur->group_next;
-	}
-
-	int32_t tab_x = c->animation.current.x;
-	int32_t tab_y = c->animation.current.y - config.group_bar_height;
-	int32_t tw = c->animation.current.width;
-	int32_t th = config.group_bar_height;
-
-	int32_t top_over = offsets.y;		  // top
-	int32_t bottom_over = offsets.height; // bottom
-	int32_t left_over = offsets.x;		  // left
-	int32_t right_over = offsets.width;	  // right
-
-	bool in_drag_card = c->drag_card_tree &&
-						c->group_bar->scene->node.parent == c->drag_card_tree;
-	if (in_drag_card) {
-		tab_x = 0;
-		tab_y = -(int32_t)config.group_bar_height;
-		top_over = bottom_over = left_over = right_over = 0;
-	}
-
-	if (top_over > 0) {
-		tab_y = c->mon->m.y;
-		th = config.group_bar_height - top_over;
-	}
-	if (bottom_over > 0) {
-		th = th - GEZERO(bottom_over - c->animation.current.height);
-	}
-
-	if (right_over > 0)
-		tw = tw - right_over;
-	if (left_over > 0) {
-		tab_x = c->mon->m.x;
-		tw = tw - left_over;
-	}
-
-	if (tw <= 0 || th <= 0) {
-		cur = client_group_head(c);
-		while (cur) {
-			if (cur->group_bar)
-				wlr_scene_node_set_enabled(&cur->group_bar->scene->node, false);
-			cur = cur->group_next;
-		}
-		return;
-	} else {
-		client_check_tab_node_visible(c);
-	}
-
-	int32_t bar_w = tw / count;
-	int32_t rem = tw % count;
-	int32_t x = tab_x;
-	cur = client_group_head(c);
-
-	for (int i = 0; i < count && cur; i++) {
-		int32_t w = bar_w + (i < rem ? 1 : 0);
-		global_draw_group_bar(cur, x, tab_y, w, th);
-		x += w;
-		cur = cur->group_next;
-	}
-}
 void client_draw_shield(Client *c, struct ivec2 clip_box) {
 	if (!c || !c->shield)
 		return;
@@ -731,14 +608,6 @@ void client_draw_blur(Client *c, struct ivec2 clip_box) {
 	}
 }
 
-void global_draw_group_bar(Client *c, int32_t x, int32_t y, int32_t width,
-						   int32_t height) {
-	if (!c->group_bar)
-		return;
-
-	wlr_scene_node_set_position(&c->group_bar->scene->node, x, y);
-	arcwm_bar_decoration_set_size(c->group_bar, width, height);
-}
 void client_draw_split_border(Client *c, bool hit_no_border,
 							  struct ivec2 offsets) {
 	if (c->iskilling || !c->mon || !client_surface(c)->mapped)
@@ -1067,17 +936,7 @@ void client_set_drop_area(Client *c) {
 		return;
 	}
 
-	if (server.drop_to_group && server.drop_client == c) {
-		if (!first_draw && c->drop_direction == UNDIR)
-			return;
-		c->drop_direction = UNDIR;
-		wlr_scene_node_set_position(&c->droparea->node, bw, bw);
-		wlr_scene_rect_set_size(c->droparea, client_width, client_height);
-		return;
-	}
-
-	/* Fullscreen and maximized windows accept a drop as one whole target,
-	 * matching workspace overview's drop behavior. */
+	/* Fullscreen and maximized windows accept a drop as one whole target. */
 	if (c->isfullscreen || c->ismaximizescreen) {
 		c->drop_direction = UNDIR;
 		wlr_scene_node_set_position(&c->droparea->node, bw, bw);
@@ -1556,33 +1415,6 @@ void client_set_clip(Client *c) {
 		return;
 	}
 
-	/*
-	 * Overview card mode: content is shown by the independent card tree; update
-	 * the card position/scale here and redraw the decoration nodes to match the
-	 * card geometry.
-	 */
-	if (c->ov_card_tree) {
-		struct ivec2 offsets = compute_edge_offsets(c);
-
-		struct wlr_box clip_box;
-		struct ivec2 surface_clip_offset;
-		int32_t card_w, card_h;
-		client_actual_size(c, &card_w, &card_h);
-		clip_box =
-			(struct wlr_box){.x = 0, .y = 0, .width = card_w, .height = card_h};
-		surface_clip_offset = clip_to_hide(c, &clip_box, offsets);
-
-		/* Decorations are drawn against the card geometry. */
-		client_draw_border(c, offsets);
-		client_draw_shadow(c, offsets);
-		client_draw_group_bar(c, offsets);
-		client_draw_blur(c, surface_clip_offset);
-		client_draw_shield(c, surface_clip_offset);
-		client_draw_dim(c, surface_clip_offset);
-
-		return;
-	}
-
 	struct ivec2 offsets = compute_edge_offsets(c);
 
 	struct wlr_box clip_box;
@@ -1592,7 +1424,7 @@ void client_set_clip(Client *c) {
 	struct fx_corner_radii current_corner_location =
 		set_client_corner_location(c);
 
-	if (!client_animations_enabled(c) && !c->overview_scene_surface) {
+	if (!client_animations_enabled(c)) {
 		c->animation.running = false;
 		c->animation.tagining = false;
 		c->animation.tagouting = false;
@@ -1605,7 +1437,6 @@ void client_set_clip(Client *c) {
 
 		client_draw_border(c, offsets);
 		client_draw_shadow(c, offsets);
-		client_draw_group_bar(c, offsets);
 		client_draw_blur(c, surface_clip_offset);
 		client_draw_shield(c, surface_clip_offset);
 		client_draw_dim(c, surface_clip_offset);
@@ -1661,7 +1492,6 @@ void client_set_clip(Client *c) {
 
 	client_draw_border(c, offsets);
 	client_draw_shadow(c, offsets);
-	client_draw_group_bar(c, offsets);
 	client_draw_shield(c, surface_clip_offset);
 	client_draw_dim(c, surface_clip_offset);
 	client_draw_blur(c, surface_clip_offset);
@@ -1841,8 +1671,6 @@ void client_animation_next_tick(Client *c) {
 		c->animation.action = MOVE;
 		c->animation.tagining = false;
 		c->animation.running = false;
-		c->animation.overining = false;
-		c->animation.overview_transition = false;
 
 		if (c->animation.tagouting) {
 			c->animation.tagouting = false;
@@ -1859,7 +1687,7 @@ void client_animation_next_tick(Client *c) {
 		Client *pointer_c = NULL;
 		double sx, sy;
 		node_at_point(server.cursor->x, server.cursor->y, NULL, &pointer_c,
-					  NULL, NULL, &sx, &sy);
+					  NULL, &sx, &sy);
 		struct wlr_surface *surface =
 			pointer_c && pointer_c == c ? client_surface(pointer_c) : NULL;
 
@@ -1900,24 +1728,8 @@ void init_fadeout_client(Client *c) {
 	c->snapshot_temp_visible = true;
 	client_update_visibility(c);
 	client_set_border_color(c, config.bordercolor);
-	if (c->ov_card_tree) {
-		/*
-		 * Closing in overview: the fadeout snapshot is based on the
-		 * already-scaled card tree. Snapshotting accumulates node coordinates,
-		 * but card tree coordinates are relative to (bw,bw), so a direct
-		 * snapshot would land near the layer origin; temporarily move the card
-		 * tree to the card's absolute screen coordinates before snapshotting.
-		 */
-		int32_t abs_x = c->animation.current.x + (int32_t)c->bw;
-		int32_t abs_y = c->animation.current.y + (int32_t)c->bw;
-		wlr_scene_node_set_position(&c->ov_card_tree->node, abs_x, abs_y);
-		fadeout_client->scene = wlr_scene_tree_snapshot(
-			&c->ov_card_tree->node, server.layers[LyrFadeOut]);
-		c->overview_scene_surface = NULL;
-	} else {
-		fadeout_client->scene =
-			wlr_scene_tree_snapshot(&c->scene->node, server.layers[LyrFadeOut]);
-	}
+	fadeout_client->scene =
+		wlr_scene_tree_snapshot(&c->scene->node, server.layers[LyrFadeOut]);
 	c->snapshot_temp_visible = false;
 	client_update_visibility(c);
 
@@ -1968,13 +1780,7 @@ void init_fadeout_client(Client *c) {
 	}
 
 	fadeout_client->animation.time_started = get_now_in_ms();
-	/*
-	 * The workspace overview composes its own copy of the fadeout snapshot.
-	 * Keep the original LyrFadeOut node disabled while wsov is active so it
-	 * cannot show through wsov's transparent background.
-	 */
-	wlr_scene_node_set_enabled(&fadeout_client->scene->node,
-							   true);
+	wlr_scene_node_set_enabled(&fadeout_client->scene->node, true);
 	wl_list_insert(&server.fadeout_clients, &fadeout_client->fadeout_link);
 
 	request_fresh_all_monitors();
@@ -1986,7 +1792,6 @@ void client_set_finish_geometry(Client *c) {
 	wlr_scene_node_set_position(&c->scene->node, c->pending.x, c->pending.y);
 	c->animation.current = c->animainit_geom = c->animation.initial =
 		c->pending = c->current = c->geom;
-	c->animation.overview_transition = false;
 	client_set_clip(c);
 	c->need_output_flush = false;
 }
@@ -2028,8 +1833,6 @@ void client_animation_resume(Client *c, double remaining) {
 		client_animation_set_progress(c, 1.0);
 		c->animation.action = MOVE;
 		c->animation.tagining = false;
-		c->animation.overining = false;
-		c->animation.overview_transition = false;
 		c->animation.running = false;
 		if (c->animation.tagouting) {
 			c->animation.tagouting = false;
@@ -2085,13 +1888,7 @@ void client_set_pending_state(Client *c) {
 		c->animation.should_animate = false;
 	else if (c->animation.tagining)
 		c->animation.should_animate = true;
-	else if (c->animation.action == OVERVIEW &&
-			 c->animation.overview_enter_anim_set) {
-		/* Overview enter animation: force start once from the zoom start
-		 * geometry; later resizes must keep the running animation. */
-		c->animation.should_animate = true;
-		c->animation.overview_enter_anim_set = false;
-	} else if (c == server.grab_client ||
+	else if (c == server.grab_client ||
 			   (!c->is_pending_open_animation &&
 				wlr_box_equal(&c->current, &c->pending)))
 		c->animation.should_animate = false;
@@ -2111,10 +1908,6 @@ void client_set_pending_state(Client *c) {
 		c->animation.should_animate = false;
 		c->animation.duration = 0;
 	}
-
-	if (!c->animation.running && !c->animation.should_animate &&
-		!c->animation.overining)
-		c->animation.overview_transition = false;
 
 	client_commit(c);
 	c->dirty = true;
@@ -2163,11 +1956,7 @@ void resize(Client *c, struct wlr_box geo, ResizeOpts opts) {
 	if (!c->is_pending_open_animation)
 		c->animation.begin_fade_in = false;
 
-	if (c->animation.overview_transition) {
-		c->animation.action = OVERVIEW;
-		c->animation.duration = animation_duration_for_type(
-			OVERVIEW, config.animation_duration_overview);
-	} else if (c->animation.action == OPEN && !c->animation.tagining &&
+	if (c->animation.action == OPEN && !c->animation.tagining &&
 			   !c->animation.tagouting && wlr_box_equal(&c->geom, &c->current))
 		; /* keep current action */
 	else if (c->animation.tagouting) {
@@ -2218,7 +2007,6 @@ void resize(Client *c, struct wlr_box geo, ResizeOpts opts) {
 
 		client_draw_border(c, offsets);
 		client_get_clip(c, &clip);
-		client_draw_group_bar(c, offsets);
 		client_draw_shadow(c, offsets);
 
 		struct ivec2 surface_clip_offset = clip_to_hide(c, &clip, offsets);
@@ -2235,12 +2023,6 @@ void resize(Client *c, struct wlr_box geo, ResizeOpts opts) {
 
 	if (!c->animation.tagouting && !c->iskilling)
 		c->pending = c->geom;
-
-	if (c->swallowing && c->animation.action == OPEN)
-		c->animainit_geom = c->swallowing->animation.current;
-
-	if (c->swallowdby)
-		c->animainit_geom = c->geom;
 
 	if ((c->isglobal || c->isunglobal) && c->isfloating &&
 		c->animation.action == TAG)

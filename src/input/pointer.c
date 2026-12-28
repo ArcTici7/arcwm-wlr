@@ -223,14 +223,6 @@ void pointer_client_replaced(Client *old, Client *new) {
 		new->enable_drop_area_draw = draw;
 		server.drop_client = new;
 	}
-
-	if (server.group_bar_drag_client == old)
-		server.group_bar_drag_client = new;
-
-	if (server.group_bar_hover && server.group_bar_hover == old->group_bar) {
-		arcwm_bar_decoration_set_close_hover(server.group_bar_hover, false);
-		server.group_bar_hover = NULL;
-	}
 }
 
 static bool pointer_constraint_surface_visible(
@@ -1112,7 +1104,6 @@ void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 	double sx = 0, sy = 0, sx_confined, sy_confined;
 	Client *c = NULL, *w = NULL;
 	LayerSurface *l = NULL;
-	ArcwmBarDecoration *bar = NULL;
 	struct wlr_surface *surface = NULL;
 	bool should_lock = false;
 
@@ -1197,27 +1188,8 @@ void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 	}
 
 	/* Find the client under the pointer and send the event along. */
-	node_at_point(server.cursor->x, server.cursor->y, &surface, &c, NULL, &bar,
-				  &sx, &sy);
-
-	/* While a grab owns the pointer the bar under it is not really hovered. */
-	if (server.cursor_mode != CurMove && server.cursor_mode != CurResize) {
-		ArcwmBarDecoration *hover = NULL;
-		if (bar) {
-			double lx = server.cursor->x - bar->scene->node.x;
-			double ly = server.cursor->y - bar->scene->node.y;
-			if (arcwm_bar_decoration_close_contains(bar, lx, ly))
-				hover = bar;
-		}
-		if (server.group_bar_hover != hover) {
-			if (server.group_bar_hover)
-				arcwm_bar_decoration_set_close_hover(server.group_bar_hover,
-													 false);
-			if (hover)
-				arcwm_bar_decoration_set_close_hover(hover, true);
-			server.group_bar_hover = hover;
-		}
-	}
+	node_at_point(server.cursor->x, server.cursor->y, &surface, &c, NULL, &sx,
+				  &sy);
 
 	if (server.cursor_mode == CurPressed && !server.seat->drag &&
 		surface != server.seat->pointer_state.focused_surface &&
@@ -1234,30 +1206,12 @@ void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 								(int32_t)round(server.cursor->x),
 								(int32_t)round(server.cursor->y));
 
-	if (server.group_bar_drag_pending) {
-		double ddx = server.cursor->x - server.group_bar_drag_x;
-		double ddy = server.cursor->y - server.group_bar_drag_y;
-		if (ddx * ddx + ddy * ddy >= 25.0) {
-			Client *dc = server.group_bar_drag_client;
-			server.group_bar_drag_pending = false;
-			server.group_bar_drag_client = NULL;
-			if (dc && !dc->iskilling) {
-				if (client_is_group_member(dc))
-					client_group_leave(dc);
-				client_focus(dc, (FocusOpts){.lift = true});
-				if (pointer_begin_move_resize(dc, CurMove, server.cursor->x,
-											  server.cursor->y, 0))
-					server.grab_button = BTN_LEFT;
-			}
-		}
-	}
-
 	pointer_update_resize_cursor(c, surface);
 
 	/* If we are currently grabbing the mouse, handle and return */
 	if (server.cursor_mode == CurMove) {
 		client_drag_motion(server.grab_client, server.cursor->x,
-						   server.cursor->y, false);
+						   server.cursor->y);
 		return;
 	} else if (server.cursor_mode == CurResize) {
 		if (server.grab_client->isfloating) {
@@ -1492,7 +1446,6 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 	uint32_t mods;
 	Client *c = NULL;
 	LayerSurface *l = NULL;
-	ArcwmBarDecoration *bar = NULL;
 	struct wlr_surface *surface;
 	int32_t ji;
 	const MouseBinding *m;
@@ -1526,7 +1479,7 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 			break;
 
 		node_at_point(server.cursor->x, server.cursor->y, &surface, NULL, NULL,
-					  &bar, NULL, NULL);
+					  NULL, NULL);
 		if (toplevel_from_wlr_surface(surface, &c, &l) >= 0) {
 			if (c && c->scene && c->scene->node.enabled && c->mon && VISIBLEON(c, c->mon) && (!client_is_unmanaged(c) || client_wants_focus(c)))
 				client_focus(c, (FocusOpts){.lift = true});
@@ -1552,40 +1505,6 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 			}
 		}
 
-		// In overview mode, left click jumps and right click closes windows.
-
-		if (bar && !bar->is_tab && bar->node_data &&
-			event->button == BTN_LEFT) {
-			Client *tc = bar->node_data;
-			double lx = server.cursor->x - bar->scene->node.x;
-			double ly = server.cursor->y - bar->scene->node.y;
-
-			if (arcwm_bar_decoration_close_contains(bar, lx, ly)) {
-				pending_kill_client(tc);
-				return true;
-			}
-
-			client_handle_decorate_click(bar);
-
-			if (!client_is_unmanaged(tc)) {
-				server.group_bar_drag_pending = true;
-				server.group_bar_drag_client = tc;
-				server.group_bar_drag_x = server.cursor->x;
-				server.group_bar_drag_y = server.cursor->y;
-			}
-			return true;
-		}
-
-		/* Optionally close the clicked tab with a right click. */
-		if (bar && bar->is_tab && bar->node_data &&
-			event->button == BTN_RIGHT && config.monocle_right_button_close) {
-			pending_kill_client((Client *)bar->node_data);
-			return true;
-		}
-
-		// handle click on tile node
-		client_handle_decorate_click(bar);
-
 		mods = keyboard_hard_modifiers();
 
 		for (ji = 0; ji < config.mouse_bindings_count; ji++) {
@@ -1604,13 +1523,7 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 			}
 		}
 
-		/* Don't send the press to the surface that a bar/tab click switched
-		 * to. The seat drops its release too, so the client never sees a
-		 * click. */
-		if (bar)
-			return true;
-
-		if (event->button == BTN_LEFT && c && !bar &&
+		if (event->button == BTN_LEFT && c &&
 			config.enable_border_resize) {
 			uint32_t edge = client_resize_edge_at(c, surface, server.cursor->x,
 												  server.cursor->y);
@@ -1626,13 +1539,6 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 		if ((server.cursor_mode == CurMove ||
 			 server.cursor_mode == CurResize) &&
 			server.grab_button && event->button != server.grab_button)
-			return true;
-		server.group_bar_drag_pending = false;
-		server.drop_to_group = false;
-		server.group_bar_drag_client = NULL;
-		if (server.cursor_mode == CurMove && server.grab_client &&
-			client_drag_finish_on_group(server.grab_client, server.cursor->x,
-										server.cursor->y))
 			return true;
 		/* If you released any buttons, we exit interactive move/resize mode. */
 		if (!server.session_locked && server.cursor_mode != CurNormal &&

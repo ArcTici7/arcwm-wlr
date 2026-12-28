@@ -153,8 +153,6 @@ typedef struct {
 	int32_t stayfocused;
 	int32_t isfullscreen;
 	int32_t ismaximizescreen;
-	int32_t isfakefullscreen;
-	float scroller_proportion;
 	int32_t animation_type_open;
 	int32_t animation_type_close;
 	int32_t no_border;
@@ -183,17 +181,14 @@ typedef struct {
 	int32_t no_fade_in;
 	int32_t no_fade_out;
 	int32_t no_force_center;
-	int32_t isterm;
 	int32_t allow_csd;
 	int32_t force_fakemaximize;
 	int32_t force_tiled_state;
 	int32_t force_tearing;
-	int32_t no_swallow;
 	int32_t confine_pointer;
 	int32_t no_blur;
 	float focused_opacity;
 	float unfocused_opacity;
-	float scroller_proportion_single;
 	uint32_t passmod;
 	xkb_keysym_t keysym;
 	KeyBinding globalkeybinding;
@@ -232,11 +227,6 @@ typedef struct {
 	char *monitor_make;
 	char *monitor_model;
 	char *monitor_serial;
-	float mfact;
-	int32_t nmaster;
-	float scroller_default_proportion;
-	float scroller_default_proportion_single;
-	int32_t scroller_ignore_proportion_single;
 	int32_t no_render_border;
 	int32_t open_as_floating;
 	int32_t no_hide;
@@ -347,22 +337,16 @@ typedef struct {
 	uint32_t animation_duration_move;
 	uint32_t animation_duration_open;
 	uint32_t animation_duration_tag;
-	uint32_t animation_duration_overview;
 	uint32_t animation_duration_close;
 	uint32_t animation_duration_focus;
 	AnimationCurve animation_curve_move;
 	AnimationCurve animation_curve_open;
 	AnimationCurve animation_curve_tag;
-	AnimationCurve animation_curve_overview;
 	AnimationCurve animation_curve_close;
 	AnimationCurve animation_curve_focus;
 	AnimationCurve animation_curve_opafadein;
 	AnimationCurve animation_curve_opafadeout;
 
-	float scroller_default_proportion;
-	float scroller_default_proportion_single;
-	int32_t scroller_ignore_proportion_single;
-	int32_t edge_scroller_pointer_focus;
 	int32_t focus_cross_monitor;
 	int32_t focusdir_only_zone_overlap;
 	int32_t exchange_cross_monitor;
@@ -377,15 +361,8 @@ typedef struct {
 	int32_t drag_tile_to_tile;
 	float focused_opacity;
 	float unfocused_opacity;
-	float *scroller_proportion_preset;
-	int32_t scroller_proportion_preset_count;
-
-	char **circle_layout;
-	int32_t circle_layout_count;
 
 	uint32_t new_is_master;
-	float default_mfact;
-	uint32_t default_nmaster;
 	int32_t tag_num;	// Configurable tag count, range 1..tag_num_MAX.
 	int32_t tag_gather; // Compact tags to remove gaps
 
@@ -472,7 +449,6 @@ typedef struct {
 
 	/* appearance */
 	int32_t smartgaps;
-	int32_t monocle_right_button_close;
 	uint32_t gappih;
 	uint32_t gappiv;
 	uint32_t gappoh;
@@ -482,12 +458,6 @@ typedef struct {
 	uint32_t special_gappoh;
 	uint32_t special_gappov;
 	uint32_t borderpx;
-	uint32_t group_bar_height;
-	uint32_t tab_bar_height;
-	int32_t group_bar_close_button_enable;
-	uint32_t group_bar_button_size;
-	uint32_t group_bar_button_margin;
-	float group_bar_button_color[4];
 	float special_dim;
 	float rootcolor[4];
 	float bordercolor[4];
@@ -565,8 +535,6 @@ typedef struct {
 
 	struct xkb_context *ctx;
 	struct xkb_keymap *keymap;
-	DecorateDrawData groupbardata;
-	DecorateDrawData title_message_bardata;
 
 } Config;
 
@@ -651,8 +619,6 @@ bool check_axis_binding_conflicts(Config *config);
 
 bool check_switch_binding_conflicts(Config *config);
 
-void free_circle_layout(Config *config);
-
 void free_config(void);
 
 void update_global_var(void);
@@ -679,8 +645,6 @@ void reapply_property(void);
 void reapply_keyboard(void);
 
 void reapply_pointer(void);
-
-void reapply_master(void);
 
 void parse_tagrule(Monitor *m);
 

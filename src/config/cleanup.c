@@ -6,22 +6,6 @@
 #include "arcwm/common/log.h"
 #include "arcwm/common/server.h"
 
-void free_circle_layout(Config *config) {
-	if (config->circle_layout) {
-		// Frees each string.
-		for (int32_t i = 0; i < config->circle_layout_count; i++) {
-			if (config->circle_layout[i]) {
-				free(config->circle_layout[i]);	 // Frees a single string.
-				config->circle_layout[i] = NULL; // Prevents a dangling pointer.
-			}
-		}
-		// Frees the circle_layout array itself.
-		free(config->circle_layout);
-		config->circle_layout = NULL; // Prevents a dangling pointer.
-	}
-	config->circle_layout_count = 0; // Resets the count.
-}
-
 void free_config(void) {
 	// Frees memory.
 	int32_t i;
@@ -246,30 +230,10 @@ void free_config(void) {
 		config.exec_once_count = 0;
 	}
 
-	// Frees scroller_proportion_preset.
-	if (config.scroller_proportion_preset) {
-		free(config.scroller_proportion_preset);
-		config.scroller_proportion_preset = NULL;
-		config.scroller_proportion_preset_count = 0;
-	}
-
 	if (config.cursor_theme) {
 		free(config.cursor_theme);
 		config.cursor_theme = NULL;
 	}
-
-	if (config.groupbardata.font_desc) {
-		free((void *)config.groupbardata.font_desc);
-		config.groupbardata.font_desc = NULL;
-	}
-
-	if (config.title_message_bardata.font_desc) {
-		free((void *)config.title_message_bardata.font_desc);
-		config.title_message_bardata.font_desc = NULL;
-	}
-
-	// Frees circle_layout.
-	free_circle_layout(&config);
 
 	// Frees animation resources.
 

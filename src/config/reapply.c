@@ -122,8 +122,6 @@ void reapply_property(void) {
 			if (!c->no_border && !c->isfullscreen) {
 				c->bw = config.borderpx;
 			}
-			client_set_group_config(c);
-
 			const char *appid = client_get_appid(c);
 			const char *title = client_get_title(c);
 			if (!appid)
@@ -181,14 +179,12 @@ void reset_option(void) {
 	reapply_rootbg();
 	reapply_keyboard();
 	reapply_pointer();
-	reapply_master();
+	reapply_gaps();
 
 	reapply_tagrule();
 	reapply_monitor_rules();
 
-	/* A global reload must re-apply every monitor, not just the selected one:
-	 * layout-affecting options such as always_show_group_bar reserve or release
-	 * space on all outputs. */
+	/* A global reload must re-apply every monitor, not just the selected one. */
 	Monitor *m = NULL;
 	wl_list_for_each(m, &server.monitors, link) {
 		if (m->wlr_output->enabled) {
@@ -376,40 +372,25 @@ void reapply_keyboard(void) {
 	}
 }
 
-void reapply_master(void) {
-
-	int32_t i;
+void reapply_gaps(void) {
 	Monitor *m = NULL;
-	for (i = 0; i < PERTAG_SLOTS; i++) {
-		wl_list_for_each(m, &server.monitors, link) {
-			if (!m->wlr_output->enabled) {
-				continue;
-			}
-			m->pertag->nmasters[i] = config.default_nmaster;
-			m->pertag->mfacts[i] = config.default_mfact;
-			m->gappih = config.gappih;
-			m->gappiv = config.gappiv;
-			m->gappoh = config.gappoh;
-			m->gappov = config.gappov;
-			m->special_gappih = config.special_gappih;
-			m->special_gappiv = config.special_gappiv;
-			m->special_gappoh = config.special_gappoh;
-			m->special_gappov = config.special_gappov;
-		}
+	wl_list_for_each(m, &server.monitors, link) {
+		if (!m->wlr_output->enabled)
+			continue;
+		m->gappih = config.gappih;
+		m->gappiv = config.gappiv;
+		m->gappoh = config.gappoh;
+		m->gappov = config.gappov;
+		m->special_gappih = config.special_gappih;
+		m->special_gappiv = config.special_gappiv;
+		m->special_gappoh = config.special_gappoh;
+		m->special_gappov = config.special_gappov;
 	}
 }
 
 // Reset a pertag slot to defaults.
 void tag_slot_set_defaults(Monitor *m, uint32_t tag) {
-	m->pertag->nmasters[tag] = config.default_nmaster;
-	m->pertag->mfacts[tag] = config.default_mfact;
 	m->pertag->config_ltidxs[tag] = &layouts[0];
-	m->pertag->scroller_default_proportion[tag] =
-		config.scroller_default_proportion;
-	m->pertag->scroller_default_proportion_single[tag] =
-		config.scroller_default_proportion_single;
-	m->pertag->scroller_ignore_proportion_single[tag] =
-		config.scroller_ignore_proportion_single;
 }
 
 // Does this tag rule match the monitor?
@@ -443,23 +424,10 @@ void tag_rule_apply_to_slot(Monitor *m, const ConfigTagRule *tr, uint32_t tag) {
 
 	if (tr->no_hide >= 0)
 		m->pertag->no_hide[tag] = tr->no_hide;
-	if (tr->nmaster >= 1)
-		m->pertag->nmasters[tag] = tr->nmaster;
-	if (tr->mfact > 0.0f)
-		m->pertag->mfacts[tag] = tr->mfact;
 	if (tr->no_render_border >= 0)
 		m->pertag->no_render_border[tag] = tr->no_render_border;
 	if (tr->open_as_floating >= 0)
 		m->pertag->open_as_floating[tag] = tr->open_as_floating;
-	if (tr->scroller_default_proportion > 0.0f)
-		m->pertag->scroller_default_proportion[tag] =
-			tr->scroller_default_proportion;
-	if (tr->scroller_default_proportion_single > 0.0f)
-		m->pertag->scroller_default_proportion_single[tag] =
-			tr->scroller_default_proportion_single;
-	if (tr->scroller_ignore_proportion_single >= 0)
-		m->pertag->scroller_ignore_proportion_single[tag] =
-			tr->scroller_ignore_proportion_single;
 }
 
 void parse_tagrule(Monitor *m) {

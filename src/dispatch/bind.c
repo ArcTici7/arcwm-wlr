@@ -314,8 +314,6 @@ int32_t focus_window_or_workspace(const Arg *arg) {
 	return 0;
 }
 
-void client_group_join(Client *need_join_client, Client *need_replace_client) { (void)need_join_client; (void)need_replace_client; }
-bool client_group_leave(Client *tc) { (void)tc; return false; }
 int32_t focus_last(const Arg *arg) {
 	Client *c = NULL;
 	Client *tc = NULL;
@@ -530,15 +528,12 @@ int32_t smart_kill_client(const Arg *arg) {
 
 int32_t move_resize(const Arg *arg) {
 	Client *c = NULL;
-	ArcwmBarDecoration *bar = NULL;
 
 	if (server.cursor_mode != CurNormal && server.cursor_mode != CurPressed)
 		return 0;
 
-	node_at_point(server.cursor->x, server.cursor->y, NULL, &c, NULL, &bar,
-				  NULL, NULL);
-	if (!c && bar && !bar->is_tab)
-		c = bar->node_data;
+	node_at_point(server.cursor->x, server.cursor->y, NULL, &c, NULL, NULL,
+				  NULL);
 	pointer_begin_move_resize(c, arg->ui, server.cursor->x, server.cursor->y,
 							  0);
 	return 0;

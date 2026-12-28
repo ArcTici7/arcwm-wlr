@@ -78,7 +78,7 @@ void set_arrange_visible(Monitor *m, Client *c, bool want_animation) {
 			c->animainit_geom.x = c->animation.current.x;
 			c->animainit_geom.y = c->animation.current.y;
 		}
-		resize(c, c->geom, (ResizeOpts){.skip_ov_enter_anim = true});
+		resize(c, c->geom, (ResizeOpts){0});
 		return;
 	}
 
@@ -93,7 +93,7 @@ void set_arrange_visible(Monitor *m, Client *c, bool want_animation) {
 	c->animation.tag_from_rule = false;
 	c->animation.tagouting = false;
 	c->animation.tagouted = false;
-	resize(c, c->geom, (ResizeOpts){.skip_ov_enter_anim = true});
+	resize(c, c->geom, (ResizeOpts){0});
 }
 
 void set_tagout_animation(Monitor *m, Client *c) {

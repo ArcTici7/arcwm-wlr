@@ -40,15 +40,6 @@
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_xcursor_manager.h>
 
-static bool is_title_message_bar_decorate_key(const char *key,
-											  const char *name) {
-	char candidate[128];
-
-	snprintf(candidate, sizeof(candidate), "title_message_bar_decorate_%s",
-			 name);
-	return strcmp(key, candidate) == 0;
-}
-
 static bool parse_named_easing(const char *value,
 							   enum animation_easing *easing) {
 	static const struct {
@@ -170,8 +161,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->animation_duration_open = atoi(value);
 	} else if (strcmp(key, "animation_duration_tag") == 0) {
 		config->animation_duration_tag = atoi(value);
-	} else if (strcmp(key, "animation_duration_overview") == 0) {
-		config->animation_duration_overview = atoi(value);
 	} else if (strcmp(key, "animation_duration_close") == 0) {
 		config->animation_duration_close = atoi(value);
 	} else if (strcmp(key, "animation_duration_focus") == 0) {
@@ -199,15 +188,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			arcwm_error(false, WLR_ERROR,
 						"Failed to parse "
 						"animation_curve_tag: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		}
-	} else if (strcmp(key, "animation_curve_overview") == 0) {
-		if (!parse_animation_curve_value(&config->animation_curve_overview,
-										 value)) {
-			arcwm_error(false, WLR_ERROR,
-						"Failed to parse "
-						"animation_curve_overview: \033[1m\033[31m%s\033[0m\n",
 						value);
 			return false;
 		}
@@ -248,14 +228,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 				value);
 			return false;
 		}
-	} else if (strcmp(key, "scroller_default_proportion") == 0) {
-		config->scroller_default_proportion = atof(value);
-	} else if (strcmp(key, "scroller_default_proportion_single") == 0) {
-		config->scroller_default_proportion_single = atof(value);
-	} else if (strcmp(key, "scroller_ignore_proportion_single") == 0) {
-		config->scroller_ignore_proportion_single = atoi(value);
-	} else if (strcmp(key, "edge_scroller_pointer_focus") == 0) {
-		config->edge_scroller_pointer_focus = atoi(value);
 	} else if (strcmp(key, "focus_cross_monitor") == 0) {
 		config->focus_cross_monitor = atoi(value);
 	} else if (strcmp(key, "focus_direction_only_zone_overlap") == 0) {
@@ -356,167 +328,8 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		strncpy(config->xkb_rules_options, value,
 				sizeof(config->xkb_rules_options) - 1);
 		config->xkb_rules_options[sizeof(config->xkb_rules_options) - 1] = '\0';
-	} else if (strcmp(key, "scroller_proportion_preset") == 0) {
-		// 1. Counts commas in value to determine how many floats to parse.
-		int32_t count = 0; // Initialized to 0.
-		for (const char *p = value; *p; p++) {
-			if (*p == ',')
-				count++;
-		}
-		int32_t float_count = count + 1; // Float count is comma count + 1.
-
-		// 2. Allocates memory for the floats.
-		// Frees the old memory first (avoids leaks when the option is set
-		// repeatedly).
-		if (config->scroller_proportion_preset) {
-			free(config->scroller_proportion_preset);
-			config->scroller_proportion_preset = NULL;
-			config->scroller_proportion_preset_count = 0;
-		}
-		config->scroller_proportion_preset =
-			(float *)malloc(float_count * sizeof(float));
-		if (!config->scroller_proportion_preset) {
-			arcwm_error(false, WLR_ERROR,
-						"Memory "
-						"allocation failed\n");
-			return false;
-		}
-
-		// 3. Parses the floats in value.
-		char *value_copy = strdup(
-			value); // Copies value because strtok modifies the original string.
-		char *token = strtok(value_copy, ",");
-		int32_t i = 0;
-		float value_set;
-
-		while (token != NULL && i < float_count) {
-			if (sscanf(token, "%f", &value_set) != 1) {
-				arcwm_error(
-					false, WLR_ERROR,
-					"Invalid float "
-					"value in "
-					"scroller_proportion_preset: \033[1m\033[31m%s\033[0m\n",
-					token);
-				free(value_copy);
-				free(config->scroller_proportion_preset);
-				config->scroller_proportion_preset = NULL;
-				return false;
-			}
-
-			// Clamp the value between 0.0 and 1.0 (or your desired
-			// range)
-			config->scroller_proportion_preset[i] =
-				CLAMP_FLOAT(value_set, 0.1f, 1.0f);
-
-			token = strtok(NULL, ",");
-			i++;
-		}
-
-		// 4. Checks that the parsed float count matches.
-		if (i != float_count) {
-			arcwm_error(
-				false, WLR_ERROR,
-				"Invalid "
-				"scroller_proportion_preset format: \033[1m\033[31m%s\033[0m\n",
-				value);
-			free(value_copy);
-			free(config->scroller_proportion_preset); // Frees the allocated
-													  // memory.
-			config->scroller_proportion_preset =
-				NULL; // Prevents a dangling pointer.
-			config->scroller_proportion_preset_count = 0;
-			return false;
-		}
-		config->scroller_proportion_preset_count = float_count;
-
-		// 5. Frees the temporary string copy.
-		free(value_copy);
-	} else if (strcmp(key, "circle_layout") == 0) {
-		// 1. Counts commas in value to determine how many strings to parse.
-		int32_t count = 0; // Initialized to 0.
-		for (const char *p = value; *p; p++) {
-			if (*p == ',')
-				count++;
-		}
-		int32_t string_count = count + 1; // String count is comma count + 1.
-
-		// 2. Allocates memory for the string pointers.
-		// Frees the old memory first (avoids leaks when the option is set
-		// repeatedly).
-		if (config->circle_layout) {
-			for (int32_t j = 0; j < config->circle_layout_count; j++) {
-				if (config->circle_layout[j])
-					free(config->circle_layout[j]);
-			}
-			free(config->circle_layout);
-			config->circle_layout = NULL;
-			config->circle_layout_count = 0;
-		}
-		config->circle_layout = (char **)malloc(string_count * sizeof(char *));
-		if (!config->circle_layout) {
-			arcwm_error(false, WLR_ERROR,
-						"Memory "
-						"allocation failed\n");
-			return false;
-		}
-		memset(config->circle_layout, 0, string_count * sizeof(char *));
-
-		// 3. Parses the strings in value.
-		char *value_copy = strdup(
-			value); // Copies value because strtok modifies the original string.
-		char *token = strtok(value_copy, ",");
-		int32_t i = 0;
-		char *cleaned_token;
-		while (token != NULL && i < string_count) {
-			// Allocates memory for each string and copies the content.
-			cleaned_token = sanitize_string(token);
-			config->circle_layout[i] = strdup(cleaned_token);
-			if (!config->circle_layout[i]) {
-				arcwm_error(false, WLR_ERROR,
-							"Memory allocation "
-							"failed for "
-							"string: %s\n",
-							token);
-				// Frees previously allocated memory.
-				for (int32_t j = 0; j < i; j++) {
-					free(config->circle_layout[j]);
-				}
-				free(config->circle_layout);
-				free(value_copy);
-				config->circle_layout = NULL; // Prevents a dangling pointer.
-				config->circle_layout_count = 0;
-				return false;
-			}
-			token = strtok(NULL, ",");
-			i++;
-		}
-
-		// 4. Checks that the parsed string count matches.
-		if (i != string_count) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid circle_layout "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			// Frees previously allocated memory.
-			for (int32_t j = 0; j < i; j++) {
-				free(config->circle_layout[j]);
-			}
-			free(config->circle_layout);
-			free(value_copy);
-			config->circle_layout = NULL; // Prevents a dangling pointer.
-			config->circle_layout_count = 0;
-			return false;
-		}
-		config->circle_layout_count = string_count;
-
-		// 5. Frees the temporary string copy.
-		free(value_copy);
 	} else if (strcmp(key, "new_is_master") == 0) {
 		config->new_is_master = atoi(value);
-	} else if (strcmp(key, "default_master_factor") == 0) {
-		config->default_mfact = atof(value);
-	} else if (strcmp(key, "default_master_count") == 0) {
-		config->default_nmaster = atoi(value);
 	} else if (strcmp(key, "tag_num") == 0) {
 		config->tag_num = atoi(value);
 	} else if (strcmp(key, "tag_gather") == 0) {
@@ -535,7 +348,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->dwindle_manual_split = atoi(value);
 	} else if (strcmp(key, "dwindle_split_ratio") == 0) {
 		config->dwindle_split_ratio = atof(value);
-			} else if (strcmp(key, "overview_gap_inner") == 0) {
 	} else if (strcmp(key, "cursor_hide_timeout") == 0) {
 		config->cursor_hide_timeout = atoi(value);
 	} else if (strcmp(key, "cursor_hide_on_keypress") == 0) {
@@ -562,8 +374,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->border_resize_size = atoi(value);
 	} else if (strcmp(key, "smart_gaps") == 0) {
 		config->smartgaps = atoi(value);
-	} else if (strcmp(key, "monocle_right_button_close") == 0) {
-		config->monocle_right_button_close = atoi(value);
 	} else if (strcmp(key, "repeat_rate") == 0) {
 		config->repeat_rate = atoi(value);
 	} else if (strcmp(key, "repeat_delay") == 0) {
@@ -586,157 +396,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		if (config->cursor_theme)
 			free(config->cursor_theme);
 		config->cursor_theme = strdup(value);
-	} else if (strcmp(key, "group_bar_decorate_font_desc") == 0) {
-		if (config->groupbardata.font_desc)
-			free((void *)config->groupbardata.font_desc);
-		config->groupbardata.font_desc = strdup(value);
-	} else if (strcmp(key, "group_bar_decorate_fg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"group_bar_decorate_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->groupbardata.fg_color, color);
-		}
-	} else if (strcmp(key, "group_bar_decorate_bg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"group_bar_decorate_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->groupbardata.bg_color, color);
-		}
-	} else if (strcmp(key, "group_bar_decorate_focus_fg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"group_bar_decorate_focus_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->groupbardata.focus_fg_color, color);
-		}
-	} else if (strcmp(key, "group_bar_decorate_focus_bg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"group_bar_decorate_focus_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->groupbardata.focus_bg_color, color);
-		}
-	} else if (strcmp(key, "group_bar_decorate_border_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"group_bar_decorate_border_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->groupbardata.border_color, color);
-		}
-	} else if (strcmp(key, "group_bar_decorate_border_width") == 0) {
-		config->groupbardata.border_width = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "group_bar_decorate_corner_radius") == 0) {
-		config->groupbardata.corner_radius = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "group_bar_decorate_padding_x") == 0) {
-		config->groupbardata.padding_x = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "group_bar_decorate_padding_y") == 0) {
-		config->groupbardata.padding_y = CLAMP_INT(atoi(value), 0, 100);
-	} else if (is_title_message_bar_decorate_key(key, "font_desc")) {
-		if (config->title_message_bardata.font_desc)
-			free((void *)config->title_message_bardata.font_desc);
-		config->title_message_bardata.font_desc = strdup(value);
-	} else if (is_title_message_bar_decorate_key(key, "fg_color")) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"title_message_bar_decorate_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->title_message_bardata.fg_color, color);
-		}
-	} else if (is_title_message_bar_decorate_key(key, "bg_color")) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"title_message_bar_decorate_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->title_message_bardata.bg_color, color);
-		}
-	} else if (is_title_message_bar_decorate_key(key, "focus_fg_color")) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"title_message_bar_decorate_focus_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->title_message_bardata.focus_fg_color,
-								color);
-		}
-	} else if (is_title_message_bar_decorate_key(key, "focus_bg_color")) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"title_message_bar_decorate_focus_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->title_message_bardata.focus_bg_color,
-								color);
-		}
-	} else if (is_title_message_bar_decorate_key(key, "border_color")) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"title_message_bar_decorate_border_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->title_message_bardata.border_color,
-								color);
-		}
-	} else if (is_title_message_bar_decorate_key(key, "border_width")) {
-		config->title_message_bardata.border_width =
-			CLAMP_INT(atoi(value), 0, 100);
-	} else if (is_title_message_bar_decorate_key(key, "corner_radius")) {
-		config->title_message_bardata.corner_radius =
-			CLAMP_INT(atoi(value), 0, 100);
-	} else if (is_title_message_bar_decorate_key(key, "padding_x")) {
-		config->title_message_bardata.padding_x =
-			CLAMP_INT(atoi(value), 0, 100);
-	} else if (is_title_message_bar_decorate_key(key, "padding_y")) {
-		config->title_message_bardata.padding_y =
-			CLAMP_INT(atoi(value), 0, 100);
 	} else if (strcmp(key, "mouse_accel_profile") == 0) {
 		config->mouse_accel_profile = atoi(value);
 	} else if (strcmp(key, "mouse_accel_speed") == 0) {
@@ -797,27 +456,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->special_gappov = atoi(value);
 	} else if (strcmp(key, "border_px") == 0) {
 		config->borderpx = atoi(value);
-	} else if (strcmp(key, "group_bar_height") == 0) {
-		config->group_bar_height = atoi(value);
-	} else if (strcmp(key, "tab_bar_height") == 0) {
-		config->tab_bar_height = atoi(value);
-	} else if (strcmp(key, "group_bar_close_button_enable") == 0) {
-		config->group_bar_close_button_enable = atoi(value);
-	} else if (strcmp(key, "group_bar_button_size") == 0) {
-		config->group_bar_button_size = atoi(value);
-	} else if (strcmp(key, "group_bar_button_margin") == 0) {
-		config->group_bar_button_margin = atoi(value);
-	} else if (strcmp(key, "group_bar_button_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid group_bar_button_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->group_bar_button_color, color);
-		}
 	} else if (strcmp(key, "root_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
@@ -1100,14 +738,9 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		rule->monitor_make = NULL;
 		rule->monitor_model = NULL;
 		rule->monitor_serial = NULL;
-		rule->nmaster = 0;
-		rule->mfact = 0.0f;
 		rule->no_render_border = 0;
 		rule->open_as_floating = 0;
 		rule->no_hide = 0;
-		rule->scroller_default_proportion = 0.0f;
-		rule->scroller_default_proportion_single = 0.0f;
-		rule->scroller_ignore_proportion_single = -1;
 
 		bool parse_error = false;
 		char *token = strtok(value, ",");
@@ -1145,21 +778,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					rule->open_as_floating = CLAMP_INT(atoi(val), 0, 1);
 		} else if (strcmp(key, "no_hide") == 0) {
 					rule->no_hide = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "master_count") == 0) {
-					rule->nmaster = CLAMP_INT(atoi(val), 1, 99);
-		} else if (strcmp(key, "master_factor") == 0) {
-					rule->mfact = CLAMP_FLOAT(atof(val), 0.1f, 0.9f);
-		} else if (strcmp(key, "scroller_default_proportion") == 0) {
-					rule->scroller_default_proportion =
-						CLAMP_FLOAT(atof(val), 0.0f, 1.0f);
-		} else if (strcmp(key, "scroller_default_proportion_single") ==
-						   0) {
-					rule->scroller_default_proportion_single =
-						CLAMP_FLOAT(atof(val), 0.0f, 1.0f);
-		} else if (strcmp(key, "scroller_ignore_proportion_single") ==
-						   0) {
-					rule->scroller_ignore_proportion_single =
-						CLAMP_INT(atoi(val), 0, 1);
 				} else {
 					arcwm_error(false, WLR_ERROR,
 								"Unknown "
@@ -1272,7 +890,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		rule->stayfocused = -1;
 		rule->isfullscreen = -1;
 		rule->ismaximizescreen = -1;
-		rule->isfakefullscreen = -1;
 		rule->no_border = -1;
 		rule->no_shadow = -1;
 		rule->no_radius = -1;
@@ -1290,12 +907,10 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		rule->force_render = -1;
 		rule->max_fps = -1;
 		rule->activation_bypass = -1;
-		rule->isterm = -1;
 		rule->allow_csd = -1;
 		rule->force_fakemaximize = -1;
 		rule->force_tiled_state = -1;
 		rule->force_tearing = -1;
-		rule->no_swallow = -1;
 		rule->confine_pointer = -1;
 		rule->no_blur = -1;
 		rule->no_focus = -1;
@@ -1310,8 +925,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		// float rule value, relay to a client property
 		rule->focused_opacity = 0;
 		rule->unfocused_opacity = 0;
-		rule->scroller_proportion_single = 0.0f;
-		rule->scroller_proportion = 0;
 
 		// special rule value,not directly set to client property
 		rule->tags = 0;
@@ -1386,8 +999,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					rule->isunglobal = atoi(val);
 		} else if (strcmp(key, "is_global") == 0) {
 					rule->isglobal = atoi(val);
-		} else if (strcmp(key, "scroller_proportion_single") == 0) {
-					rule->scroller_proportion_single = atof(val);
 		} else if (strcmp(key, "unfocused_opacity") == 0) {
 					rule->unfocused_opacity = atof(val);
 		} else if (strcmp(key, "focused_opacity") == 0) {
@@ -1402,16 +1013,14 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					rule->ignore_maximize = atoi(val);
 		} else if (strcmp(key, "no_size_hint") == 0) {
 					rule->no_size_hint = atoi(val);
-				} else if (strcmp(key, "vrr_only_fullscreen") == 0) {
+		} else if (strcmp(key, "vrr_only_fullscreen") == 0) {
 					rule->vrr_only_fullscreen = atoi(val);
-				} else if (strcmp(key, "max_fps") == 0) {
+		} else if (strcmp(key, "max_fps") == 0) {
 					rule->max_fps = atoi(val);
 		} else if (strcmp(key, "force_render") == 0) {
 					rule->force_render = atoi(val);
 		} else if (strcmp(key, "activation_bypass") == 0) {
 					rule->activation_bypass = atoi(val);
-		} else if (strcmp(key, "is_term") == 0) {
-					rule->isterm = atoi(val);
 		} else if (strcmp(key, "allow_csd") == 0) {
 					rule->allow_csd = atoi(val);
 		} else if (strcmp(key, "force_fake_maximize") == 0) {
@@ -1420,20 +1029,14 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					rule->force_tiled_state = atoi(val);
 		} else if (strcmp(key, "force_tearing") == 0) {
 					rule->force_tearing = atoi(val);
-		} else if (strcmp(key, "no_swallow") == 0) {
-					rule->no_swallow = atoi(val);
 		} else if (strcmp(key, "confine_pointer") == 0) {
 					rule->confine_pointer = atoi(val);
 		} else if (strcmp(key, "no_blur") == 0) {
 					rule->no_blur = atoi(val);
-		} else if (strcmp(key, "scroller_proportion") == 0) {
-					rule->scroller_proportion = atof(val);
 		} else if (strcmp(key, "is_fullscreen") == 0) {
 					rule->isfullscreen = atoi(val);
 		} else if (strcmp(key, "is_maximized") == 0) {
 					rule->ismaximizescreen = atoi(val);
-		} else if (strcmp(key, "is_fake_fullscreen") == 0) {
-					rule->isfakefullscreen = atoi(val);
 		} else if (strcmp(key, "global_key_binding") == 0) {
 					char mod_str[256], keysym_str[256];
 					if (sscanf(val, "%255[^-]-%255s", mod_str, keysym_str) !=
@@ -2145,14 +1748,11 @@ void set_value_default() {
 	config.animation_duration_move = 500;
 	config.animation_duration_open = 400;
 	config.animation_duration_tag = 300;
-	config.animation_duration_overview = 300;
 	config.animation_duration_close = 300;
 	config.animation_duration_focus = 0;
 
 	config.focus_on_activate = 1;
 	config.new_is_master = 1;
-	config.default_mfact = 0.55f;
-	config.default_nmaster = 1;
 	config.tag_num = 9;
 	config.tag_gather = 0;
 
@@ -2168,7 +1768,6 @@ void set_value_default() {
 	config.numlockon = 0;
 	config.capslock = 0;
 	config.smartgaps = 0;
-	config.monocle_right_button_close = 0;
 	config.sloppyfocus = 1;
 	config.gappih = 5;
 	config.gappiv = 5;
@@ -2180,10 +1779,6 @@ void set_value_default() {
 	config.special_gappoh = 20;
 	config.special_gappov = 20;
 
-	config.scroller_default_proportion = 0.9f;
-	config.scroller_default_proportion_single = 1.0f;
-	config.scroller_ignore_proportion_single = 1;
-	config.edge_scroller_pointer_focus = 1;
 	config.focus_cross_monitor = 0;
 	config.focusdir_only_zone_overlap = 1;
 	config.exchange_cross_monitor = 0;
@@ -2209,15 +1804,6 @@ void set_value_default() {
 	config.float_full_to_top = 0;
 
 	config.borderpx = 4;
-	config.group_bar_height = 33;
-	config.tab_bar_height = 33;
-	config.group_bar_close_button_enable = 0;
-	config.group_bar_button_size = 16;
-	config.group_bar_button_margin = 4;
-	config.group_bar_button_color[0] = 0xad / 255.0f;
-	config.group_bar_button_color[1] = 0x40 / 255.0f;
-	config.group_bar_button_color[2] = 0x1f / 255.0f;
-	config.group_bar_button_color[3] = 1.0f;
 	config.cursor_hide_timeout = 0;
 	config.cursor_hide_on_keypress = 0;
 	config.axis_bind_apply_timeout = 100;
@@ -2296,39 +1882,11 @@ void set_value_default() {
 	set_bezier_curve(&config.animation_curve_move, 0.46, 1.0, 0.29, 0.99);
 	set_bezier_curve(&config.animation_curve_open, 0.46, 1.0, 0.29, 0.99);
 	set_bezier_curve(&config.animation_curve_tag, 0.46, 1.0, 0.29, 0.99);
-	config.animation_curve_overview = config.animation_curve_tag;
 	set_bezier_curve(&config.animation_curve_close, 0.46, 1.0, 0.29, 0.99);
 	set_bezier_curve(&config.animation_curve_focus, 0.46, 1.0, 0.29, 0.99);
 	set_bezier_curve(&config.animation_curve_opafadein, 0.46, 1.0, 0.29, 0.99);
 	set_bezier_curve(&config.animation_curve_opafadeout, 0.5, 0.5, 0.5, 0.5);
 
-	config.groupbardata.fg_color[0] = 0xc0 / 255.0f;
-	config.groupbardata.fg_color[1] = 0xca / 255.0f;
-	config.groupbardata.fg_color[2] = 0xf5 / 255.0f;
-	config.groupbardata.fg_color[3] = 1.0f;
-	config.groupbardata.bg_color[0] = 0x1d / 255.0f;
-	config.groupbardata.bg_color[1] = 0x20 / 255.0f;
-	config.groupbardata.bg_color[2] = 0x21 / 255.0f;
-	config.groupbardata.bg_color[3] = 1.0f;
-	config.groupbardata.focus_fg_color[0] = 0x9e / 255.0f;
-	config.groupbardata.focus_fg_color[1] = 0xce / 255.0f;
-	config.groupbardata.focus_fg_color[2] = 0x6a / 255.0f;
-	config.groupbardata.focus_fg_color[3] = 1.0f;
-	config.groupbardata.focus_bg_color[0] = 0x3c / 255.0f;
-	config.groupbardata.focus_bg_color[1] = 0x38 / 255.0f;
-	config.groupbardata.focus_bg_color[2] = 0x36 / 255.0f;
-	config.groupbardata.focus_bg_color[3] = 1.0f;
-	config.groupbardata.border_color[0] = 0x3b / 255.0f;
-	config.groupbardata.border_color[1] = 0x42 / 255.0f;
-	config.groupbardata.border_color[2] = 0x61 / 255.0f;
-	config.groupbardata.border_color[3] = 1.0f;
-	config.groupbardata.border_width = 4;
-	config.groupbardata.corner_radius = 5;
-	config.groupbardata.padding_x = 0;
-	config.groupbardata.padding_y = 0;
-	config.title_message_bardata = config.groupbardata;
-	config.title_message_bardata.border_width = 0;
-	config.title_message_bardata.corner_radius = 15;
 
 	config.rootcolor[0] = 0x32 / 255.0f;
 	config.rootcolor[1] = 0x32 / 255.0f;
@@ -2388,22 +1946,10 @@ void override_config(void) {
 		CLAMP_INT(config.animation_duration_open, 0, 50000);
 	config.animation_duration_tag =
 		CLAMP_INT(config.animation_duration_tag, 0, 50000);
-	config.animation_duration_overview =
-		CLAMP_INT(config.animation_duration_overview, 0, 50000);
 	config.animation_duration_close =
 		CLAMP_INT(config.animation_duration_close, 0, 50000);
 	config.animation_duration_focus =
 		CLAMP_INT(config.animation_duration_focus, 0, 50000);
-	config.scroller_default_proportion =
-		CLAMP_FLOAT(config.scroller_default_proportion, 0.1f, 1.0f);
-	config.scroller_default_proportion_single =
-		CLAMP_FLOAT(config.scroller_default_proportion_single, 0.1f, 1.0f);
-	config.scroller_ignore_proportion_single =
-		CLAMP_INT(config.scroller_ignore_proportion_single, 0, 1);
-	config.edge_scroller_pointer_focus =
-		CLAMP_INT(config.edge_scroller_pointer_focus, 0, 1);
-	config.default_mfact = CLAMP_FLOAT(config.default_mfact, 0.1f, 0.9f);
-	config.default_nmaster = CLAMP_INT(config.default_nmaster, 1, 1000);
 	config.tag_num = CLAMP_INT(config.tag_num, 1, tag_num_MAX);
 	config.tag_gather = CLAMP_INT(config.tag_gather, 0, 1);
 	config.new_is_master = CLAMP_INT(config.new_is_master, 0, 1);
@@ -2454,8 +2000,6 @@ void override_config(void) {
 		CLAMP_INT(config.no_border_when_single, 0, 1);
 	config.no_radius_when_single =
 		CLAMP_INT(config.no_radius_when_single, 0, 1);
-	config.monocle_right_button_close =
-		CLAMP_INT(config.monocle_right_button_close, 0, 1);
 	config.cursor_hide_timeout =
 		CLAMP_INT(config.cursor_hide_timeout, 0, 36000);
 	config.cursor_hide_on_keypress =
@@ -2517,14 +2061,6 @@ void override_config(void) {
 	config.special_gappoh = CLAMP_INT(config.special_gappoh, 0, 1000);
 	config.special_gappov = CLAMP_INT(config.special_gappov, 0, 1000);
 	config.borderpx = CLAMP_INT(config.borderpx, 0, 200);
-	config.group_bar_height = CLAMP_INT(config.group_bar_height, 0, 500);
-	config.tab_bar_height = CLAMP_INT(config.tab_bar_height, 0, 500);
-	config.group_bar_close_button_enable =
-		CLAMP_INT(config.group_bar_close_button_enable, 0, 1);
-	config.group_bar_button_size =
-		CLAMP_INT(config.group_bar_button_size, 4, 64);
-	config.group_bar_button_margin =
-		CLAMP_INT(config.group_bar_button_margin, 0, 50);
 	config.smartgaps = CLAMP_INT(config.smartgaps, 0, 1);
 	config.blur = CLAMP_INT(config.blur, 0, 1);
 	config.blur_layer = CLAMP_INT(config.blur_layer, 0, 1);
@@ -2553,24 +2089,6 @@ void override_config(void) {
 	config.unfocused_opacity =
 		CLAMP_FLOAT(config.unfocused_opacity, 0.0f, 1.0f);
 	config.dim_enable = CLAMP_INT(config.dim_enable, 0, 1);
-
-	config.groupbardata.border_width =
-		CLAMP_INT(config.groupbardata.border_width, 0, 100);
-	config.groupbardata.corner_radius =
-		CLAMP_INT(config.groupbardata.corner_radius, 0, 100);
-	config.groupbardata.padding_x =
-		CLAMP_INT(config.groupbardata.padding_x, 0, 100);
-	config.groupbardata.padding_y =
-		CLAMP_INT(config.groupbardata.padding_y, 0, 100);
-
-	config.title_message_bardata.border_width =
-		CLAMP_INT(config.title_message_bardata.border_width, 0, 100);
-	config.title_message_bardata.corner_radius =
-		CLAMP_INT(config.title_message_bardata.corner_radius, 0, 100);
-	config.title_message_bardata.padding_x =
-		CLAMP_INT(config.title_message_bardata.padding_x, 0, 100);
-	config.title_message_bardata.padding_y =
-		CLAMP_INT(config.title_message_bardata.padding_y, 0, 100);
 
 	update_global_var();
 }

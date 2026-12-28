@@ -12,7 +12,6 @@
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/util/box.h>
 
-struct TagTabState;
 struct TagRatioState;
 
 #define INSIDEMON(A)                                                           \
@@ -80,7 +79,6 @@ struct Monitor {
 	uint32_t hide_clients;
 	struct wlr_scene_optimized_blur *blur;
 	struct wlr_scene_rect *special_dim_rect;
-	ArcwmBarDecoration *title_message_bar;
 	char last_open_surface[256];
 	struct wlr_ext_workspace_group_handle_v1 *ext_group;
 	bool iscleanuping;
@@ -109,7 +107,6 @@ struct Pertag {
 	const Layout *config_ltidxs[PERTAG_SLOTS];
 	const Layout *ltidxs[PERTAG_SLOTS];
 	struct TagScrollerState *scroller_state[PERTAG_SLOTS];
-	struct TagTabState *tab_state[PERTAG_SLOTS];
 };
 
 bool is_special_active(const Monitor *m);

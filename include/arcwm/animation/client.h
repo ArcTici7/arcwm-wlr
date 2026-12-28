@@ -13,11 +13,7 @@ void set_rect_size(struct wlr_scene_rect *rect, int32_t width, int32_t height);
 
 struct fx_corner_radii set_client_corner_location(Client *client);
 
-bool is_horizontal_stack_layout(Monitor *monitor);
-bool is_horizontal_right_stack_layout(Monitor *monitor);
-
 int32_t is_special_animation_rule(Client *client);
-void set_overview_enter_animation(Client *c);
 void set_client_open_animation(Client *c, struct wlr_box geo);
 
 void scene_buffer_apply_effect(struct wlr_scene_buffer *buffer, int32_t sx,
@@ -25,9 +21,6 @@ void scene_buffer_apply_effect(struct wlr_scene_buffer *buffer, int32_t sx,
 void buffer_set_effect(Client *c, BufferData data);
 
 void client_draw_shadow(Client *c, struct ivec2 offsets);
-void client_draw_group_bar(Client *c, struct ivec2 offsets);
-void global_draw_group_bar(Client *c, int32_t x, int32_t y, int32_t width,
-						   int32_t height);
 void client_draw_dim(Client *c, struct ivec2 clip_box);
 void client_draw_blur(Client *c, struct ivec2 clip_box);
 void client_draw_split_border(Client *c, bool hit_no_border,
@@ -62,8 +55,6 @@ void client_set_pending_state(Client *c);
 
 typedef struct ResizeOpts {
 	bool interact; // Interactive resize (window resized by mouse drag).
-	bool skip_ov_enter_anim; // Pre-arrangement stage: skip the overview enter
-							 // zoom.
 	bool skip_animation;  // Commit the final geometry without a move animation.
 	bool force_configure; // Must be sent even if the box did not change (client
 						  // ConfigureRequest).

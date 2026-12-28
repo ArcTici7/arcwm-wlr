@@ -11,7 +11,7 @@ struct wlr_scene_node;
 /* Payload for wlr_scene_node.data. */
 typedef struct ArcwmSceneNode {
 	uint32_t type; /* client kind: XDGShell / X11 / LayerShell / ... */
-	void *owner;   /* Client / LayerSurface / ArcwmBarDecoration / ... */
+	void *owner;   /* Client / LayerSurface / ... */
 	bool ignore_hit;
 	struct wl_listener destroy;
 } ArcwmSceneNode;

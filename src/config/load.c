@@ -288,15 +288,9 @@ bool parse_config(void) {
 	config.exec_count = 0;
 	config.exec_once = NULL;
 	config.exec_once_count = 0;
-	config.scroller_proportion_preset = NULL;
-	config.scroller_proportion_preset_count = 0;
-	config.circle_layout = NULL;
-	config.circle_layout_count = 0;
 	config.tag_rules = NULL;
 	config.tag_rules_count = 0;
 	config.cursor_theme = NULL;
-	config.groupbardata.font_desc = NULL;
-	config.title_message_bardata.font_desc = NULL;
 	strcpy(config.keymode, "default");
 
 	create_config_keymap();

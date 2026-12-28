@@ -249,13 +249,11 @@ bool layer_ignores_focus(LayerSurface *l) {
 }
 
 void node_at_point(double x, double y, struct wlr_surface **psurface,
-				   Client **pc, LayerSurface **pl, ArcwmBarDecoration **bar,
-				   double *nx, double *ny) {
+				   Client **pc, LayerSurface **pl, double *nx, double *ny) {
 	struct wlr_scene_node *node = NULL;
 	struct wlr_surface *surface = NULL;
 	Client *c = NULL;
 	LayerSurface *l = NULL;
-	ArcwmBarDecoration *arcwmbar = NULL;
 	int32_t layer;
 
 	if (psurface)
@@ -264,8 +262,6 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 		*pc = NULL;
 	if (pl)
 		*pl = NULL;
-	if (bar)
-		*bar = NULL;
 
 	Monitor *cm = monitor_at_point(x, y);
 
@@ -287,7 +283,6 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 			c = NULL;
 			l = NULL;
 			surface = NULL;
-			arcwmbar = NULL;
 			break;
 		}
 
@@ -306,9 +301,6 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 		} else if (data) {
 			if (data->type == LayerShell) {
 				l = data->owner;
-			} else if (data->type == GroupBar || data->type == TabBar ||
-					   data->type == TitleMessageBar) {
-				arcwmbar = data->owner;
 			} else if (data->type == XDGShell || data->type == X11) {
 				c = data->owner;
 			}
@@ -333,9 +325,6 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 		*pc = c;
 	if (pl)
 		*pl = l;
-	if (bar)
-		*bar = arcwmbar;
-
 }
 /*
  * Extra protocol: xdg-decoration, session lock, drm lease, image capture,

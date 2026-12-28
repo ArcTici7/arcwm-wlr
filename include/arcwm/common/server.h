@@ -125,12 +125,6 @@ struct ArcwmServer {
 	int32_t drag_begin_cursor_x, drag_begin_cursor_y; /* client-relative */
 	bool start_drag_window;
 
-	bool group_bar_drag_pending;
-	Client *group_bar_drag_client;
-	double group_bar_drag_x, group_bar_drag_y;
-	ArcwmBarDecoration *group_bar_hover;
-	bool drop_to_group;
-
 	/* Outputs / monitors */
 	struct wlr_output_layout *output_layout;
 	struct wlr_box scene_geometry;

@@ -31,8 +31,6 @@ enum {
 
 int32_t focus_direction(const Arg *arg);
 int32_t focus_window_or_workspace(const Arg *arg);
-void client_group_join(Client *need_join, Client *need_replace);
-bool client_group_leave(Client *tc);
 int32_t switcher(const Arg *arg);
 int32_t zoom(const Arg *arg);
 int32_t tag_silent(const Arg *arg);
