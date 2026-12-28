@@ -159,16 +159,6 @@ int32_t destroy_all_virtual_output(const Arg *arg) {
 	return 0;
 }
 
-int32_t reset_gaps(const Arg *arg) {
-	if (server.selected_monitor && is_special_active(server.selected_monitor)) {
-		setgaps(config.special_gappoh, config.special_gappov,
-				config.special_gappih, config.special_gappiv);
-	} else {
-		setgaps(config.gappoh, config.gappov, config.gappih, config.gappiv);
-	}
-	return 0;
-}
-
 int32_t exchange_client(const Arg *arg) {
 	if (!server.selected_monitor)
 		return 0;
@@ -245,7 +235,6 @@ int32_t focus_direction(const Arg *arg) {
 	if (!server.selected_monitor)
 		return 0;
 
-	Client *sel = server.selected_monitor->sel;
 
 	Client *c = NULL;
 	c = direction_select(arg);
@@ -426,60 +415,6 @@ int32_t increase_gaps(const Arg *arg) {
 			server.selected_monitor->gappov + arg->i,
 			server.selected_monitor->gappih + arg->i,
 			server.selected_monitor->gappiv + arg->i);
-	return 0;
-}
-
-int32_t increase_inner_gap(const Arg *arg) {
-	if (!server.selected_monitor)
-		return 0;
-	setgaps(server.selected_monitor->gappoh, server.selected_monitor->gappov,
-			server.selected_monitor->gappih + arg->i,
-			server.selected_monitor->gappiv + arg->i);
-	return 0;
-}
-
-int32_t increase_outer_gap(const Arg *arg) {
-	if (!server.selected_monitor)
-		return 0;
-	setgaps(server.selected_monitor->gappoh + arg->i,
-			server.selected_monitor->gappov + arg->i,
-			server.selected_monitor->gappih, server.selected_monitor->gappiv);
-	return 0;
-}
-
-int32_t increase_inner_horizontal_gap(const Arg *arg) {
-	if (!server.selected_monitor)
-		return 0;
-	setgaps(server.selected_monitor->gappoh, server.selected_monitor->gappov,
-			server.selected_monitor->gappih + arg->i,
-			server.selected_monitor->gappiv);
-	return 0;
-}
-
-int32_t increase_inner_vertical_gap(const Arg *arg) {
-	if (!server.selected_monitor)
-		return 0;
-	setgaps(server.selected_monitor->gappoh, server.selected_monitor->gappov,
-			server.selected_monitor->gappih,
-			server.selected_monitor->gappiv + arg->i);
-	return 0;
-}
-
-int32_t increase_outer_horizontal_gap(const Arg *arg) {
-	if (!server.selected_monitor)
-		return 0;
-	setgaps(server.selected_monitor->gappoh + arg->i,
-			server.selected_monitor->gappov, server.selected_monitor->gappih,
-			server.selected_monitor->gappiv);
-	return 0;
-}
-
-int32_t increase_outer_vertical_gap(const Arg *arg) {
-	if (!server.selected_monitor)
-		return 0;
-	setgaps(server.selected_monitor->gappoh,
-			server.selected_monitor->gappov + arg->i,
-			server.selected_monitor->gappih, server.selected_monitor->gappiv);
 	return 0;
 }
 

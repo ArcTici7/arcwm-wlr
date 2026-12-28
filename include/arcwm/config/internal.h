@@ -28,8 +28,6 @@ void create_config_keymap(void);
 void set_binding_keymode(Config *config, char mode[28], bool *iscommonmode,
 						 bool *isdefaultmode);
 
-int32_t parse_overcircle_direction(const char *str);
-
 bool parse_toml_stream(Config *config, FILE *file, const char *full_path);
 
 #endif

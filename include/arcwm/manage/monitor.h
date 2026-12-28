@@ -125,7 +125,6 @@ void monitor_copy_tag_layout(Monitor *target, const Monitor *source,
 Monitor *monitor_at_point(double x, double y);
 Monitor *get_monitor_nearest_to(int32_t lx, int32_t ly);
 bool match_monitor_spec(char *spec, Monitor *m);
-Monitor *device_target_monitor(struct wlr_input_device *device);
 bool arcwm_output_commit(Monitor *m);
 void enable_adaptive_sync(Monitor *m, struct wlr_output_state *state);
 void disable_adaptive_sync(Monitor *m, struct wlr_output_state *state);

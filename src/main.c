@@ -10,7 +10,6 @@
 #include "arcwm/config/parse.h"
 #include "arcwm/config/watcher.h"
 #include "arcwm/dispatch/bind.h"
-#include "arcwm/draw/text-node.h"
 #include "arcwm/ext-protocol/ext-workspace.h"
 #include "arcwm/ext-protocol/foreign-toplevel.h"
 #include "arcwm/ext-protocol/tearing.h"
@@ -117,7 +116,6 @@
 #include <xcb/xcb_icccm.h>
 #endif
 
-void handle_quit_signal(int32_t signo);
 void unset_activation_env(void);
 
 /* Raise the soft NOFILE limit to the hard limit at startup, and restore it in
@@ -254,10 +252,7 @@ void cleanup(void) {
 	   destroyed) to avoid destroying them with an invalid scene output. */
 	wlr_scene_node_destroy(&server.scene->tree.node);
 
-	arcwm_text_global_finish();
 }
-
-void handle_quit_signal(int32_t signo) { quit(NULL); }
 
 /* Environment variables inherited by the startup command. */
 static char *env_vars[] = {

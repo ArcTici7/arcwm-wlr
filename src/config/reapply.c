@@ -40,6 +40,8 @@
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_xcursor_manager.h>
 
+void reapply_gaps(void);
+
 void set_env_without_display() {
 	for (int32_t i = 0; i < config.env_count; i++) {
 		if (strcmp(config.env[i]->type, "DISPLAY") == 0) {

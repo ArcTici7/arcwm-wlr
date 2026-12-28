@@ -1,6 +1,10 @@
 #ifndef __CONFIG_PARSE_H__
 #define __CONFIG_PARSE_H__ 1
 
+#include <sys/param.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "arcwm/common/types.h"
 #include "arcwm/dispatch/bind.h"
 #include <scenefx/types/fx/blur_data.h>
@@ -9,7 +13,6 @@
 #include <wlr/types/wlr_switch.h>
 #include <xkbcommon/xkbcommon.h>
 
-#include "arcwm/draw/text-node.h"
 
 /* Macros */
 // Integer version: truncates the fractional part.
@@ -566,22 +569,14 @@ void sync_workspaces_to_tag_num(Monitor *m);
 
 void trim_whitespace(char *str);
 
-void strip_quotes(char *str);
-
-void remove_comment(char *str);
-
 int32_t parse_double_array(const char *input, double *output,
 						   int32_t max_count);
-
-char *sanitize_string(char *str);
 
 void parse_bind_flags(const char *str, KeyBinding *kb);
 
 int32_t parse_circle_direction(const char *str);
 
 int32_t parse_direction(const char *str);
-
-int32_t parse_gesture_direction(const char *str);
 
 int32_t parse_monitor_arg(const char *str);
 
@@ -597,8 +592,6 @@ void cleanup_config_keymap(void);
 
 int32_t find_keycodes_for_keysym(struct xkb_keymap *keymap, xkb_keysym_t sym,
 								 MultiKeycode *multi_kc);
-
-int32_t find_keycodes_for_char(char c_char, MultiKeycode *multi_kc);
 
 KeySymCode parse_key(const char *key_str, bool isbindsym);
 

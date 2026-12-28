@@ -121,8 +121,6 @@ static void tag_gather_reset_slot(Monitor *m, uint32_t tag) {
 	m->pertag->no_render_border[tag] = 0;
 	m->pertag->open_as_floating[tag] = 0;
 	m->pertag->dwindle_root[tag] = NULL;
-	m->pertag->scroller_state[tag] = NULL;
-	m->pertag->tab_state[tag] = NULL;
 	for (int32_t i = 0; i < config.tag_rules_count; i++) {
 		const ConfigTagRule *tr = &config.tag_rules[i];
 		if (tag_rule_matches_monitor(tr, m) &&
@@ -133,16 +131,12 @@ static void tag_gather_reset_slot(Monitor *m, uint32_t tag) {
 }
 
 void tag_gather_move_pertag(Monitor *m, uint32_t dst, uint32_t src) {
-	m->pertag->nmasters[dst] = m->pertag->nmasters[src];
-	m->pertag->mfacts[dst] = m->pertag->mfacts[src];
 	m->pertag->no_hide[dst] = m->pertag->no_hide[src];
 	m->pertag->no_render_border[dst] = m->pertag->no_render_border[src];
 	m->pertag->open_as_floating[dst] = m->pertag->open_as_floating[src];
 	m->pertag->dwindle_root[dst] = m->pertag->dwindle_root[src];
 	m->pertag->config_ltidxs[dst] = m->pertag->config_ltidxs[src];
 	m->pertag->ltidxs[dst] = m->pertag->ltidxs[src];
-	m->pertag->scroller_state[dst] = m->pertag->scroller_state[src];
-	m->pertag->tab_state[dst] = m->pertag->tab_state[src];
 	tag_gather_reset_slot(m, src);
 }
 

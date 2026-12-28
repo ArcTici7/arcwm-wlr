@@ -1,3 +1,4 @@
+#include <signal.h>
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/throttle.h"
 #include "arcwm/animation/client.h"
@@ -298,16 +299,6 @@ static bool client_is_transient_descendant(Client *client, Client *ancestor) {
 	return false;
 }
 #endif
-
-int32_t client_has_children(Client *c) {
-#ifdef XWAYLAND
-	if (client_is_x11(c))
-		return !wl_list_empty(&c->surface.xwayland->children);
-#endif
-	/* surface.xdg->link is never empty because it always contains at least the
-	 * surface itself. */
-	return wl_list_length(&c->surface.xdg->link) > 1;
-}
 
 const char *client_get_title(Client *c) {
 #ifdef XWAYLAND
@@ -727,10 +718,11 @@ void client_set_maximized(Client *c, bool maximized) {
 void client_set_tiled(Client *c, uint32_t edges) {
 	struct wlr_xdg_toplevel *toplevel;
 #ifdef XWAYLAND
-	if (client_is_x11(c) && c->force_fakemaximize) {
-		wlr_xwayland_surface_set_maximized(c->surface.xwayland,
-										   edges != WLR_EDGE_NONE,
-										   edges != WLR_EDGE_NONE);
+	if (client_is_x11(c)) {
+		if (c->force_fakemaximize)
+			wlr_xwayland_surface_set_maximized(c->surface.xwayland,
+											   edges != WLR_EDGE_NONE,
+											   edges != WLR_EDGE_NONE);
 		return;
 	}
 #endif
@@ -838,18 +830,6 @@ int32_t client_should_global(Client *c) {
 		struct wlr_xwayland_surface *surface = c->surface.xwayland;
 
 		if (surface->sticky)
-			return 1;
-	}
-#endif
-	return 0;
-}
-
-int32_t client_should_overtop(Client *c) {
-
-#ifdef XWAYLAND
-	if (client_is_x11(c)) {
-		struct wlr_xwayland_surface *surface = c->surface.xwayland;
-		if (surface->above)
 			return 1;
 	}
 #endif
@@ -987,22 +967,6 @@ bool check_hit_no_border(Client *c) {
 	return hit_no_border;
 }
 
-Client *client_find_terminal(Client *w) {
-	Client *c = NULL;
-
-	if (!w->pid || w->isterm || w->no_swallow)
-		return NULL;
-
-	wl_list_for_each(c, &server.focus_stack, flink) {
-		if (c->isterm && !c->swallowdby && c->pid &&
-			is_descendant_process(c->pid, w->pid)) {
-			return c;
-		}
-	}
-
-	return NULL;
-}
-
 struct wlr_box // Computes the centered coordinates of the client.
 client_center_geometry(Client *c, Monitor *tm, struct wlr_box geom,
 					   int32_t offsetx, int32_t offsety) {
@@ -1064,28 +1028,6 @@ bool is_window_rule_matches(const ConfigWinRule *r, const char *appid,
 		   (r->id && regex_match(r->id, appid) && !r->title) ||
 		   (r->id && regex_match(r->id, appid) && r->title &&
 			regex_match(r->title, title));
-}
-
-Client *center_tiled_select(Monitor *m) {
-	Client *c = NULL;
-	Client *target_c = NULL;
-	int64_t mini_distance = -1;
-	int32_t dirx, diry;
-	int64_t distance;
-	wl_list_for_each(c, &server.clients, link) {
-		if (c && VISIBLEON(c, m) && ISSCROLLTILED(c) &&
-			client_surface(c)->mapped && !c->isfloating &&
-			!client_is_unmanaged(c)) {
-			dirx = c->geom.x + c->geom.width / 2 - (m->w.x + m->w.width / 2);
-			diry = c->geom.y + c->geom.height / 2 - (m->w.y + m->w.height / 2);
-			distance = dirx * dirx + diry * diry;
-			if (distance < mini_distance || mini_distance == -1) {
-				mini_distance = distance;
-				target_c = c;
-			}
-		}
-	}
-	return target_c;
 }
 
 Client *find_client_by_direction(Client *tc, const Arg *arg,
@@ -1589,8 +1531,6 @@ void apply_runtime_rule_properties(Client *c, const ConfigWinRule *r) {
 	APPLY_INT_PROP(c, r, isoverlay);
 	APPLY_INT_PROP(c, r, isunglobal);
 
-	APPLY_FLOAT_PROP(c, r, scroller_proportion);
-	APPLY_FLOAT_PROP(c, r, scroller_proportion_single);
 }
 
 void apply_initial_rule_properties(Client *c, const ConfigWinRule *r) {
@@ -1721,14 +1661,6 @@ void client_set_rules(Client *c, Monitor **rule_mon, uint32_t *rule_tags) {
 				mon = m;
 				rule_set_mon = true;
 			}
-		}
-
-		if (r->scroller_proportion > 0.0f) {
-			c->iscustom_scroller_proportion = 1;
-		}
-
-		if (r->scroller_proportion_single > 0.0f) {
-			c->iscustom_scroller_proportion_single = 1;
 		}
 
 		// set geometry of floating client
@@ -2140,8 +2072,6 @@ void init_client_properties(Client *c) {
 	c->is_surface_hidden = false;
 	c->grid_col_per = 1.0f;
 	c->grid_row_per = 1.0f;
-	c->group_bar = NULL;
-	c->tab_bar = NULL;
 	c->dim_node = NULL;
 	c->overview_scene_surface = NULL;
 	c->drop_direction = UNDIR;
@@ -2179,7 +2109,6 @@ void init_client_properties(Client *c) {
 	c->is_restoring_from_ov = 0;
 	c->isurgent = 0;
 	c->need_output_flush = 0;
-	c->scroller_proportion = config.scroller_default_proportion;
 	c->is_pending_open_animation = true;
 	c->drag_to_tile = false;
 	c->drag_state_saved = false;
@@ -2244,9 +2173,6 @@ void init_client_properties(Client *c) {
 	c->opacity_animation.current_opacity = c->unfocused_opacity;
 	c->animation.tagining = false;
 	c->animation.running = false;
-	c->animation.overining = false;
-	c->animation.overview_transition = false;
-	c->animation.overview_enter_anim_set = false;
 	c->animation.tagouting = false;
 	c->animation.tagouted = false;
 
@@ -2262,7 +2188,6 @@ void init_client_properties(Client *c) {
 }
 
 static void client_insert_tiling_order(Client *c) {
-	Client *at_client = NULL;
 
 	if (config.new_is_master && server.selected_monitor)
 		wl_list_insert(&server.clients, &c->link);
@@ -2353,8 +2278,6 @@ void handle_client_map(struct wl_listener *listener, void *data) {
 		wlr_scene_node_lower_to_bottom(&c->splitindicator[i]->node);
 		wlr_scene_node_set_enabled(&c->splitindicator[i]->node, false);
 	}
-
-	client_add_group_bar(c);
 	client_add_dim_node(c);
 
 	c->droparea = wlr_scene_rect_create(c->scene, 0, 0, (float[4]){0});
@@ -2648,8 +2571,6 @@ void handle_client_unmap(struct wl_listener *listener, void *data) {
 		c->swallowdby->swallowing = NULL;
 		c->swallowdby = NULL;
 	}
-
-	client_remove_group_bar(c);
 
 	if (c->dim_node) {
 		arcwm_dim_node_destroy(c->dim_node);
@@ -2968,8 +2889,7 @@ void client_focus(Client *c, FocusOpts opts) {
 		c->isfocusing = true;
 
 		if (last_focus_client && last_focus_client != c)
-			client_check_tab_node_visible(last_focus_client);
-		client_check_tab_node_visible(c);
+			{}
 
 		check_vrr_enable(c);
 
@@ -3490,11 +3410,6 @@ void client_set_maximize_screen(Client *c, int32_t maximizescreen,
 		maximizescreen_box.width = c->mon->w.width - 2 * gappoh;
 		maximizescreen_box.height = c->mon->w.height - 2 * gappov;
 
-		if (client_wants_group_bar(c)) {
-			maximizescreen_box.height -= config.group_bar_height;
-			maximizescreen_box.y += config.group_bar_height;
-		}
-
 		resize(c, maximizescreen_box, (ResizeOpts){.interact = 0});
 	} else {
 		c->bw = c->no_border ? 0 : config.borderpx;
@@ -3530,21 +3445,7 @@ void reset_maximizescreen_size(Client *c) {
 	geom.width = c->mon->w.width - 2 * gappoh;
 	geom.height = c->mon->w.height - 2 * gappov;
 
-	if (client_wants_group_bar(c)) {
-		geom.height -= config.group_bar_height;
-		geom.y += config.group_bar_height;
-	}
-
 	resize(c, geom, (ResizeOpts){.interact = 0});
-}
-
-void clear_visible_fullscreen_and_maximize_screen_state(Monitor *m) {
-	Client *fc = NULL;
-	wl_list_for_each(fc, &server.clients, link) {
-		if (fc && VISIBLEON(fc, m) && ISFULLSCREEN(fc)) {
-			clear_fullscreen_and_maximize_screen_state(fc);
-		}
-	}
 }
 
 void clear_fullscreen_and_maximize_screen_state(Client *c) {
@@ -3702,16 +3603,9 @@ void client_replace(Client *c, Client *w, bool is_group_change_member,
 	}
 
 	client_unpark(c, w);
-	arcwm_bar_decoration_set_focus(c->group_bar,
-								   server.selected_monitor &&
-									   c == server.selected_monitor->sel);
 
 	if (w->overview_scene_surface) {
 		w->overview_scene_surface = NULL;
-	}
-
-	if (w->group_bar && !is_group_change_member) {
-		wlr_scene_node_set_enabled(&w->group_bar->scene->node, false);
 	}
 
 	c->tag_visible = w->tag_visible;
@@ -3926,16 +3820,6 @@ void client_tile_resize(Client *c, struct wlr_box geo, int32_t interact) {
 	if (!ISFAKETILED(c) || !c->mon)
 		return;
 
-	if (!c->isfullscreen && client_wants_group_bar(c)) {
-		geo.y = geo.y + config.group_bar_height;
-		geo.height -= config.group_bar_height;
-	}
-
-	if (!c->isfullscreen && config.tab_bar_height > 0 && (c->tab_prev || c->tab_next)) {
-		geo.y = geo.y + (int32_t)config.tab_bar_height;
-		geo.height -= (int32_t)config.tab_bar_height;
-	}
-
 	if ((!c->isfullscreen && !c->ismaximizescreen)) {
 		resize(c, geo, (ResizeOpts){.interact = interact});
 	}
@@ -4066,43 +3950,8 @@ void client_sync_layer(Client *c) {
 	client_sync_blur_optimized(c);
 }
 
-bool client_wants_group_bar(Client *c) {
-	(void)c; return false;
-}
-
-void client_add_group_bar(Client *c) {
-	(void)c;
-}
-
 void client_update_group_bar_title(Client *c) {
-	if (!c || !c->group_bar)
-		return;
-	arcwm_bar_decoration_update(c->group_bar, client_get_title(c),
-								c->mon ? c->mon->wlr_output->scale
-								: server.selected_monitor
-									? server.selected_monitor->wlr_output->scale
-									: 1.0f);
-}
-
-void client_set_group_bar_config(Client *c) {
-	if (!c || !c->group_bar)
-		return;
-	arcwm_bar_decoration_apply_config(c->group_bar, &config.groupbardata);
-	arcwm_bar_decoration_set_close_color(c->group_bar,
-										 config.group_bar_button_color);
-}
-
-void client_remove_group_bar(Client *c) {
-	if (!c || !c->group_bar)
-		return;
-	if (server.group_bar_hover == c->group_bar)
-		server.group_bar_hover = NULL;
-	if (server.group_bar_drag_client == c) {
-		server.group_bar_drag_client = NULL;
-		server.group_bar_drag_pending = false;
-	}
-	arcwm_bar_decoration_destroy(c->group_bar);
-	c->group_bar = NULL;
+	return;
 }
 
 bool client_group_swap_focus(Client *c) {
@@ -4118,53 +3967,12 @@ bool client_group_swap_focus(Client *c) {
 	cur_focusing->is_group_focus = false;
 	c->mon = cur_focusing->mon;
 	client_replace(c, cur_focusing, true, false);
-	arcwm_bar_decoration_set_focus(cur_focusing->group_bar, false);
 
 	c->is_group_focus = true;
-	arcwm_bar_decoration_set_focus(c->group_bar, true);
 
 	client_reparent_group(c);
 
 	return true;
-}
-
-void client_focus_group_member(Client *c) {
-	if (!client_group_swap_focus(c))
-		return;
-
-	client_focus(c, (FocusOpts){.lift = true});
-
-	arrange(c->mon, false, false);
-}
-
-void client_check_tab_node_visible(Client *c) {
-
-	if (!c || !c->mon)
-		return;
-
-	Client *cur = client_group_head(c);
-	while (cur) {
-		bool show = cur->group_bar &&
-					client_wants_group_bar(cur) && TAGMATCH(c, c->mon) &&
-					ISNORMAL(c) && !c->isfullscreen;
-		if (!cur->group_bar) {
-			cur = cur->group_next;
-			continue;
-		}
-		bool focused =
-			server.selected_monitor && cur == server.selected_monitor->sel;
-		bool show_close = show && config.group_bar_close_button_enable;
-		/* The strip is drawn from one bar node per member; keep the whole
-		 * group in sync so a hidden member cannot leave a clickable
-		 * segment behind. */
-		wlr_scene_node_set_enabled(&cur->group_bar->scene->node, show);
-		arcwm_scene_node_set_ignore_hit(&cur->group_bar->scene->node, !show);
-		arcwm_bar_decoration_set_focus(cur->group_bar, show && focused);
-		arcwm_bar_decoration_set_close(cur->group_bar, show_close,
-									   config.group_bar_button_size,
-									   config.group_bar_button_margin);
-		cur = cur->group_next;
-	}
 }
 
 static void client_raise_transient_children(Client *c) {
@@ -4184,8 +3992,6 @@ static void client_raise_transient_children(Client *c) {
 
 			struct wlr_surface *child_surface = client_surface(child);
 			if (child_surface && child_surface->mapped) {
-				if (child->group_bar)
-					wlr_scene_node_raise_to_top(&child->group_bar->scene->node);
 				wlr_scene_node_raise_to_top(&child->scene->node);
 				client_raise_transient_children(child);
 			}
@@ -4208,8 +4014,6 @@ static void client_raise_transient_children(Client *c) {
 
 		struct wlr_surface *surface = client_surface(child);
 		if (surface && surface->mapped) {
-			if (child->group_bar)
-				wlr_scene_node_raise_to_top(&child->group_bar->scene->node);
 			wlr_scene_node_raise_to_top(&child->scene->node);
 			client_raise_transient_children(child);
 		}
@@ -4222,9 +4026,6 @@ void client_raise_group(Client *c) {
 
 	Client *cur = client_group_head(c);
 	while (cur) {
-		if (cur->group_bar) {
-			wlr_scene_node_raise_to_top(&cur->group_bar->scene->node);
-		}
 		wlr_scene_node_raise_to_top(&cur->scene->node);
 		cur = cur->group_next;
 	}
@@ -4240,10 +4041,6 @@ void client_reparent_group(Client *c) {
 
 	Client *cur = client_group_head(c);
 	while (cur) {
-		if (cur->group_bar) {
-			wlr_scene_node_reparent(&cur->group_bar->scene->node,
-									server.layers[layer]);
-		}
 		wlr_scene_node_reparent(&cur->scene->node, server.layers[layer]);
 		client_sync_blur_optimized(cur);
 		cur = cur->group_next;
@@ -4251,36 +4048,11 @@ void client_reparent_group(Client *c) {
 
 }
 
-void client_handle_decorate_click(ArcwmBarDecoration *bar) {
-
-	if (!bar || !bar->node_data)
-		return;
-
-	Client *c = bar->node_data;
-	if (bar->is_tab)
-		return;
-	if (!client_is_group_member(c))
-		client_focus(c, (FocusOpts){.lift = true});
-	else
-		client_focus_group_member(c);
-}
-
 void client_set_group_mon(Client *c, Monitor *m) {
 	Client *cur = client_group_head(c);
 	while (cur) {
 		if (!client_is_parked(cur))
 			client_change_mon(cur, m);
-		cur = cur->group_next;
-	}
-}
-
-void client_set_group_config(Client *c) {
-	Client *cur = client_group_head(c);
-	while (cur) {
-		client_set_drop_area_color(cur);
-		wlr_scene_rect_set_color(cur->splitindicator[0], config.splitcolor);
-		wlr_scene_rect_set_color(cur->splitindicator[1], config.splitcolor);
-		client_set_group_bar_config(cur);
 		cur = cur->group_next;
 	}
 }

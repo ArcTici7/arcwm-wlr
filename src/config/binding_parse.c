@@ -300,19 +300,6 @@ int32_t find_keycodes_for_keysym(struct xkb_keymap *keymap, xkb_keysym_t sym,
 	return found_count;
 }
 
-int32_t find_keycodes_for_char(char c_char, MultiKeycode *multi_kc) {
-	multi_kc->keycode1 = 0;
-	multi_kc->keycode2 = 0;
-	multi_kc->keycode3 = 0;
-
-	if (c_char == '\0')
-		return 0;
-
-	return find_keycodes_for_keysym(
-		config.keymap, xkb_utf32_to_keysym((uint32_t)(unsigned char)c_char),
-		multi_kc);
-}
-
 KeySymCode parse_key(const char *key_str, bool isbindsym) {
 	KeySymCode kc = {0}; // Initialized to 0.
 

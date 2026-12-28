@@ -225,13 +225,11 @@ struct Client {
 	int32_t grid_row_idx;
 	uint32_t id;
 	/* manual group chain */
-	ArcwmBarDecoration *group_bar;
 	Client *group_prev;
 	Client *group_next;
 	bool is_group_focus;
 
 	/* auto tab chain; state kept fully separate from group */
-	ArcwmBarDecoration *tab_bar;
 	Client *tab_prev;
 	Client *tab_next;
 	bool is_tab_focus;
@@ -304,7 +302,6 @@ void client_surface_get_source_box(struct wlr_surface *surface,
 								   const struct wlr_fbox *surface_box,
 								   struct wlr_fbox *source_box);
 Client *client_get_parent(Client *c);
-int32_t client_has_children(Client *c);
 const char *client_get_title(Client *c);
 int32_t client_is_float_type(Client *c);
 int32_t client_is_rendered_on_mon(Client *c, Monitor *m);
@@ -342,21 +339,17 @@ void client_sync_tiled_hint(Client *c);
 int32_t client_should_ignore_focus(Client *c);
 int32_t client_is_x11_popup(Client *c);
 int32_t client_should_global(Client *c);
-int32_t client_should_overtop(Client *c);
 int32_t client_wants_focus(Client *c);
 int32_t client_wants_fullscreen(Client *c);
 bool client_request_maximize(Client *c, void *data);
 void client_set_size_bound(Client *c);
 bool check_hit_no_border(Client *c);
-Client *client_find_terminal(Client *w);
-
 struct wlr_box // Computes the centered coordinates of a client.
 client_center_geometry(Client *c, Monitor *tm, struct wlr_box geom,
 					   int32_t offsetx, int32_t offsety);
 /* Helper: Check if rule matches client */
 bool is_window_rule_matches(const ConfigWinRule *r, const char *appid,
 							const char *title);
-Client *center_tiled_select(Monitor *m);
 Client *find_client_by_direction(Client *tc, const Arg *arg, bool findfloating);
 Client *direction_select(const Arg *arg);
 /* We probably should change the name of this, it sounds like
@@ -429,8 +422,6 @@ void client_set_fake_fullscreen(Client *c, int32_t fakefullscreen);
 void client_set_maximize_screen(Client *c, int32_t maximizescreen,
 								bool rearrange);
 void reset_maximizescreen_size(Client *c);
-void clear_visible_fullscreen_and_maximize_screen_state(Monitor *m);
-
 void clear_fullscreen_and_maximize_screen_state(Client *c);
 void client_pending_fullscreen_state(Client *c, int32_t isfullscreen);
 void client_pending_maximized_state(Client *c, int32_t ismaximized);
@@ -452,19 +443,11 @@ uint32_t generate_client_id(void);
 void client_pending_force_kill(Client *c);
 uint32_t client_target_layer(Client *c);
 void client_sync_layer(Client *c);
-void client_add_group_bar(Client *c);
-bool client_wants_group_bar(Client *c);
 void client_update_group_bar_title(Client *c);
-void client_set_group_bar_config(Client *c);
-void client_remove_group_bar(Client *c);
 bool client_group_swap_focus(Client *c);
-void client_focus_group_member(Client *c);
-void client_check_tab_node_visible(Client *c);
 void client_raise_group(Client *c);
 void client_reparent_group(Client *c);
-void client_handle_decorate_click(ArcwmBarDecoration *gb);
 void client_set_group_mon(Client *c, Monitor *m);
-void client_set_group_config(Client *c);
 void client_group_detach(Client *c);
 void client_group_replace(Client *old, Client *new);
 Client *client_group_active(Client *c);

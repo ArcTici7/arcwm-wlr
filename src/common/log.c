@@ -6,11 +6,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void arcwm_log_init(enum wlr_log_importance verbosity,
-					wlr_log_func_t callback) {
-	wlr_log_init(verbosity, callback);
-}
-
 static const char *arcwm_tag_color(enum wlr_log_importance verbosity) {
 	switch (verbosity) {
 	case WLR_ERROR:

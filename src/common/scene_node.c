@@ -55,13 +55,6 @@ void arcwm_scene_node_set_ignore_hit(struct wlr_scene_node *node,
 	((ArcwmSceneNode *)node->data)->ignore_hit = ignore_hit;
 }
 
-bool arcwm_scene_node_get_ignore_hit(struct wlr_scene_node *node) {
-	if (!node || !node->data) {
-		return false;
-	}
-	return ((ArcwmSceneNode *)node->data)->ignore_hit;
-}
-
 void arcwm_scene_buffer_set_geometry(struct wlr_scene_buffer *buffer,
 									 bool enabled, int32_t x, int32_t y,
 									 const struct wlr_fbox *src, int32_t width,

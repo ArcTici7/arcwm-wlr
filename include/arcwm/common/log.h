@@ -5,11 +5,6 @@
 #include <wlr/util/log.h>
 
 /**
- * This is just a wrapper around wlr_log_init.
- */
-void arcwm_log_init(enum wlr_log_importance verbosity, wlr_log_func_t callback);
-
-/**
  * Unified error/log output interface (internal implementation, use the
  * arcwm_error macro instead).
  * @param log if true, the message is sent through the wlroots logging system

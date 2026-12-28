@@ -214,9 +214,6 @@ static double apply_named_easing(enum animation_easing easing, double t) {
 	return t;
 }
 
-double find_animation_curve_for(double t, const AnimationCurve *curve) {
-	return animation_curve_ease(curve, t);
-}
 void handle_snapshot_meta_destroy(struct wl_listener *listener, void *data) {
 	SnapshotMetadata *meta = wl_container_of(listener, meta, destroy);
 	wl_list_remove(&meta->destroy.link);

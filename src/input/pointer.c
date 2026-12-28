@@ -287,7 +287,7 @@ static void pointer_sync_active_constraint_at(double x, double y) {
 
 	/* Resolve the new target before a locked constraint can consume motion. */
 	struct wlr_surface *surface = NULL;
-	node_at_point(x, y, &surface, NULL, NULL, NULL, NULL, NULL);
+	node_at_point(x, y, &surface, NULL, NULL, NULL, NULL);
 	if (!pointer_constraint_activation_allowed(server.active_constraint,
 											   surface))
 		pointer_deactivate_active_constraint();
@@ -673,23 +673,6 @@ void pointer_constrain_cursor(struct wlr_pointer_constraint_v1 *constraint) {
 
 		pointer_warp_into_constraint(constraint, c);
 	}
-}
-
-void pointer_deactivate_constraints_for_monitor(Monitor *m) {
-	if (!m || !server.active_constraint)
-		return;
-
-	Client *c = NULL;
-	LayerSurface *layer = NULL;
-	toplevel_from_wlr_surface(server.active_constraint->surface, &c, &layer);
-	Monitor *constraint_mon = c ? c->mon : layer ? layer->mon : NULL;
-	if (constraint_mon != m)
-		return;
-
-	wlr_pointer_constraint_v1_send_deactivated(server.active_constraint);
-	server.active_constraint = NULL;
-	pointer_locked_applied = false;
-	pointer_hint_applied = false;
 }
 
 void handle_cursor_frame(struct wl_listener *listener, void *data) {
@@ -1099,13 +1082,11 @@ void pointer_end_grab_client(bool follow_pointer) {
 void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 							double dx, double dy, double dx_unaccel,
 							double dy_unaccel) {
-	bool move_grab_active = server.cursor_mode == CurMove && server.grab_client;
 
 	double sx = 0, sy = 0, sx_confined, sy_confined;
 	Client *c = NULL, *w = NULL;
 	LayerSurface *l = NULL;
 	struct wlr_surface *surface = NULL;
-	bool should_lock = false;
 
 	/* time is 0 in internal calls meant to restore pointer focus. */
 	if (time) {
@@ -1235,26 +1216,7 @@ void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 	if (!surface && !server.seat->drag && !server.cursor_hidden)
 		wlr_cursor_set_xcursor(server.cursor, server.cursor_manager, "default");
 
-	if (c && c->mon && !c->animation.running &&
-		(INSIDEMON(c) || !ISSCROLLTILED(c))) {
-		server.scroller_focus_lock = 0;
-	}
-
-	should_lock = false;
-	double speed = 0.0f;
-
-	if (config.edge_scroller_pointer_focus) {
-		speed = sqrt(dx * dx + dy * dy);
-	}
-
-	if (!server.scroller_focus_lock || !(c && c->mon && !INSIDEMON(c))) {
-
-		pointer_focus(c, surface, sx, sy, time);
-
-		if (should_lock && c && c->mon && ISTILED(c) && c == c->mon->sel) {
-			server.scroller_focus_lock = 1;
-		}
-	}
+	pointer_focus(c, surface, sx, sy, time);
 
 	/* Internal focus rebases need an explicit frame for clients to process. */
 	if (!time) {

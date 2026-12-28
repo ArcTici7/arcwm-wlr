@@ -333,19 +333,6 @@ bool match_monitor_spec(char *spec, Monitor *m) {
 	return match;
 }
 
-Monitor *device_target_monitor(struct wlr_input_device *device) {
-	ConfigDeviceRule *rule = find_device_rule(device);
-	if (rule && rule->monitor[0]) {
-		Monitor *m = NULL;
-		wl_list_for_each(m, &server.monitors, link) {
-			if (match_monitor_spec(rule->monitor, m))
-				return m;
-		}
-	}
-
-	return server.selected_monitor;
-}
-
 bool blur_layer_on_wallpaper(uint32_t layer) {
 	switch (layer) {
 	case LyrBottom:
@@ -817,8 +804,6 @@ void handle_new_output(struct wl_listener *listener, void *data) {
 	}
 
 	for (i = 0; i <= config.tag_num; i++) {
-		m->pertag->nmasters[i] = config.default_nmaster;
-		m->pertag->mfacts[i] = config.default_mfact;
 		m->pertag->ltidxs[i] = &layouts[0];
 	}
 

@@ -218,7 +218,6 @@ void client_drag_card_layout(Client *c) {
 
 	double scale_x = (double)card.width / source.width;
 	double scale_y = (double)card.height / source.height;
-	double effect_scale = fmin(scale_x, scale_y);
 	double surface_scale_x = scale_x;
 	double surface_scale_y = scale_y;
 #ifdef XWAYLAND
@@ -275,13 +274,6 @@ void client_drag_card_layout(Client *c) {
 		return;
 	}
 
-	struct wlr_box window_box = {0, 0, card.width, card.height};
-	struct wlr_box visible_clip = {
-		.x = server.scene_geometry.x - card.x,
-		.y = server.scene_geometry.y - card.y,
-		.width = server.scene_geometry.width,
-		.height = server.scene_geometry.height,
-	};
 
 	struct client_drag_card_surface *entry;
 	wl_list_for_each(entry, &c->drag_card_surfaces, link) {

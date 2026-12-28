@@ -1,3 +1,6 @@
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
 #include "arcwm/layout/dwindle.h"
 #include "arcwm/common/server.h"
 #include "arcwm/common/util.h"

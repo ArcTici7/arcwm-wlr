@@ -67,7 +67,6 @@ typedef struct SnapshotMetadata {
 	struct wl_listener destroy;
 } SnapshotMetadata;
 
-double find_animation_curve_for(double t, const AnimationCurve *curve);
 double animation_curve_ease(const AnimationCurve *curve, double progress);
 uint32_t animation_curve_duration_ms(const AnimationCurve *curve,
 									 uint32_t fallback_ms);

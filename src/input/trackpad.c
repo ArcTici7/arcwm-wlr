@@ -33,11 +33,6 @@ bool pointer_process_trackpad_axis(const struct wlr_pointer_axis_event *event) {
 	return false;
 }
 
-int32_t pointer_process_swipe_end(struct wlr_pointer_swipe_end_event *event) {
-	(void)event;
-	return 0;
-}
-
 void handle_cursor_swipe_begin(struct wl_listener *listener, void *data) {
 	(void)listener;
 	struct wlr_pointer_swipe_begin_event *event = data;

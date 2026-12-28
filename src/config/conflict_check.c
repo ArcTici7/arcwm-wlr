@@ -101,27 +101,6 @@ bool check_switch_binding_conflicts(Config *config) {
 		"switchbind");
 }
 
-const char *mod_to_string(uint32_t mod) {
-	static char buf[128];
-	buf[0] = '\0';
-	if (mod & WLR_MODIFIER_LOGO)
-		strcat(buf, "Super+");
-	if (mod & WLR_MODIFIER_CTRL)
-		strcat(buf, "Ctrl+");
-	if (mod & WLR_MODIFIER_ALT)
-		strcat(buf, "Alt+");
-	if (mod & WLR_MODIFIER_SHIFT)
-		strcat(buf, "Shift+");
-	if (mod & WLR_MODIFIER_MOD3)
-		strcat(buf, "Hyper+");
-	size_t len = strlen(buf);
-	if (len > 0)
-		buf[len - 1] = '\0';
-	else
-		strcpy(buf, "None");
-	return buf;
-}
-
 bool check_key_binding_conflicts(Config *config) {
 	int n = config->key_bindings_count;
 	if (n < 2)

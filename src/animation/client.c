@@ -1795,62 +1795,6 @@ void client_set_finish_geometry(Client *c) {
 	client_set_clip(c);
 	c->need_output_flush = false;
 }
-void client_animation_set_progress(Client *c, double p) {
-	if (!c || !c->scene)
-		return;
-
-	if (p < 0.0)
-		p = 0.0;
-	if (p > 1.0)
-		p = 1.0;
-
-	const struct wlr_box *from = &c->animation.initial;
-	const struct wlr_box *to = &c->current;
-
-	int32_t width =
-		(int32_t)llround(from->width + (to->width - from->width) * p);
-	int32_t height =
-		(int32_t)llround(from->height + (to->height - from->height) * p);
-	int32_t x = (int32_t)llround(from->x + (to->x - from->x) * p);
-	int32_t y = (int32_t)llround(from->y + (to->y - from->y) * p);
-
-	struct wlr_box box = {
-		.x = x,
-		.y = y,
-		.width = width,
-		.height = height,
-	};
-	client_set_animated_geometry(c, box);
-}
-void client_animation_resume(Client *c, double remaining) {
-	if (!c || !c->scene)
-		return;
-
-	if (!c->animation.running)
-		return;
-
-	if (!config.animations || c->animation.duration == 0 || remaining < 0.05) {
-		client_animation_set_progress(c, 1.0);
-		c->animation.action = MOVE;
-		c->animation.tagining = false;
-		c->animation.running = false;
-		if (c->animation.tagouting) {
-			c->animation.tagouting = false;
-			client_update_visibility(c);
-			c->animation.tagouted = true;
-			c->animation.current = c->geom;
-			client_set_clip(c);
-		}
-		c->need_output_flush = false;
-		return;
-	}
-
-	c->animation.initial = c->animation.current;
-	c->animation.time_started = get_now_in_ms();
-	c->animation.running = true;
-	c->need_output_flush = true;
-	request_fresh_all_monitors();
-}
 void client_commit(Client *c) {
 	c->current = c->pending;
 
