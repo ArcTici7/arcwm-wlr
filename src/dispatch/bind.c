@@ -1341,9 +1341,6 @@ int32_t toggle_fullscreen(const Arg *arg) {
 	if (!sel)
 		return 0;
 
-	sel->is_in_scratchpad = 0;
-	sel->isnamedscratchpad = 0;
-
 	if (sel->isfullscreen)
 		client_set_fullscreen(sel, 0, true);
 	else
@@ -1359,10 +1356,6 @@ int32_t toggle_global(const Arg *arg) {
 	if (!c)
 		return 0;
 
-	if (c->is_in_scratchpad) {
-		c->is_in_scratchpad = 0;
-		c->isnamedscratchpad = 0;
-	}
 	c->isglobal ^= 1;
 	client_update_border_color(c);
 	return 0;
@@ -1384,9 +1377,6 @@ int32_t toggle_maximize_screen(const Arg *arg) {
 	Client *sel = arg->tc ? arg->tc : client_focus_top(server.selected_monitor);
 	if (!sel)
 		return 0;
-
-	sel->is_in_scratchpad = 0;
-	sel->isnamedscratchpad = 0;
 
 	if (sel->ismaximizescreen)
 		client_set_maximize_screen(sel, 0, true);

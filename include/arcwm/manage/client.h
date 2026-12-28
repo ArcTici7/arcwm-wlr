@@ -58,7 +58,6 @@ enum { UP, DOWN, LEFT, RIGHT, UNDIR, ALLDIR }; /* smartmovewin */
 #define TAGMATCH(C, M)                                                         \
 	((C) && (M) && (C)->mon == (M) && !(C)->isminimized &&                     \
 	 (((C)->tags & (M)->tagset[(M)->seltags])))
-#define SCRATCHPAD_SHOWN(C) ((C) && (C)->is_in_scratchpad && !(C)->isminimized)
 #define ISFULLSCREEN(A)                                                        \
 	((A)->isfullscreen || (A)->ismaximizescreen ||                             \
 	 (A)->overview_ismaximizescreenbak || (A)->overview_isfullscreenbak)
@@ -128,7 +127,7 @@ struct Client {
 	struct wlr_foreign_toplevel_handle_v1 *foreign_toplevel;
 	int32_t isfloating, stayfocused, isurgent, isfullscreen, isfakefullscreen,
 		need_float_size_reduce, isminimized, isoverlay, no_size_hint,
-		ignore_maximize, ignore_minimize,
+		ignore_maximize,
 		vrr_only_fullscreen, force_render, activation_bypass, max_fps;
 	int32_t ismaximizescreen;
 	int32_t overview_backup_bw;
@@ -157,8 +156,6 @@ struct Client {
 
 	int32_t animation_type_open;
 	int32_t animation_type_close;
-	int32_t is_in_scratchpad;
-	int32_t isfloating_before_scratchpad;
 	int32_t iscustomsize;
 	int32_t iscustompos;
 	int32_t iscustom_scroller_proportion;
@@ -171,7 +168,6 @@ struct Client {
 	int32_t isopensilent;
 	int32_t istagsilent;
 	int32_t iskilling;
-	int32_t isnamedscratchpad;
 	int32_t shield_when_capture;
 	bool is_pending_open_animation;
 	bool is_restoring_from_ov;
@@ -192,8 +188,6 @@ struct Client {
 	bool drag_state_saved;
 	bool drag_was_fullscreen;
 	bool drag_was_maximizescreen;
-	bool scratchpad_switching_mon;
-	bool scratchpad_tagin;
 	bool fake_no_border;
 	int32_t no_focus;
 	int32_t no_fade_in;
@@ -351,12 +345,10 @@ int32_t client_should_global(Client *c);
 int32_t client_should_overtop(Client *c);
 int32_t client_wants_focus(Client *c);
 int32_t client_wants_fullscreen(Client *c);
-bool client_request_minimize(Client *c, void *data);
 bool client_request_maximize(Client *c, void *data);
 void client_set_size_bound(Client *c);
 bool check_hit_no_border(Client *c);
 Client *client_find_terminal(Client *w);
-Client *get_client_by_id_or_title(const char *arg_id, const char *arg_title);
 
 struct wlr_box // Computes the centered coordinates of a client.
 client_center_geometry(Client *c, Monitor *tm, struct wlr_box geom,
@@ -426,7 +418,6 @@ void client_view_on_monitor(const Arg *arg, bool want_animation, Monitor *m,
 							bool changefocus);
 void client_switch_view(const Arg *arg, bool want_animation);
 void tag_client(const Arg *arg, Client *target_client);
-void show_hide_client(Client *c);
 void client_set_monitor(Client *c, Monitor *m, uint32_t newtags, bool focus);
 bool client_set_monitor_adapted(Client *c, Monitor *m, uint32_t newtags,
 								bool focus);
@@ -438,17 +429,11 @@ void client_set_fake_fullscreen(Client *c, int32_t fakefullscreen);
 void client_set_maximize_screen(Client *c, int32_t maximizescreen,
 								bool rearrange);
 void reset_maximizescreen_size(Client *c);
-void set_minimized(Client *c);
-void unminimize(Client *c);
 void clear_visible_fullscreen_and_maximize_screen_state(Monitor *m);
 
 void clear_fullscreen_and_maximize_screen_state(Client *c);
 void client_pending_fullscreen_state(Client *c, int32_t isfullscreen);
 void client_pending_maximized_state(Client *c, int32_t ismaximized);
-void client_pending_minimized_state(Client *c, int32_t isminimized);
-void show_scratchpad(Client *c);
-bool switch_scratchpad_client_state(Client *c);
-void apply_named_scratchpad(Client *target_client);
 void client_update_border_color(Client *c);
 void client_add_dim_node(Client *c);
 void client_exchange(Client *c1, Client *c2);

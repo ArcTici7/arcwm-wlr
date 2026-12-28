@@ -30,7 +30,6 @@
 #include <unistd.h>
 #include <wlr/types/wlr_alpha_modifier_v1.h>
 #include <wlr/types/wlr_buffer.h>
-#include <wlr/types/wlr_color_management_v1.h>
 #include <wlr/types/wlr_color_representation_v1.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_cursor.h>
@@ -899,18 +898,6 @@ static void client_move_to_requested_fullscreen_output(Client *c) {
 	client_set_monitor(c, m, c->tags, false);
 }
 
-bool client_request_minimize(Client *c, void *data) {
-
-#ifdef XWAYLAND
-	if (client_is_x11(c)) {
-		struct wlr_xwayland_minimize_event *event = data;
-		return event->minimize;
-	}
-#endif
-
-	return c->surface.xdg->toplevel->requested.minimized;
-}
-
 bool client_request_maximize(Client *c, void *data) {
 #ifdef XWAYLAND
 	if (client_is_x11(c)) {
@@ -1014,49 +1001,6 @@ Client *client_find_terminal(Client *w) {
 	}
 
 	return NULL;
-}
-
-Client *get_client_by_id_or_title(const char *arg_id, const char *arg_title) {
-	Client *target_client = NULL;
-	const char *appid, *title;
-	Client *c = NULL;
-	wl_list_for_each(c, &server.clients, link) {
-		if (!config.scratchpad_cross_monitor &&
-			c->mon != server.selected_monitor) {
-			continue;
-		}
-
-		if (c->swallowing) {
-			appid = client_get_appid(c->swallowing);
-			title = client_get_title(c->swallowing);
-		} else {
-			appid = client_get_appid(c);
-			title = client_get_title(c);
-		}
-
-		if (!appid) {
-			appid = broken;
-		}
-
-		if (!title) {
-			title = broken;
-		}
-
-		if (arg_id && strncmp(arg_id, "none", 4) == 0)
-			arg_id = NULL;
-
-		if (arg_title && strncmp(arg_title, "none", 4) == 0)
-			arg_title = NULL;
-
-		if ((arg_title && regex_match(arg_title, title) && !arg_id) ||
-			(arg_id && regex_match(arg_id, appid) && !arg_title) ||
-			(arg_id && regex_match(arg_id, appid) && arg_title &&
-			 regex_match(arg_title, title))) {
-			target_client = c;
-			break;
-		}
-	}
-	return target_client;
 }
 
 struct wlr_box // Computes the centered coordinates of the client.
@@ -1365,9 +1309,6 @@ float *get_border_color(Client *c) {
 		return config.bordercolor;
 	} else if (c->isurgent) {
 		return config.urgentcolor;
-	} else if (c->is_in_scratchpad && server.selected_monitor &&
-			   c == server.selected_monitor->sel) {
-		return config.scratchpadcolor;
 	} else if (c->isglobal && server.selected_monitor &&
 			   c == server.selected_monitor->sel) {
 		return config.globalcolor;
@@ -1593,7 +1534,6 @@ void reset_fixed_rule_properties(Client *c) {
 	c->istagsilent = 0;
 	c->shield_when_capture = 0;
 	c->ignore_maximize = 1;
-	c->ignore_minimize = 1;
 	c->no_size_hint = 0;
 	c->vrr_only_fullscreen = 0;
 	c->force_render = 0;
@@ -1645,7 +1585,6 @@ void apply_runtime_rule_properties(Client *c, const ConfigWinRule *r) {
 	APPLY_INT_PROP(c, r, isfloating);
 	APPLY_INT_PROP(c, r, isfullscreen);
 	APPLY_INT_PROP(c, r, ismaximizescreen);
-	APPLY_INT_PROP(c, r, isnamedscratchpad);
 	APPLY_INT_PROP(c, r, isglobal);
 	APPLY_INT_PROP(c, r, isoverlay);
 	APPLY_INT_PROP(c, r, isunglobal);
@@ -1784,10 +1723,6 @@ void client_set_rules(Client *c, Monitor **rule_mon, uint32_t *rule_tags) {
 			}
 		}
 
-		if (c->isnamedscratchpad) {
-			c->isfloating = 1;
-		}
-
 		if (r->scroller_proportion > 0.0f) {
 			c->iscustom_scroller_proportion = 1;
 		}
@@ -1842,7 +1777,7 @@ void client_set_rules(Client *c, Monitor **rule_mon, uint32_t *rule_tags) {
 	// if no geom rule hit and is normal winodw, use the center pos and record
 	// the hit size
 	if (!c->iscustompos &&
-		(!client_is_x11(c) || c->isnamedscratchpad ||
+		(!client_is_x11(c) ||
 		 (c->geom.x == 0 && c->geom.y == 0))) {
 		struct wlr_box pending_center_geom =
 			c->iscustomsize ? c->float_geom : c->geom;
@@ -1905,14 +1840,9 @@ void client_set_rules(Client *c, Monitor **rule_mon, uint32_t *rule_tags) {
 		client_set_fake_fullscreen(c, 1);
 	}
 
-	if (c->isfloating && !c->iscustompos && !c->isnamedscratchpad) {
+	if (c->isfloating && !c->iscustompos) {
 		wl_list_safe_reinsert_prev(&server.clients, &c->link);
 		set_float_malposition(c);
-	}
-
-	// apply named scratchpad rule
-	if (c->isnamedscratchpad) {
-		apply_named_scratchpad(c);
 	}
 
 	// apply overlay rule
@@ -2244,9 +2174,6 @@ void init_client_properties(Client *c) {
 	c->isminimized = 0;
 	c->isoverlay = 0;
 	c->isunglobal = 0;
-	c->is_in_scratchpad = 0;
-	c->isfloating_before_scratchpad = 0;
-	c->isnamedscratchpad = 0;
 	c->need_float_size_reduce = 0;
 	c->is_clip_to_hide = 0;
 	c->is_restoring_from_ov = 0;
@@ -2258,8 +2185,6 @@ void init_client_properties(Client *c) {
 	c->drag_state_saved = false;
 	c->drag_was_fullscreen = false;
 	c->drag_was_maximizescreen = false;
-	c->scratchpad_switching_mon = false;
-	c->scratchpad_tagin = false;
 	c->fake_no_border = false;
 	c->focused_opacity = config.focused_opacity;
 	c->unfocused_opacity = config.unfocused_opacity;
@@ -2272,7 +2197,6 @@ void init_client_properties(Client *c) {
 	c->no_radius = 0;
 	c->no_shadow = 0;
 	c->ignore_maximize = 1;
-	c->ignore_minimize = 1;
 	c->iscustomsize = 0;
 	c->iscustompos = 0;
 	c->iscustom_scroller_proportion = 0;
@@ -2520,9 +2444,6 @@ void handle_client_commit(struct wl_listener *listener, void *data) {
 		}
 
 		uint32_t wm_caps = WLR_XDG_TOPLEVEL_WM_CAPABILITIES_FULLSCREEN;
-
-		if (!c->ignore_minimize)
-			wm_caps |= WLR_XDG_TOPLEVEL_WM_CAPABILITIES_MINIMIZE;
 
 		if (!c->ignore_maximize)
 			wm_caps |= WLR_XDG_TOPLEVEL_WM_CAPABILITIES_MAXIMIZE;
@@ -2828,15 +2749,8 @@ void handle_client_request_minimize(struct wl_listener *listener, void *data) {
 	if (!c || !c->mon || c->iskilling || c->isminimized || client_is_parked(c))
 		return;
 
-	if (client_request_minimize(c, data) && !c->ignore_minimize) {
-		if (!c->isminimized)
-			set_minimized(c);
-		client_set_minimized(c, true);
-	} else {
-		if (c->isminimized)
-			unminimize(c);
-		client_set_minimized(c, false);
-	}
+	/* ArcWM has no minimize, so every request is turned down. */
+	client_set_minimized(c, false);
 }
 
 void handle_client_set_title(struct wl_listener *listener, void *data) {
@@ -3198,28 +3112,6 @@ void client_active(Client *c) {
 	if (!c->mon && !client_group_swap_focus(c))
 		return;
 
-	if (c->is_in_scratchpad) {
-		bool visible =
-			SCRATCHPAD_SHOWN(c) && (c->tags & c->mon->tagset[c->mon->seltags]);
-		if (visible) {
-			client_focus(c, (FocusOpts){.lift = true});
-		} else if (c->isnamedscratchpad) {
-			apply_named_scratchpad(c);
-		} else {
-			switch_scratchpad_client_state(c);
-		}
-		return;
-	}
-
-	if (c->isminimized) {
-		c->is_in_scratchpad = 0;
-		c->isnamedscratchpad = 0;
-		client_update_border_color(c);
-		show_hide_client(c);
-		arrange(c->mon, true, false);
-		return;
-	}
-
 	target = get_tags_first_tag(c->tags);
 	client_view_on_monitor(&(Arg){.ui = target}, true, c->mon, true);
 	client_focus(c, (FocusOpts){.lift = true});
@@ -3320,28 +3212,6 @@ void tag_client(const Arg *arg, Client *target_client) {
 
 	client_focus(target_client, (FocusOpts){.lift = true});
 	printstatus(IPC_WATCH_ARRANGGE);
-}
-
-void show_hide_client(Client *c) {
-	uint32_t target = 1;
-
-	if (!c || !c->mon)
-		return;
-
-	target = get_tags_first_tag(c->oldtags);
-
-	if (!c->is_in_scratchpad) {
-		tag_client(&(Arg){.ui = target}, c);
-	} else {
-		c->tags = c->mon->tagset[c->mon->seltags];
-		c->isminimized = 0;
-		arrange(c->mon, false, false);
-	}
-	client_pending_minimized_state(c, 0);
-	client_focus(c, (FocusOpts){.lift = true});
-
-	if (c->foreign_toplevel)
-		wlr_foreign_toplevel_handle_v1_set_activated(c->foreign_toplevel, true);
 }
 
 void client_set_monitor(Client *c, Monitor *m, uint32_t newtags, bool focus) {
@@ -3520,8 +3390,6 @@ static void client_set_floating_internal(Client *c, int32_t floating,
 		c->need_float_size_reduce = 0;
 	} else {
 		c->need_float_size_reduce = 1;
-		c->is_in_scratchpad = 0;
-		c->isnamedscratchpad = 0;
 	}
 
 	client_reparent_group(c);
@@ -3670,63 +3538,6 @@ void reset_maximizescreen_size(Client *c) {
 	resize(c, geom, (ResizeOpts){.interact = 0});
 }
 
-void set_minimized(Client *c) {
-
-	if (!c || !c->mon || c == server.grab_client)
-		return;
-
-	if (!c->is_in_scratchpad)
-		c->isfloating_before_scratchpad = c->isfloating;
-
-	c->isglobal = 0;
-
-	c->oldtags = c->mon->tagset[c->mon->seltags];
-	c->tags = 0;
-	client_pending_minimized_state(c, 1);
-	c->is_in_scratchpad = 1;
-	client_reparent_group(c);
-
-	client_focus(client_focus_top(server.selected_monitor),
-				 (FocusOpts){.lift = true});
-	arrange(c->mon, false, false);
-
-	if (c->foreign_toplevel)
-		wlr_foreign_toplevel_handle_v1_set_activated(c->foreign_toplevel,
-													 false);
-
-	wl_list_remove(&c->link); // Removes it from its previous position.
-	wl_list_insert(&server.clients, &c->link); // Inserts it at the tail.
-}
-
-void unminimize(Client *c) {
-	if (!c || !c->mon)
-		return;
-
-	if (SCRATCHPAD_SHOWN(c)) {
-		client_pending_minimized_state(c, 0);
-		c->is_in_scratchpad = 0;
-		c->isnamedscratchpad = 0;
-		client_reparent_group(c);
-		client_update_border_color(c);
-		return;
-	}
-
-	if (c->isminimized) {
-		c->tags = c->mon->tagset[c->mon->seltags];
-		c->is_in_scratchpad = 0;
-		c->isnamedscratchpad = 0;
-		client_pending_minimized_state(c, 0);
-		client_reparent_group(c);
-		client_update_border_color(c);
-		arrange(c->mon, false, false);
-		client_focus(c, (FocusOpts){.lift = true});
-		if (c->foreign_toplevel)
-			wlr_foreign_toplevel_handle_v1_set_activated(c->foreign_toplevel,
-														 true);
-		return;
-	}
-}
-
 void clear_visible_fullscreen_and_maximize_screen_state(Monitor *m) {
 	Client *fc = NULL;
 	wl_list_for_each(fc, &server.clients, link) {
@@ -3765,22 +3576,6 @@ void client_pending_maximized_state(Client *c, int32_t ismaximized) {
 	if (c->foreign_toplevel && !c->iskilling)
 		wlr_foreign_toplevel_handle_v1_set_maximized(c->foreign_toplevel,
 													 ismaximized);
-}
-
-void client_pending_minimized_state(Client *c, int32_t isminimized) {
-	(void)isminimized; if (c) c->isminimized = 0;
-}
-
-void show_scratchpad(Client *c) {
-	(void)c;
-}
-
-bool switch_scratchpad_client_state(Client *c) {
-	(void)c; return false;
-}
-
-void apply_named_scratchpad(Client *target_client) {
-	(void)target_client;
 }
 
 void client_update_border_color(Client *c) {
@@ -3877,8 +3672,6 @@ void client_replace(Client *c, Client *w, bool is_group_change_member,
 	c->bw = w->bw;
 	c->isfloating = w->isfloating;
 	c->isurgent = w->isurgent;
-	c->is_in_scratchpad = w->is_in_scratchpad;
-	c->isfloating_before_scratchpad = w->isfloating_before_scratchpad;
 	c->tags = w->tags;
 	c->geom = w->geom;
 	c->float_geom = w->float_geom;
@@ -3943,7 +3736,6 @@ void client_replace(Client *c, Client *w, bool is_group_change_member,
 
 	client_pending_fullscreen_state(c, w->isfullscreen);
 	client_pending_maximized_state(c, w->ismaximizescreen);
-	client_pending_minimized_state(c, w->isminimized);
 
 	if (w->iskilling)
 		client_unlink(w);
@@ -4755,22 +4547,6 @@ void handle_xwayland_surface_request_activate(struct wl_listener *listener,
 			toggle_special_tag_mon(c->mon);
 		}
 		return;
-	}
-
-	if (c->is_in_scratchpad) {
-		client_active(c);
-		return;
-	}
-
-	if (c->isminimized) {
-		client_pending_minimized_state(c, 0);
-		c->tags = c->mon->tagset[c->mon->seltags];
-		c->is_in_scratchpad = 0;
-		c->isnamedscratchpad = 0;
-		client_update_border_color(c);
-		if (VISIBLEON(c, c->mon)) {
-			need_arrange = true;
-		}
 	}
 
 	if (config.focus_on_activate && !c->istagsilent &&

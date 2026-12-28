@@ -64,12 +64,6 @@ enum { NUM_TYPE_MINUS, NUM_TYPE_PLUS, NUM_TYPE_DEFAULT };
 
 enum { KEY_TYPE_CODE, KEY_TYPE_SYM };
 
-enum render_bit_depth {
-	ARCWM_RENDER_BIT_DEPTH_DEFAULT = 0,
-	ARCWM_RENDER_BIT_DEPTH_8,
-	ARCWM_RENDER_BIT_DEPTH_10,
-};
-
 enum animation_curve_type {
 	ANIMATION_CURVE_BEZIER,
 	ANIMATION_CURVE_NAMED,
@@ -169,14 +163,12 @@ typedef struct {
 	int32_t no_animation;
 	int32_t isopensilent;
 	int32_t istagsilent;
-	int32_t isnamedscratchpad;
 	int32_t isunglobal;
 	int32_t isglobal;
 	int32_t isoverlay;
 	int32_t shield_when_capture;
 	int32_t allow_shortcuts_inhibit;
 	int32_t ignore_maximize;
-	int32_t ignore_minimize;
 	int32_t no_size_hint;
 	int32_t vrr_only_fullscreen;
 	int32_t force_render;
@@ -227,11 +219,6 @@ typedef struct {
 	float refresh;				 // Refresh rate
 	int32_t vrr;				 // variable refresh rate
 	int32_t custom;				 // enable custom mode
-	int32_t hdr;				 // enable hdr mode
-	float hdr_min_lum;			 // mastering min luminance, cd/m² (0 = unset)
-	float hdr_max_lum;			 // mastering max luminance / max_cll, cd/m²
-	float hdr_max_avg_lum;		 // max frame-average light level, cd/m²
-	int32_t hdr_force;			 // ignore EDID-derived HDR capability checks
 	char *icc;					 // ICC profile path
 	int32_t disable;			 // prefer disable
 	int32_t primary;			 // X11 (RandR) primary output for XWayland
@@ -379,7 +366,6 @@ typedef struct {
 	int32_t focus_cross_monitor;
 	int32_t focusdir_only_zone_overlap;
 	int32_t exchange_cross_monitor;
-	int32_t scratchpad_cross_monitor;
 	int32_t special_tag_cross_monitor;
 	int32_t focus_cross_tag;
 	int32_t view_current_to_back;
@@ -510,7 +496,6 @@ typedef struct {
 	float focuscolor[4];
 	float maximizescreencolor[4];
 	float urgentcolor[4];
-	float scratchpadcolor[4];
 	float globalcolor[4];
 	float overlaycolor[4];
 
@@ -583,7 +568,6 @@ typedef struct {
 	DecorateDrawData groupbardata;
 	DecorateDrawData title_message_bardata;
 
-	int32_t hdr_depth;
 } Config;
 
 /* Global config instance. */

@@ -9,7 +9,6 @@
 #include "arcwm/dispatch/bind.h"
 #include "arcwm/ext-protocol/ext-workspace.h"
 #include "arcwm/ext-protocol/foreign-toplevel.h"
-#include "arcwm/ext-protocol/hdr.h"
 #include "arcwm/ext-protocol/tearing.h"
 #include "arcwm/ext-protocol/text-input.h"
 #include "arcwm/ext-protocol/xdg-output.h"
@@ -586,18 +585,8 @@ bool apply_rule_to_state(Monitor *m, const ConfigMonitorRule *rule,
 	bool mode_set = false;
 	m->vrr_enable_failed = false;
 	m->vrr_global_enable = rule->vrr >= 0 ? rule->vrr : 0;
-	m->hdr_enable = false;
 	m->prefer_disable = rule->disable >= 0 ? rule->disable : 0;
-	m->hdr_min_lum = rule->hdr_min_lum;
-	m->hdr_max_lum = rule->hdr_max_lum;
-	m->hdr_max_avg_lum = rule->hdr_max_avg_lum;
-	m->hdr_force = rule->hdr_force >= 0 ? rule->hdr_force : 0;
 	monitor_set_icc(m, rule->icc);
-
-	if (m->hdr_enable && m->icc_transform)
-		arcwm_error(true, WLR_ERROR,
-					"ICC profile ignored on output %s: HDR is enabled",
-					m->wlr_output->name);
 
 	if (rule->width > 0 && rule->height > 0 && rule->refresh > 0) {
 		struct wlr_output_mode *internal_mode = NULL;
@@ -666,13 +655,7 @@ void handle_new_output(struct wl_listener *listener, void *data) {
 	m->vrr_global_enable = false;
 	m->is_vrr_enabling = false;
 	m->vrr_enable_failed = false;
-	m->hdr_enable = false;
 	m->prefer_disable = false;
-	m->is_hdr_enabling = false;
-	m->hdr_min_lum = 0.0f;
-	m->hdr_max_lum = 0.0f;
-	m->hdr_max_avg_lum = 0.0f;
-	m->hdr_force = false;
 
 	m->wlr_output = wlr_output;
 	m->wlr_output->data = m;
@@ -737,7 +720,7 @@ void handle_new_output(struct wl_listener *listener, void *data) {
 	}
 
 	// ===================================================
-	// Builds the final output state including HDR and commits it through the
+	// Builds the final output state and commits it through the
 	// scene.
 	// ===================================================
 	struct wlr_output_state state;
@@ -773,13 +756,6 @@ void handle_new_output(struct wl_listener *listener, void *data) {
 	if (pending.committed & WLR_OUTPUT_STATE_ADAPTIVE_SYNC_ENABLED)
 		wlr_output_state_set_adaptive_sync_enabled(
 			&state, pending.adaptive_sync_enabled);
-
-	// HDR settings
-	if (m->hdr_enable) {
-		output_state_setup_hdr(m, false, &state);
-	} else {
-		output_enable_hdr(m, &state, false, false);
-	}
 
 	// Creates the scene_output if not created yet.
 	m->scene_output = wlr_scene_output_create(server.scene, wlr_output);
@@ -1209,7 +1185,7 @@ void handle_output_layout_change(struct wl_listener *listener, void *data) {
 				c->mon = server.selected_monitor;
 				reset_foreign_tolevel(c, NULL, c->mon);
 			}
-			if (c->tags == 0 && !c->is_in_scratchpad) {
+			if (c->tags == 0) {
 				c->tags = server.selected_monitor
 							  ->tagset[server.selected_monitor->seltags];
 			}

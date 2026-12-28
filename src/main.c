@@ -13,7 +13,6 @@
 #include "arcwm/draw/text-node.h"
 #include "arcwm/ext-protocol/ext-workspace.h"
 #include "arcwm/ext-protocol/foreign-toplevel.h"
-#include "arcwm/ext-protocol/hdr.h"
 #include "arcwm/ext-protocol/tearing.h"
 #include "arcwm/ext-protocol/text-input.h"
 #include "arcwm/ext-protocol/xdg-activation.h"
@@ -58,7 +57,6 @@
 #include <wlr/render/allocator.h>
 #include <wlr/render/wlr_renderer.h>
 #include <wlr/types/wlr_alpha_modifier_v1.h>
-#include <wlr/types/wlr_color_management_v1.h>
 #include <wlr/types/wlr_color_representation_v1.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_cursor.h>
@@ -523,46 +521,6 @@ void setup(void) {
 	if (!(server.renderer = fx_renderer_create(server.backend)))
 		die("couldn't create renderer");
 
-	if (server.renderer->features.input_color_transform) {
-		const enum wp_color_manager_v1_render_intent render_intents[] = {
-			WP_COLOR_MANAGER_V1_RENDER_INTENT_PERCEPTUAL,
-		};
-		size_t transfer_functions_len = 0;
-		enum wp_color_manager_v1_transfer_function *transfer_functions =
-			wlr_color_manager_v1_transfer_function_list_from_renderer(
-				server.renderer, &transfer_functions_len);
-
-		size_t primaries_len = 0;
-		enum wp_color_manager_v1_primaries *primaries =
-			wlr_color_manager_v1_primaries_list_from_renderer(server.renderer,
-															  &primaries_len);
-
-		struct wlr_color_manager_v1 *cm = wlr_color_manager_v1_create(
-			server.display, 2,
-			&(struct wlr_color_manager_v1_options){
-				.features =
-					{
-						.parametric = true,
-						.set_mastering_display_primaries = true,
-					},
-				.render_intents = render_intents,
-				.render_intents_len = ARRAY_SIZE(render_intents),
-				.transfer_functions = transfer_functions,
-				.transfer_functions_len = transfer_functions_len,
-				.primaries = primaries,
-				.primaries_len = primaries_len,
-			});
-
-		free(transfer_functions);
-		free(primaries);
-
-		if (cm) {
-			wlr_scene_set_color_manager_v1(server.scene, cm);
-		} else {
-			arcwm_error(true, WLR_ERROR, "unable to create color manager");
-		}
-	}
-
 	wlr_color_representation_manager_v1_create_with_renderer(server.display, 1,
 															 server.renderer);
 
@@ -627,7 +585,6 @@ void setup(void) {
 
 	xdg_activation_init();
 
-
 	server.power_manager = wlr_output_power_manager_v1_create(server.display);
 	wl_signal_add(&server.power_manager->events.set_mode,
 				  &server.output_power_manager_set_mode_listener);
@@ -677,7 +634,6 @@ void setup(void) {
 	wl_list_init(&server.fadeout_layers);
 
 	server.idle_notifier = wlr_idle_notifier_v1_create(server.display);
-
 
 	server.layer_shell = wlr_layer_shell_v1_create(server.display, 4);
 	wl_signal_add(&server.layer_shell->events.new_surface,

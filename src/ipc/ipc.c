@@ -601,8 +601,6 @@ cJSON *build_client_json(Client *c) {
 	cJSON_AddBoolToObject(obj, "is_fakefullscreen", c->isfakefullscreen);
 	cJSON_AddBoolToObject(obj, "is_minimized", c->isminimized);
 	cJSON_AddBoolToObject(obj, "is_urgent", c->isurgent);
-	cJSON_AddBoolToObject(obj, "is_scratchpad", c->is_in_scratchpad);
-	cJSON_AddBoolToObject(obj, "is_namedscratchpad", c->isnamedscratchpad);
 	cJSON_AddNumberToObject(obj, "x", c->geom.x);
 	cJSON_AddNumberToObject(obj, "y", c->geom.y);
 	cJSON_AddNumberToObject(obj, "width", c->geom.width);
@@ -653,7 +651,6 @@ cJSON *build_monitor_json(Monitor *m) {
 	cJSON *resp = cJSON_CreateObject();
 	cJSON_AddStringToObject(resp, "name", m->wlr_output->name);
 	cJSON_AddBoolToObject(resp, "active", m == server.selected_monitor);
-	cJSON_AddBoolToObject(resp, "is_hdr", m->is_hdr_enabling);
 	cJSON_AddBoolToObject(resp, "is_vrr", m->is_vrr_enabling);
 	cJSON_AddNumberToObject(resp, "x", m->m.x);
 	cJSON_AddNumberToObject(resp, "y", m->m.y);

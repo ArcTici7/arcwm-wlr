@@ -19,7 +19,6 @@
 #include "arcwm/config/error_store.h"
 #include "arcwm/config/watcher.h"
 #include "arcwm/dispatch/bind.h"
-#include "arcwm/ext-protocol/hdr.h"
 #include "arcwm/input/device.h"
 #include "arcwm/input/keyboard.h"
 #include "arcwm/input/pointer.h"

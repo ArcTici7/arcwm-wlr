@@ -19,7 +19,6 @@
 #include "arcwm/config/error_store.h"
 #include "arcwm/config/watcher.h"
 #include "arcwm/dispatch/bind.h"
-#include "arcwm/ext-protocol/hdr.h"
 #include "arcwm/input/device.h"
 #include "arcwm/input/keyboard.h"
 #include "arcwm/input/pointer.h"
@@ -263,8 +262,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->focusdir_only_zone_overlap = atoi(value);
 	} else if (strcmp(key, "exchange_cross_monitor") == 0) {
 		config->exchange_cross_monitor = atoi(value);
-	} else if (strcmp(key, "scratchpad_cross_monitor") == 0) {
-		config->scratchpad_cross_monitor = atoi(value);
 	} else if (strcmp(key, "special_tag_cross_monitor") == 0) {
 		config->special_tag_cross_monitor = atoi(value);
 	} else if (strcmp(key, "focus_cross_tag") == 0) {
@@ -315,8 +312,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->tag_carousel = atoi(value);
 	} else if (strcmp(key, "allow_tearing") == 0) {
 		config->allow_tearing = atoi(value);
-	} else if (strcmp(key, "hdr_depth") == 0) {
-		config->hdr_depth = atoi(value);
 	} else if (strcmp(key, "allow_shortcuts_inhibit") == 0) {
 		config->allow_shortcuts_inhibit = atoi(value);
 	} else if (strcmp(key, "disable_middle_paste") == 0) {
@@ -938,18 +933,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		} else {
 			convert_hex_to_rgba(config->urgentcolor, color);
 		}
-	} else if (strcmp(key, "scratchpad_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"scratchpadcolor "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->scratchpadcolor, color);
-		}
 	} else if (strcmp(key, "global_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
@@ -1000,11 +983,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		rule->height = -1;
 		rule->refresh = 0.0f;
 		rule->vrr = 0;
-		rule->hdr = 0;
-		rule->hdr_min_lum = 0.0f;
-		rule->hdr_max_lum = 0.0f;
-		rule->hdr_max_avg_lum = 0.0f;
-		rule->hdr_force = 0;
 		rule->icc = NULL;
 		rule->custom = 0;
 		rule->disable = 0;
@@ -1046,19 +1024,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					rule->refresh = CLAMP_FLOAT(atof(val), 0.001f, 1000.0f);
 		} else if (strcmp(key, "vrr") == 0) {
 					rule->vrr = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "hdr") == 0) {
-					rule->hdr = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "hdr_min_lum") == 0) {
-					// cd/m². OLED blacks sit well below 0.01, so the floor has
-					// to allow small fractions -- do not clamp to >= 1.
-					rule->hdr_min_lum = CLAMP_FLOAT(atof(val), 0.0f, 10000.0f);
-		} else if (strcmp(key, "hdr_max_lum") == 0) {
-					rule->hdr_max_lum = CLAMP_FLOAT(atof(val), 0.0f, 10000.0f);
-		} else if (strcmp(key, "hdr_max_avg_lum") == 0) {
-					rule->hdr_max_avg_lum =
-						CLAMP_FLOAT(atof(val), 0.0f, 10000.0f);
-		} else if (strcmp(key, "hdr_force") == 0) {
-					rule->hdr_force = CLAMP_INT(atoi(val), 0, 1);
 		} else if (strcmp(key, "icc") == 0) {
 					free(rule->icc);
 					rule->icc = strdup(val);
@@ -1314,14 +1279,12 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		rule->no_animation = -1;
 		rule->isopensilent = -1;
 		rule->istagsilent = -1;
-		rule->isnamedscratchpad = -1;
 		rule->isunglobal = -1;
 		rule->isglobal = -1;
 		rule->isoverlay = -1;
 		rule->shield_when_capture = -1;
 		rule->allow_shortcuts_inhibit = -1;
 		rule->ignore_maximize = -1;
-		rule->ignore_minimize = -1;
 		rule->no_size_hint = -1;
 		rule->vrr_only_fullscreen = -1;
 		rule->force_render = -1;
@@ -1419,8 +1382,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					rule->isopensilent = atoi(val);
 		} else if (strcmp(key, "is_tag_silent") == 0) {
 					rule->istagsilent = atoi(val);
-		} else if (strcmp(key, "is_named_scratchpad") == 0) {
-					rule->isnamedscratchpad = atoi(val);
 		} else if (strcmp(key, "is_unmanaged_global") == 0) {
 					rule->isunglobal = atoi(val);
 		} else if (strcmp(key, "is_global") == 0) {
@@ -1439,8 +1400,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					rule->allow_shortcuts_inhibit = atoi(val);
 		} else if (strcmp(key, "ignore_maximize") == 0) {
 					rule->ignore_maximize = atoi(val);
-		} else if (strcmp(key, "ignore_minimize") == 0) {
-					rule->ignore_minimize = atoi(val);
 		} else if (strcmp(key, "no_size_hint") == 0) {
 					rule->no_size_hint = atoi(val);
 				} else if (strcmp(key, "vrr_only_fullscreen") == 0) {
@@ -2228,7 +2187,6 @@ void set_value_default() {
 	config.focus_cross_monitor = 0;
 	config.focusdir_only_zone_overlap = 1;
 	config.exchange_cross_monitor = 0;
-	config.scratchpad_cross_monitor = 0;
 	config.special_tag_cross_monitor = 0;
 	config.focus_cross_tag = 0;
 	config.axis_scroll_factor = 1.0;
@@ -2239,7 +2197,6 @@ void set_value_default() {
 	config.syncobj_enable = 1;
 	config.tag_carousel = 0;
 	config.allow_tearing = TEARING_DISABLED;
-	config.hdr_depth = ARCWM_RENDER_BIT_DEPTH_10;
 	config.allow_shortcuts_inhibit = SHORTCUTS_INHIBIT_ENABLE;
 	config.disable_middle_paste = 0;
 	config.allow_lock_transparent = 0;
@@ -2401,10 +2358,6 @@ void set_value_default() {
 	config.urgentcolor[1] = 0x40 / 255.0f;
 	config.urgentcolor[2] = 0x1f / 255.0f;
 	config.urgentcolor[3] = 1.0f;
-	config.scratchpadcolor[0] = 0x51 / 255.0f;
-	config.scratchpadcolor[1] = 0x6c / 255.0f;
-	config.scratchpadcolor[2] = 0x93 / 255.0f;
-	config.scratchpadcolor[3] = 1.0f;
 	config.globalcolor[0] = 0xb1 / 255.0f;
 	config.globalcolor[1] = 0x53 / 255.0f;
 	config.globalcolor[2] = 0xa7 / 255.0f;
@@ -2470,7 +2423,6 @@ void override_config(void) {
 	config.syncobj_enable = CLAMP_INT(config.syncobj_enable, 0, 1);
 	config.drag_tile_to_tile = CLAMP_INT(config.drag_tile_to_tile, 0, 1);
 	config.allow_tearing = CLAMP_INT(config.allow_tearing, 0, 2);
-	config.hdr_depth = CLAMP_INT(config.hdr_depth, 0, 2);
 	config.allow_shortcuts_inhibit =
 		CLAMP_INT(config.allow_shortcuts_inhibit, 0, 1);
 	config.disable_middle_paste = CLAMP_INT(config.disable_middle_paste, 0, 1);
@@ -2490,8 +2442,6 @@ void override_config(void) {
 		CLAMP_INT(config.focusdir_only_zone_overlap, 0, 1);
 	config.exchange_cross_monitor =
 		CLAMP_INT(config.exchange_cross_monitor, 0, 1);
-	config.scratchpad_cross_monitor =
-		CLAMP_INT(config.scratchpad_cross_monitor, 0, 1);
 	config.special_tag_cross_monitor =
 		CLAMP_INT(config.special_tag_cross_monitor, 0, 1);
 	config.focus_cross_tag = CLAMP_INT(config.focus_cross_tag, 0, 1);

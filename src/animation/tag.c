@@ -65,34 +65,6 @@ void set_arrange_visible(Monitor *m, Client *c, bool want_animation) {
 	c->is_clip_to_hide = false;
 		client_update_visibility(c);
 
-	/* Scratchpad clients slide in from above the monitor when shown */
-	if (SCRATCHPAD_SHOWN(c) && c->scratchpad_tagin) {
-		c->scratchpad_tagin = false;
-		c->animation.tag_from_rule = false;
-		c->animation.tagouted = false;
-		/* Reverse an in-flight hide instead of restarting from the top. */
-		bool reversing =
-			c->animation.tagouting && c->animation.running &&
-			!wlr_box_equal(&c->animation.current, &c->animation.initial);
-		c->animation.tagouting = false;
-		if (client_animations_enabled(c)) {
-			c->animation.tagining = true;
-			c->animainit_geom = c->geom;
-			if (reversing) {
-				c->animainit_geom.x = c->animation.current.x;
-				c->animainit_geom.y = c->animation.current.y;
-			} else {
-				c->animainit_geom.y = c->mon->m.y - c->geom.height;
-			}
-		} else {
-			c->animation.tagining = false;
-			c->animainit_geom.x = c->animation.current.x;
-			c->animainit_geom.y = c->animation.current.y;
-		}
-		resize(c, c->geom, (ResizeOpts){.skip_ov_enter_anim = true});
-		return;
-	}
-
 	/* Special workspace clients slide in from above the monitor */
 	if (c->tags & TAG0_MASK) {
 		c->animation.tag_from_rule = false;
@@ -174,25 +146,6 @@ void set_arrange_hidden(Monitor *m, Client *c, bool want_animation) {
 		c->animation.running = false;
 		c->animation.tagining = false;
 		c->animation.tagouting = false;
-		return;
-	}
-
-	/* Scratchpad windows slide up and out when hidden */
-	if (!(c->tags & TAG0_MASK) && c->is_in_scratchpad && c->isminimized) {
-		if (client_animations_enabled(c) && !c->animation.tagouted) {
-			c->animation.tagouting = true;
-			c->animation.tagining = false;
-			c->pending = c->geom;
-			c->pending.y = c->mon->m.y - c->geom.height;
-			resize(c, c->geom, (ResizeOpts){.interact = 0});
-		} else {
-			c->animation.running = false;
-			c->animation.tagouting = false;
-			c->animation.tagining = false;
-			client_update_visibility(c);
-			c->animainit_geom = c->current = c->pending = c->animation.current =
-				c->geom;
-		}
 		return;
 	}
 

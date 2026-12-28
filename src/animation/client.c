@@ -2246,9 +2246,6 @@ void resize(Client *c, struct wlr_box geo, ResizeOpts opts) {
 		c->animation.action == TAG)
 		c->animainit_geom = c->geom;
 
-	if (c->scratchpad_switching_mon && c->isfloating)
-		c->animainit_geom = c->geom;
-
 	client_set_pending_state(c);
 	if (opts.skip_animation) {
 		c->animation.running = false;

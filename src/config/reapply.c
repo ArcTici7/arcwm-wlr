@@ -19,7 +19,6 @@
 #include "arcwm/config/error_store.h"
 #include "arcwm/config/watcher.h"
 #include "arcwm/dispatch/bind.h"
-#include "arcwm/ext-protocol/hdr.h"
 #include "arcwm/input/device.h"
 #include "arcwm/input/keyboard.h"
 #include "arcwm/input/pointer.h"
@@ -270,27 +269,7 @@ void reapply_monitor_rules(void) {
 			}
 		}
 
-		/* Image descriptions only take effect in a scene commit that
-		 * carries a buffer, so HDR is applied after the output is in the
-		 * layout. */
-		bool was_hdr = m->is_hdr_enabling;
-		if (m->hdr_enable) {
-			output_state_setup_hdr(m, false, &m->pending);
-		} else {
-			output_enable_hdr(m, &m->pending, false, false);
-		}
-
-		if (m->is_hdr_enabling != was_hdr) {
-			m->pending.allow_reconfiguration = true;
-			if (m->scene_output)
-				wlr_damage_ring_add_whole(&m->scene_output->damage_ring);
-		}
-
-		if (!(arcwm_scene_output_commit(m->scene_output, &m->pending))) {
-			if (m->hdr_enable) {
-				output_state_setup_hdr(m, true, &m->pending);
-			}
-		}
+		arcwm_scene_output_commit(m->scene_output, &m->pending);
 
 		/* After scale/mode changes, force one frame so wl_output events are
 		 * sent. */
