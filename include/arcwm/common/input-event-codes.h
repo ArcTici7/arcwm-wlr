@@ -1,5 +1,5 @@
-#ifndef MANGO_INPUT_EVENT_CODES_H
-#define MANGO_INPUT_EVENT_CODES_H
+#ifndef ARCWM_INPUT_EVENT_CODES_H
+#define ARCWM_INPUT_EVENT_CODES_H
 
 #if defined(__linux__)
 #include <linux/input-event-codes.h>

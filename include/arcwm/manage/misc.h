@@ -12,7 +12,7 @@ void get_layout_abbr(char *abbr, const char *full_name);
 Client *client_at_point(double x, double y);
 bool layer_ignores_focus(LayerSurface *l);
 void node_at_point(double x, double y, struct wlr_surface **psurface,
-				   Client **pc, LayerSurface **pl, MangoBarDecoration **bar,
+				   Client **pc, LayerSurface **pl, ArcwmBarDecoration **bar,
 				   double *nx, double *ny);
 
 /*
@@ -44,7 +44,7 @@ void handle_drm_lease_request(struct wl_listener *listener, void *data);
 void handle_request_set_primary_selection(struct wl_listener *listener,
 										  void *data);
 void apply_primary_selection(void);
-bool mango_global_filter(const struct wl_client *client,
+bool arcwm_global_filter(const struct wl_client *client,
 						 const struct wl_global *global, void *data);
 void handle_request_set_selection(struct wl_listener *listener, void *data);
 void handle_session_lock_unlock(struct wl_listener *listener, void *data);

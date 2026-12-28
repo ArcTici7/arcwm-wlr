@@ -2,7 +2,7 @@
 pkgname=arcwm
 pkgver=0.1.0
 pkgrel=1
-pkgdesc='Lean dwindle-only Wayland compositor (x86-64-v3) forked from MangoWM 0.19.22'
+pkgdesc='Lean dwindle-only Wayland compositor (x86-64-v3) forked from arcwm 0.19.22'
 arch=('x86_64')
 url='https://github.com/ArcTici7/arcwm-wlr'
 license=('GPL-3.0-or-later')

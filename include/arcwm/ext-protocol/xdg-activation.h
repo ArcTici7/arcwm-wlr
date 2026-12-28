@@ -8,7 +8,7 @@
 #include <wlr/types/wlr_xdg_activation_v1.h>
 
 /* Tracks a wlr token so we can check auth later. */
-struct mango_xdg_activation_token {
+struct arcwm_xdg_activation_token {
 	struct wl_listener destroy;
 	struct wlr_xdg_activation_token_v1 *wlr_token;
 	bool had_focused_surface; /* token came with a surface */

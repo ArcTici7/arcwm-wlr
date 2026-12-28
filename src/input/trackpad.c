@@ -44,7 +44,7 @@ void handle_cursor_swipe_begin(struct wl_listener *listener, void *data) {
 	if (!trackpad_enabled())
 		return;
 	keyboard_cancel_pending_release_bind();
-	mango_pointer_gestures_send_swipe_begin(
+	arcwm_pointer_gestures_send_swipe_begin(
 		server.pointer_gestures, server.seat, event->time_msec, event->fingers);
 }
 
@@ -53,7 +53,7 @@ void handle_cursor_swipe_update(struct wl_listener *listener, void *data) {
 	struct wlr_pointer_swipe_update_event *event = data;
 	if (!trackpad_enabled())
 		return;
-	mango_pointer_gestures_send_swipe_update(server.pointer_gestures,
+	arcwm_pointer_gestures_send_swipe_update(server.pointer_gestures,
 											 server.seat, event->time_msec,
 											 event->dx, event->dy);
 }
@@ -63,7 +63,7 @@ void handle_cursor_swipe_end(struct wl_listener *listener, void *data) {
 	struct wlr_pointer_swipe_end_event *event = data;
 	if (!trackpad_enabled())
 		return;
-	mango_pointer_gestures_send_swipe_end(server.pointer_gestures, server.seat,
+	arcwm_pointer_gestures_send_swipe_end(server.pointer_gestures, server.seat,
 										  event->time_msec, event->cancelled);
 }
 
@@ -73,7 +73,7 @@ void handle_cursor_pinch_begin(struct wl_listener *listener, void *data) {
 	if (!trackpad_enabled())
 		return;
 	keyboard_cancel_pending_release_bind();
-	mango_pointer_gestures_send_pinch_begin(
+	arcwm_pointer_gestures_send_pinch_begin(
 		server.pointer_gestures, server.seat, event->time_msec, event->fingers);
 }
 
@@ -82,7 +82,7 @@ void handle_cursor_pinch_update(struct wl_listener *listener, void *data) {
 	struct wlr_pointer_pinch_update_event *event = data;
 	if (!trackpad_enabled())
 		return;
-	mango_pointer_gestures_send_pinch_update(
+	arcwm_pointer_gestures_send_pinch_update(
 		server.pointer_gestures, server.seat, event->time_msec, event->dx,
 		event->dy, event->scale, event->rotation);
 }
@@ -92,7 +92,7 @@ void handle_cursor_pinch_end(struct wl_listener *listener, void *data) {
 	struct wlr_pointer_pinch_end_event *event = data;
 	if (!trackpad_enabled())
 		return;
-	mango_pointer_gestures_send_pinch_end(server.pointer_gestures, server.seat,
+	arcwm_pointer_gestures_send_pinch_end(server.pointer_gestures, server.seat,
 										  event->time_msec, event->cancelled);
 }
 
@@ -102,7 +102,7 @@ void handle_cursor_hold_begin(struct wl_listener *listener, void *data) {
 	if (!trackpad_enabled())
 		return;
 	keyboard_cancel_pending_release_bind();
-	mango_pointer_gestures_send_hold_begin(server.pointer_gestures, server.seat,
+	arcwm_pointer_gestures_send_hold_begin(server.pointer_gestures, server.seat,
 										   event->time_msec, event->fingers);
 }
 
@@ -111,6 +111,6 @@ void handle_cursor_hold_end(struct wl_listener *listener, void *data) {
 	struct wlr_pointer_hold_end_event *event = data;
 	if (!trackpad_enabled())
 		return;
-	mango_pointer_gestures_send_hold_end(server.pointer_gestures, server.seat,
+	arcwm_pointer_gestures_send_hold_end(server.pointer_gestures, server.seat,
 										 event->time_msec, event->cancelled);
 }

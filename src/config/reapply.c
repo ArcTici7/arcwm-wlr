@@ -254,7 +254,7 @@ void reapply_monitor_rules(void) {
 		 * adding a still-disabled output re-enters
 		 * handle_output_layout_change and crashes. */
 		if (m->pending.enabled && !m->wlr_output->enabled &&
-			!mango_scene_output_commit(m->scene_output, &m->pending))
+			!arcwm_scene_output_commit(m->scene_output, &m->pending))
 			continue;
 
 		if (mr && m->wlr_output->enabled) {
@@ -286,7 +286,7 @@ void reapply_monitor_rules(void) {
 				wlr_damage_ring_add_whole(&m->scene_output->damage_ring);
 		}
 
-		if (!(mango_scene_output_commit(m->scene_output, &m->pending))) {
+		if (!(arcwm_scene_output_commit(m->scene_output, &m->pending))) {
 			if (m->hdr_enable) {
 				output_state_setup_hdr(m, true, &m->pending);
 			}

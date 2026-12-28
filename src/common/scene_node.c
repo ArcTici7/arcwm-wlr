@@ -6,12 +6,12 @@
 
 static void handle_scene_node_destroy(struct wl_listener *listener,
 									  void *data) {
-	MangoSceneNode *node = wl_container_of(listener, node, destroy);
+	ArcwmSceneNode *node = wl_container_of(listener, node, destroy);
 	wl_list_remove(&node->destroy.link);
 	free(node);
 }
 
-MangoSceneNode *mango_scene_node_set(struct wlr_scene_node *node, uint32_t type,
+ArcwmSceneNode *arcwm_scene_node_set(struct wlr_scene_node *node, uint32_t type,
 									 void *owner) {
 	if (!node)
 		return NULL;
@@ -20,13 +20,13 @@ MangoSceneNode *mango_scene_node_set(struct wlr_scene_node *node, uint32_t type,
 	 * A node owns at most one payload. Drop an existing one so a repeated
 	 * call cannot leave a stale listener behind.
 	 */
-	MangoSceneNode *old = node->data;
+	ArcwmSceneNode *old = node->data;
 	if (old) {
 		wl_list_remove(&old->destroy.link);
 		free(old);
 	}
 
-	MangoSceneNode *data = calloc(1, sizeof(*data));
+	ArcwmSceneNode *data = calloc(1, sizeof(*data));
 	if (!data)
 		return NULL;
 
@@ -38,7 +38,7 @@ MangoSceneNode *mango_scene_node_set(struct wlr_scene_node *node, uint32_t type,
 	return data;
 }
 
-MangoSceneNode *mango_scene_node_find(struct wlr_scene_node *node) {
+ArcwmSceneNode *arcwm_scene_node_find(struct wlr_scene_node *node) {
 	for (; node; node = node->parent ? &node->parent->node : NULL) {
 		if (node->data) {
 			return node->data;
@@ -47,22 +47,22 @@ MangoSceneNode *mango_scene_node_find(struct wlr_scene_node *node) {
 	return NULL;
 }
 
-void mango_scene_node_set_ignore_hit(struct wlr_scene_node *node,
+void arcwm_scene_node_set_ignore_hit(struct wlr_scene_node *node,
 									 bool ignore_hit) {
 	if (!node || !node->data) {
 		return;
 	}
-	((MangoSceneNode *)node->data)->ignore_hit = ignore_hit;
+	((ArcwmSceneNode *)node->data)->ignore_hit = ignore_hit;
 }
 
-bool mango_scene_node_get_ignore_hit(struct wlr_scene_node *node) {
+bool arcwm_scene_node_get_ignore_hit(struct wlr_scene_node *node) {
 	if (!node || !node->data) {
 		return false;
 	}
-	return ((MangoSceneNode *)node->data)->ignore_hit;
+	return ((ArcwmSceneNode *)node->data)->ignore_hit;
 }
 
-void mango_scene_buffer_set_geometry(struct wlr_scene_buffer *buffer,
+void arcwm_scene_buffer_set_geometry(struct wlr_scene_buffer *buffer,
 									 bool enabled, int32_t x, int32_t y,
 									 const struct wlr_fbox *src, int32_t width,
 									 int32_t height,
@@ -193,7 +193,7 @@ static bool scene_node_search(struct wlr_scene_node *node, double px, double py,
 		return false;
 	}
 
-	MangoSceneNode *data = node->data;
+	ArcwmSceneNode *data = node->data;
 	if (data && data->ignore_hit) {
 		return false;
 	}
@@ -231,7 +231,7 @@ static bool scene_node_search(struct wlr_scene_node *node, double px, double py,
 	return true;
 }
 
-struct wlr_scene_node *mango_scene_node_at(struct wlr_scene_node *node,
+struct wlr_scene_node *arcwm_scene_node_at(struct wlr_scene_node *node,
 										   double lx, double ly, double *nx,
 										   double *ny) {
 	struct wlr_scene_node *result = NULL;

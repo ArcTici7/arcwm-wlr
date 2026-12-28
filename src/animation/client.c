@@ -96,7 +96,7 @@ wayland_scene_buffer_point_accepts_input(struct wlr_scene_buffer *buffer,
 
 	double tx = *sx;
 	double ty = *sy;
-	MangoSceneNode *node = mango_scene_node_find(&buffer->node);
+	ArcwmSceneNode *node = arcwm_scene_node_find(&buffer->node);
 	Client *c = node && node->type == XDGShell ? node->owner : NULL;
 	if (c && c->wayland_scale_active) {
 		struct wayland_scale_surface *state =
@@ -496,10 +496,10 @@ void client_draw_shadow(Client *c, struct ivec2 offsets) {
 		top = GEZERO(c->mon->m.y - absolute_shadow_box.y);
 	}
 
-	left = MANGO_MIN(left, shadow_box.width);
-	right = MANGO_MIN(right, shadow_box.width);
-	top = MANGO_MIN(top, shadow_box.height);
-	bottom = MANGO_MIN(bottom, shadow_box.height);
+	left = ARCWM_MIN(left, shadow_box.width);
+	right = ARCWM_MIN(right, shadow_box.width);
+	top = ARCWM_MIN(top, shadow_box.height);
+	bottom = ARCWM_MIN(bottom, shadow_box.height);
 
 	wlr_scene_node_set_position(&c->shadow->node, shadow_box.x + left,
 								shadow_box.y + top);
@@ -649,12 +649,12 @@ void client_draw_dim(Client *c, struct ivec2 clip_box) {
 	}
 
 	if (c->isfullscreen) {
-		mango_dim_node_set_enabled(c->dim_node, false);
+		arcwm_dim_node_set_enabled(c->dim_node, false);
 		return;
 	}
 
 	if (!config.dim_enable) {
-		mango_dim_node_set_enabled(c->dim_node, false);
+		arcwm_dim_node_set_enabled(c->dim_node, false);
 		return;
 	}
 
@@ -676,7 +676,7 @@ void client_draw_dim(Client *c, struct ivec2 clip_box) {
 	}
 
 	if (dim_width <= 0 || dim_height <= 0) {
-		mango_dim_node_set_enabled(c->dim_node, false);
+		arcwm_dim_node_set_enabled(c->dim_node, false);
 		return;
 	}
 
@@ -685,9 +685,9 @@ void client_draw_dim(Client *c, struct ivec2 clip_box) {
 		radius = config.border_radius;
 	}
 
-	mango_dim_node_set_radius(c->dim_node, radius);
-	mango_dim_node_set_enabled(c->dim_node, true);
-	mango_dim_node_set_box(c->dim_node, dim_x, dim_y, dim_width, dim_height);
+	arcwm_dim_node_set_radius(c->dim_node, radius);
+	arcwm_dim_node_set_enabled(c->dim_node, true);
+	arcwm_dim_node_set_box(c->dim_node, dim_x, dim_y, dim_width, dim_height);
 }
 
 void client_draw_blur(Client *c, struct ivec2 clip_box) {
@@ -737,7 +737,7 @@ void global_draw_group_bar(Client *c, int32_t x, int32_t y, int32_t width,
 		return;
 
 	wlr_scene_node_set_position(&c->group_bar->scene->node, x, y);
-	mango_bar_decoration_set_size(c->group_bar, width, height);
+	arcwm_bar_decoration_set_size(c->group_bar, width, height);
 }
 void client_draw_split_border(Client *c, bool hit_no_border,
 							  struct ivec2 offsets) {
@@ -850,10 +850,10 @@ void client_draw_border(Client *c, struct ivec2 offsets) {
 	if (top > c->bw)
 		inner_surface_height = inner_surface_height - top + bw;
 	if (right > 0)
-		inner_surface_width = MANGO_MIN(cur.width, inner_surface_width + right);
+		inner_surface_width = ARCWM_MIN(cur.width, inner_surface_width + right);
 	if (bottom > 0)
 		inner_surface_height =
-			MANGO_MIN(cur.height, inner_surface_height + bottom);
+			ARCWM_MIN(cur.height, inner_surface_height + bottom);
 
 	struct clipped_region clipped_region = {
 		.area = {inner_surface_x, inner_surface_y, inner_surface_width,
@@ -913,8 +913,8 @@ int32_t client_drop_zone(const Layout *layout, bool ismaster,
 						 int32_t visible_tiling_clients, double rel_x,
 						 double rel_y, int32_t width, int32_t height,
 						 struct wlr_box *zone) {
-	struct wlr_box drop_box = {.width = MANGO_MAX(1, width),
-							   .height = MANGO_MAX(1, height)};
+	struct wlr_box drop_box = {.width = ARCWM_MAX(1, width),
+							   .height = ARCWM_MAX(1, height)};
 	int32_t drop_direction = UNDIR;
 	if (!layout) {
 		if (zone)
@@ -931,21 +931,21 @@ int32_t client_drop_zone(const Layout *layout, bool ismaster,
 		if (split_h) {
 			if (rel_x < width * 0.5) {
 				drop_direction = LEFT;
-				drop_box.width = MANGO_MAX(1, (int32_t)(width * ratio));
+				drop_box.width = ARCWM_MAX(1, (int32_t)(width * ratio));
 			} else {
 				drop_direction = RIGHT;
 				drop_box.x = (int32_t)(width * ratio);
-				drop_box.width = MANGO_MAX(1, width - (int32_t)(width * ratio));
+				drop_box.width = ARCWM_MAX(1, width - (int32_t)(width * ratio));
 			}
 		} else {
 			if (rel_y < height * 0.5) {
 				drop_direction = UP;
-				drop_box.height = MANGO_MAX(1, (int32_t)(height * ratio));
+				drop_box.height = ARCWM_MAX(1, (int32_t)(height * ratio));
 			} else {
 				drop_direction = DOWN;
 				drop_box.y = (int32_t)(height * ratio);
 				drop_box.height =
-					MANGO_MAX(1, height - (int32_t)(height * ratio));
+					ARCWM_MAX(1, height - (int32_t)(height * ratio));
 			}
 		}
 	} else if (layout->id == TILE || layout->id == DECK ||
@@ -960,7 +960,7 @@ int32_t client_drop_zone(const Layout *layout, bool ismaster,
 					drop_box.x = width / 2;
 					drop_box.width = width / 2;
 				}
-				drop_box.width = MANGO_MAX(1, drop_box.width);
+				drop_box.width = ARCWM_MAX(1, drop_box.width);
 			}
 		} else {
 			if (rel_y < height * 0.5) {
@@ -971,7 +971,7 @@ int32_t client_drop_zone(const Layout *layout, bool ismaster,
 				drop_box.y = height / 2;
 				drop_box.height = height / 2;
 			}
-			drop_box.height = MANGO_MAX(1, drop_box.height);
+			drop_box.height = ARCWM_MAX(1, drop_box.height);
 		}
 	} else if (layout->id == VERTICAL_TILE || layout->id == VERTICAL_DECK) {
 		if (ismaster) {
@@ -984,7 +984,7 @@ int32_t client_drop_zone(const Layout *layout, bool ismaster,
 					drop_box.y = height / 2;
 					drop_box.height = height / 2;
 				}
-				drop_box.height = MANGO_MAX(1, drop_box.height);
+				drop_box.height = ARCWM_MAX(1, drop_box.height);
 			}
 		} else {
 			if (rel_x < width * 0.5) {
@@ -995,7 +995,7 @@ int32_t client_drop_zone(const Layout *layout, bool ismaster,
 				drop_box.x = width / 2;
 				drop_box.width = width / 2;
 			}
-			drop_box.width = MANGO_MAX(1, drop_box.width);
+			drop_box.width = ARCWM_MAX(1, drop_box.width);
 		}
 	} else {
 		double dist_left = rel_x;
@@ -1006,18 +1006,18 @@ int32_t client_drop_zone(const Layout *layout, bool ismaster,
 		if (dist_left <= dist_right && dist_left <= dist_top &&
 			dist_left <= dist_bottom) {
 			drop_direction = LEFT;
-			drop_box.width = MANGO_MAX(1, width / 2);
+			drop_box.width = ARCWM_MAX(1, width / 2);
 		} else if (dist_right <= dist_top && dist_right <= dist_bottom) {
 			drop_direction = RIGHT;
 			drop_box.x = width / 2;
-			drop_box.width = MANGO_MAX(1, width / 2);
+			drop_box.width = ARCWM_MAX(1, width / 2);
 		} else if (dist_top <= dist_bottom) {
 			drop_direction = UP;
-			drop_box.height = MANGO_MAX(1, height / 2);
+			drop_box.height = ARCWM_MAX(1, height / 2);
 		} else {
 			drop_direction = DOWN;
 			drop_box.y = height / 2;
-			drop_box.height = MANGO_MAX(1, height / 2);
+			drop_box.height = ARCWM_MAX(1, height / 2);
 		}
 	}
 
@@ -1199,7 +1199,7 @@ static void wayland_buffer_apply_scale(struct wlr_scene_buffer *buffer,
 							  state->input_surface_box.height > 0.0;
 	}
 
-	mango_scene_buffer_set_geometry(
+	arcwm_scene_buffer_set_geometry(
 		buffer, surface->mapped, visible.x - parent_x, visible.y - parent_y,
 		&source_box, visible.width, visible.height, filter_mode);
 	if (state)
@@ -1433,7 +1433,7 @@ static void wayland_scale_surface_addon_destroy(struct wlr_addon *addon) {
 }
 
 static const struct wlr_addon_interface wayland_scale_surface_addon_impl = {
-	.name = "mango_wayland_scale_surface",
+	.name = "arcwm_wayland_scale_surface",
 	.destroy = wayland_scale_surface_addon_destroy,
 };
 
@@ -1745,7 +1745,7 @@ void fadeout_client_animation_next_tick(Client *c) {
 		find_animation_curve_at(animation_passed, OPAFADEOUT);
 	double percent = config.fadeout_begin_opacity -
 					 (opacity_eased_progress * config.fadeout_begin_opacity);
-	double opacity = MANGO_MAX(percent, 0);
+	double opacity = ARCWM_MAX(percent, 0);
 
 	if (config.animation_fade_out && !c->no_fade_out)
 		scene_snapshot_apply_opacity(c->scene, opacity);
@@ -1875,7 +1875,7 @@ void client_animation_next_tick(Client *c) {
 				notify_sy *= pointer_c->xwayland_scale;
 			}
 #endif
-			mango_seat_pointer_notify_enter(server.seat, surface, notify_sx,
+			arcwm_seat_pointer_notify_enter(server.seat, surface, notify_sx,
 											notify_sy);
 		}
 

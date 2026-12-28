@@ -1,5 +1,5 @@
-#ifndef MANGO_CONFIG_ERROR_STORE_H
-#define MANGO_CONFIG_ERROR_STORE_H 1
+#ifndef ARCWM_CONFIG_ERROR_STORE_H
+#define ARCWM_CONFIG_ERROR_STORE_H 1
 
 #include <stdbool.h>
 

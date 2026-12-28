@@ -180,7 +180,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "animation_curve_move") == 0) {
 		if (!parse_animation_curve_value(&config->animation_curve_move,
 										 value)) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to parse "
 						"animation_curve_move: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -189,7 +189,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "animation_curve_open") == 0) {
 		if (!parse_animation_curve_value(&config->animation_curve_open,
 										 value)) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to parse "
 						"animation_curve_open: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -197,7 +197,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		}
 	} else if (strcmp(key, "animation_curve_tag") == 0) {
 		if (!parse_animation_curve_value(&config->animation_curve_tag, value)) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to parse "
 						"animation_curve_tag: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -206,7 +206,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "animation_curve_overview") == 0) {
 		if (!parse_animation_curve_value(&config->animation_curve_overview,
 										 value)) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to parse "
 						"animation_curve_overview: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -215,7 +215,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "animation_curve_close") == 0) {
 		if (!parse_animation_curve_value(&config->animation_curve_close,
 										 value)) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to parse "
 						"animation_curve_close: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -224,7 +224,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "animation_curve_focus") == 0) {
 		if (!parse_animation_curve_value(&config->animation_curve_focus,
 										 value)) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to parse "
 						"animation_curve_focus: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -233,7 +233,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "animation_curve_opacity_fade_in") == 0) {
 		if (!parse_animation_curve_value(&config->animation_curve_opafadein,
 										 value)) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to parse "
 						"animation_curve_opafadein: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -242,7 +242,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "animation_curve_opacity_fade_out") == 0) {
 		if (!parse_animation_curve_value(&config->animation_curve_opafadeout,
 										 value)) {
-			mango_error(
+			arcwm_error(
 				false, WLR_ERROR,
 				"Failed to parse "
 				"animation_curve_opafadeout: \033[1m\033[31m%s\033[0m\n",
@@ -381,7 +381,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->scroller_proportion_preset =
 			(float *)malloc(float_count * sizeof(float));
 		if (!config->scroller_proportion_preset) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Memory "
 						"allocation failed\n");
 			return false;
@@ -396,7 +396,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 		while (token != NULL && i < float_count) {
 			if (sscanf(token, "%f", &value_set) != 1) {
-				mango_error(
+				arcwm_error(
 					false, WLR_ERROR,
 					"Invalid float "
 					"value in "
@@ -419,7 +419,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 		// 4. Checks that the parsed float count matches.
 		if (i != float_count) {
-			mango_error(
+			arcwm_error(
 				false, WLR_ERROR,
 				"Invalid "
 				"scroller_proportion_preset format: \033[1m\033[31m%s\033[0m\n",
@@ -459,7 +459,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		}
 		config->circle_layout = (char **)malloc(string_count * sizeof(char *));
 		if (!config->circle_layout) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Memory "
 						"allocation failed\n");
 			return false;
@@ -477,7 +477,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			cleaned_token = sanitize_string(token);
 			config->circle_layout[i] = strdup(cleaned_token);
 			if (!config->circle_layout[i]) {
-				mango_error(false, WLR_ERROR,
+				arcwm_error(false, WLR_ERROR,
 							"Memory allocation "
 							"failed for "
 							"string: %s\n",
@@ -498,7 +498,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 		// 4. Checks that the parsed string count matches.
 		if (i != string_count) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid circle_layout "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -602,7 +602,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "group_bar_decorate_fg_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"group_bar_decorate_fg_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -614,7 +614,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "group_bar_decorate_bg_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"group_bar_decorate_bg_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -626,7 +626,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "group_bar_decorate_focus_fg_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"group_bar_decorate_focus_fg_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -638,7 +638,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "group_bar_decorate_focus_bg_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"group_bar_decorate_focus_bg_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -650,7 +650,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "group_bar_decorate_border_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"group_bar_decorate_border_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -674,7 +674,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (is_title_message_bar_decorate_key(key, "fg_color")) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"title_message_bar_decorate_fg_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -686,7 +686,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (is_title_message_bar_decorate_key(key, "bg_color")) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"title_message_bar_decorate_bg_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -698,7 +698,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (is_title_message_bar_decorate_key(key, "focus_fg_color")) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"title_message_bar_decorate_focus_fg_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -711,7 +711,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (is_title_message_bar_decorate_key(key, "focus_bg_color")) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"title_message_bar_decorate_focus_bg_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -724,7 +724,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (is_title_message_bar_decorate_key(key, "border_color")) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"title_message_bar_decorate_border_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -753,7 +753,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "jump_label_decorate_fg_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"jump_label_decorate_fg_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -765,7 +765,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "jump_label_decorate_bg_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"jump_label_decorate_bg_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -777,7 +777,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "jump_label_decorate_focus_fg_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"jump_label_decorate_focus_fg_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -789,7 +789,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "jump_label_decorate_focus_bg_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"jump_label_decorate_focus_bg_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -801,7 +801,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "jump_label_decorate_border_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"jump_label_decorate_border_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -891,7 +891,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "group_bar_button_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid group_bar_button_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -902,7 +902,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "root_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid rootcolor "
 						"format: "
 						"\033[1m\033[31m%s\033[0m\n",
@@ -915,7 +915,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "shadows_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid shadowscolor "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -928,7 +928,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "dim_focused_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid dim_focused_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -939,7 +939,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "dim_unfocused_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid dim_unfocused_color "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -950,7 +950,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "border_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid bordercolor "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -961,7 +961,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "drop_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid dropcolor "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -972,7 +972,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "split_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid splitcolor "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -983,7 +983,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "focus_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid focuscolor "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -994,7 +994,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "maximized_screen_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"maximizescreencolor "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -1006,7 +1006,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "urgent_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid urgentcolor "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -1017,7 +1017,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "scratchpad_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid "
 						"scratchpadcolor "
 						"format: \033[1m\033[31m%s\033[0m\n",
@@ -1029,7 +1029,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "global_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid globalcolor "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -1040,7 +1040,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "overlay_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid overlaycolor "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -1053,7 +1053,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			realloc(config->monitor_rules, (config->monitor_rules_count + 1) *
 											   sizeof(ConfigMonitorRule));
 		if (!config->monitor_rules) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to allocate "
 						"memory for monitor rules\n");
 			return false;
@@ -1145,7 +1145,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		} else if (strcmp(key, "custom") == 0) {
 					rule->custom = CLAMP_INT(atoi(val), 0, 1);
 				} else {
-					mango_error(false, WLR_ERROR,
+					arcwm_error(false, WLR_ERROR,
 								"Unknown "
 								"monitor rule "
 								"option:\033[1m\033[31m%s\033[0m\n",
@@ -1157,7 +1157,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		}
 
 		if (!rule->name && !rule->make && !rule->model && !rule->serial) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Monitor rule "
 						"must have at least one of the following "
 						"options: name, make, model, serial\n");
@@ -1168,21 +1168,21 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		bool has_height = rule->height > 0;
 		bool has_refresh = rule->refresh > 0.0f;
 		if (has_width != has_height || has_width != has_refresh) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Monitor rule must set width, height and refresh "
 						"together\n");
 			return false;
 		}
 
 		if (rule->custom && !has_width) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Monitor rule with custom must set width, height and "
 						"refresh\n");
 			return false;
 		}
 
 		if ((rule->x == INT32_MAX) != (rule->y == INT32_MAX)) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Monitor rule must set x and y together\n");
 			return false;
 		}
@@ -1194,7 +1194,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			realloc(config->tag_rules,
 					(config->tag_rules_count + 1) * sizeof(ConfigTagRule));
 		if (!config->tag_rules) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to allocate "
 						"memory for tag rules\n");
 			return false;
@@ -1272,7 +1272,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					rule->scroller_ignore_proportion_single =
 						CLAMP_INT(atoi(val), 0, 1);
 				} else {
-					mango_error(false, WLR_ERROR,
+					arcwm_error(false, WLR_ERROR,
 								"Unknown "
 								"tag rule "
 								"option:\033[1m\033[31m%s\033[0m\n",
@@ -1290,7 +1290,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			realloc(config->layer_rules,
 					(config->layer_rules_count + 1) * sizeof(ConfigLayerRule));
 		if (!config->layer_rules) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to allocate "
 						"memory for layer rules\n");
 			return false;
@@ -1336,7 +1336,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		} else if (strcmp(key, "no_shadow") == 0) {
 					rule->no_shadow = CLAMP_INT(atoi(val), 0, 1);
 				} else {
-					mango_error(false, WLR_ERROR,
+					arcwm_error(false, WLR_ERROR,
 								"Unknown "
 								"layer rule "
 								"option:\033[1m\033[31m%s\033[0m\n",
@@ -1360,7 +1360,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			realloc(config->window_rules,
 					(config->window_rules_count + 1) * sizeof(ConfigWinRule));
 		if (!config->window_rules) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to allocate "
 						"memory for window rules\n");
 			return false;
@@ -1555,7 +1555,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					char mod_str[256], keysym_str[256];
 					if (sscanf(val, "%255[^-]-%255s", mod_str, keysym_str) !=
 						2) {
-						mango_error(false, WLR_ERROR,
+						arcwm_error(false, WLR_ERROR,
 									"Invalid globalkeybinding: "
 									"\033[1m\033[31m%s\033[0m\n",
 									val);
@@ -1576,7 +1576,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 						return false;
 					}
 				} else {
-					mango_error(false, WLR_ERROR,
+					arcwm_error(false, WLR_ERROR,
 								"Unknown "
 								"window rule "
 								"option:\033[1m\033[31m%s\033[0m\n",
@@ -1593,7 +1593,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			realloc(config->device_rules, (config->device_rules_count + 1) *
 											  sizeof(ConfigDeviceRule));
 		if (!config->device_rules) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to allocate "
 						"memory for device rules\n");
 			return false;
@@ -1643,7 +1643,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					 * rules are not silently dropped. */
 					const char *resolved = val;
 					if (strcmp(val, "touchpad") == 0) {
-						mango_error(false, WLR_INFO,
+						arcwm_error(false, WLR_INFO,
 									"device rule type "
 									"\033[1;36mtouchpad\033[0m is "
 									"deprecated, use \033[1;36mtrackpad\033[0m "
@@ -1660,7 +1660,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 						snprintf(rule->type, sizeof(rule->type), "%s",
 								 resolved);
 					} else {
-						mango_error(false, WLR_ERROR,
+						arcwm_error(false, WLR_ERROR,
 									"Invalid device rule type: "
 									"\033[1m\033[31m%s\033[0m (expected one of "
 									"keyboard, pointer, trackpad, touch, "
@@ -1718,14 +1718,14 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		} else if (strcmp(key, "map_focus_monitor") == 0) {
 					rule->map_focus_monitor = CLAMP_INT(atoi(val), 0, 1);
 				} else {
-					mango_error(false, WLR_ERROR,
+					arcwm_error(false, WLR_ERROR,
 								"Unknown device rule option: "
 								"\033[1m\033[31m%s\033[0m\n",
 								key);
 					parse_error = true;
 				}
 			} else {
-				mango_error(
+				arcwm_error(
 					false, WLR_ERROR,
 					"Invalid device rule format: \033[1m\033[31m%s\033[0m\n",
 					token);
@@ -1739,7 +1739,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 		char env_type[256], env_value[256];
 		if (sscanf(value, "%255[^,],%255[^\n]", env_type, env_value) < 2) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid bind format: "
 						"\033[1m\033[31m%s\033[0m\n",
 						value);
@@ -1759,7 +1759,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 			if (!home) {
 				free(env);
-				mango_error(false, WLR_ERROR,
+				arcwm_error(false, WLR_ERROR,
 							"HOME environment "
 							"variable not set.\n");
 				return false;
@@ -1775,7 +1775,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			env->value = malloc(len);
 			if (!env->value) {
 				free(env);
-				mango_error(false, WLR_ERROR,
+				arcwm_error(false, WLR_ERROR,
 							"Failed to "
 							"allocate memory while expanding $HOME\n");
 				return false;
@@ -1806,7 +1806,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			free(env->type);
 			free(env->value);
 			free(env);
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to "
 						"allocate memory for env\n");
 			return false;
@@ -1818,7 +1818,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "var") == 0) {
 		char *comma = strchr(value, ',');
 		if (!comma) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid variable format (expected "
 						"\033[1mname,value\033[0m): \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -1831,7 +1831,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		trim_whitespace(var_value);
 
 		if (!is_valid_var_name(name)) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid variable name (allowed: "
 						"[A-Za-z_][A-Za-z0-9_]*): \033[1m\033[31m%s\033[0m\n",
 						name);
@@ -1843,7 +1843,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		char **new_exec =
 			realloc(config->exec, (config->exec_count + 1) * sizeof(char *));
 		if (!new_exec) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to allocate "
 						"memory for exec\n");
 			return false;
@@ -1852,7 +1852,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 		config->exec[config->exec_count] = strdup(value);
 		if (!config->exec[config->exec_count]) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to "
 						"duplicate exec string\n");
 			return false;
@@ -1865,7 +1865,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		char **new_exec_once = realloc(
 			config->exec_once, (config->exec_once_count + 1) * sizeof(char *));
 		if (!new_exec_once) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to allocate "
 						"memory for exec_once\n");
 			return false;
@@ -1874,7 +1874,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 		config->exec_once[config->exec_once_count] = strdup(value);
 		if (!config->exec_once[config->exec_once_count]) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to duplicate "
 						"exec_once string\n");
 			return false;
@@ -1887,7 +1887,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			realloc(config->key_bindings,
 					(config->key_bindings_count + 1) * sizeof(KeyBinding));
 		if (!config->key_bindings) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to allocate "
 						"memory for key bindings\n");
 			return false;
@@ -1908,7 +1908,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 				   "^,],%255[^\n]",
 				   mod_str, keysym_str, func_name, arg_value, arg_value2,
 				   arg_value3, arg_value4, arg_value5) < 3) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid bind format: "
 						"\033[1m\033[31m%s\033[0m\n",
 						value);
@@ -1968,7 +1968,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 				binding->arg.v3 = NULL;
 			}
 			if (!binding->func)
-				mango_error(false, WLR_ERROR,
+				arcwm_error(false, WLR_ERROR,
 							"Unknown "
 							"dispatch in bind: "
 							"\033[1m\033[31m%s\033[0m\n",
@@ -1983,7 +1983,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			realloc(config->mouse_bindings,
 					(config->mouse_bindings_count + 1) * sizeof(MouseBinding));
 		if (!config->mouse_bindings) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to allocate "
 						"memory for mouse bindings\n");
 			return false;
@@ -2007,7 +2007,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 				   "^,],%255[^\n]",
 				   mod_str, button_str, func_name, arg_value, arg_value2,
 				   arg_value3, arg_value4, arg_value5) < 3) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid mousebind "
 						"format: "
 						"\033[1m\033[31m%s\033[0m\n",
@@ -2055,7 +2055,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			}
 
 			if (!binding->func)
-				mango_error(false, WLR_ERROR,
+				arcwm_error(false, WLR_ERROR,
 							"Unknown "
 							"dispatch in "
 							"mousebind: \033[1m\033[31m%s\033[0m\n",
@@ -2069,7 +2069,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			realloc(config->axis_bindings,
 					(config->axis_bindings_count + 1) * sizeof(AxisBinding));
 		if (!config->axis_bindings) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to allocate "
 						"memory for axis bindings\n");
 			return false;
@@ -2093,7 +2093,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 				   "^,],%255[^\n]",
 				   mod_str, dir_str, func_name, arg_value, arg_value2,
 				   arg_value3, arg_value4, arg_value5) < 3) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid axisbind "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -2133,7 +2133,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 				binding->arg.v3 = NULL;
 			}
 			if (!binding->func)
-				mango_error(false, WLR_ERROR,
+				arcwm_error(false, WLR_ERROR,
 							"Unknown "
 							"dispatch in "
 							"axisbind: \033[1m\033[31m%s\033[0m\n",
@@ -2148,7 +2148,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 										  (config->switch_bindings_count + 1) *
 											  sizeof(SwitchBinding));
 		if (!config->switch_bindings) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to allocate "
 						"memory for switch bindings\n");
 			return false;
@@ -2172,7 +2172,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 				   "^\n]",
 				   switch_state_str, func_name, arg_value, arg_value2,
 				   arg_value3, arg_value4, arg_value5) < 2) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid switchbind "
 						"format: \033[1m\033[31m%s\033[0m\n",
 						value);
@@ -2187,7 +2187,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		trim_whitespace(arg_value5);
 
 		if (!parse_switch_action(switch_state_str, &binding->switch_action)) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid switch state in switchbind: "
 						"\033[1m\033[31m%s\033[0m\n",
 						switch_state_str);
@@ -2211,7 +2211,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 				binding->arg.v3 = NULL;
 			}
 
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Unknown dispatch in "
 						"switchbind: "
 						"\033[1m\033[31m%s\033[0m\n",
@@ -2226,7 +2226,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strncmp(key, "source", 6) == 0) {
 		parse_config_file(config, value, true);
 	} else {
-		mango_error(false, WLR_ERROR,
+		arcwm_error(false, WLR_ERROR,
 					"Unknown keyword: "
 					"\033[1m\033[31m%s\033[0m\n",
 					key);
@@ -2315,7 +2315,7 @@ void set_value_default() {
 	config.syncobj_enable = 1;
 	config.tag_carousel = 0;
 	config.allow_tearing = TEARING_DISABLED;
-	config.hdr_depth = MANGO_RENDER_BIT_DEPTH_10;
+	config.hdr_depth = ARCWM_RENDER_BIT_DEPTH_10;
 	config.allow_shortcuts_inhibit = SHORTCUTS_INHIBIT_ENABLE;
 	config.disable_middle_paste = 0;
 	config.allow_lock_transparent = 0;

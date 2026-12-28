@@ -85,7 +85,7 @@ struct Monitor {
 	uint32_t hide_clients;
 	struct wlr_scene_optimized_blur *blur;
 	struct wlr_scene_rect *special_dim_rect;
-	MangoBarDecoration *title_message_bar;
+	ArcwmBarDecoration *title_message_bar;
 	char last_open_surface[256];
 	struct wlr_ext_workspace_group_handle_v1 *ext_group;
 	bool iscleanuping;
@@ -141,7 +141,7 @@ Monitor *monitor_at_point(double x, double y);
 Monitor *get_monitor_nearest_to(int32_t lx, int32_t ly);
 bool match_monitor_spec(char *spec, Monitor *m);
 Monitor *device_target_monitor(struct wlr_input_device *device);
-bool mango_output_commit(Monitor *m);
+bool arcwm_output_commit(Monitor *m);
 void enable_adaptive_sync(Monitor *m, struct wlr_output_state *state);
 void disable_adaptive_sync(Monitor *m, struct wlr_output_state *state);
 bool monitor_matches_rule(Monitor *m, const ConfigMonitorRule *rule);
@@ -167,7 +167,7 @@ void handle_output_frame(struct wl_listener *listener, void *data);
 void check_vrr_enable(Client *c);
 void handle_renderer_lost(struct wl_listener *listener, void *data);
 void setgaps(int32_t oh, int32_t ov, int32_t ih, int32_t iv);
-bool mango_scene_output_commit(struct wlr_scene_output *scene_output,
+bool arcwm_scene_output_commit(struct wlr_scene_output *scene_output,
 							   struct wlr_output_state *state);
 struct wlr_output_mode *get_nearest_output_mode(struct wlr_output *output,
 												int32_t width, int32_t height,

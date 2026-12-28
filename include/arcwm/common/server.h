@@ -1,5 +1,5 @@
-#ifndef __MANGO_SERVER_H__
-#define __MANGO_SERVER_H__ 1
+#ifndef __ARCWM_SERVER_H__
+#define __ARCWM_SERVER_H__ 1
 
 #include "arcwm/common/types.h"
 #include <stdbool.h>
@@ -40,7 +40,7 @@ typedef struct KeyMode {
 	bool isdefault;
 } KeyMode;
 
-struct MangoServer {
+struct ArcwmServer {
 	/* Display server / rendering core */
 	struct wl_display *display;
 	struct wl_event_loop *event_loop;
@@ -72,7 +72,7 @@ struct MangoServer {
 		*ext_image_copy_capture_manager;
 	struct wlr_pointer_gestures_v1 *pointer_gestures;
 	struct wlr_drm_lease_v1_manager *drm_lease_manager;
-	struct mango_print_status_manager *print_status_manager;
+	struct arcwm_print_status_manager *print_status_manager;
 
 	/* Pointer / cursor */
 	struct wlr_cursor *cursor;
@@ -96,7 +96,7 @@ struct MangoServer {
 	struct wl_listener tearing_new_object_listener;
 	struct wlr_input_method_manager_v2 *input_method_manager;
 	struct wlr_text_input_manager_v3 *text_input_manager;
-	struct mango_input_method_relay *input_method_relay;
+	struct arcwm_input_method_relay *input_method_relay;
 	struct wlr_ext_workspace_manager_v1 *ext_workspace_manager;
 	struct wl_listener ext_workspace_commit_listener;
 
@@ -128,7 +128,7 @@ struct MangoServer {
 	bool group_bar_drag_pending;
 	Client *group_bar_drag_client;
 	double group_bar_drag_x, group_bar_drag_y;
-	MangoBarDecoration *group_bar_hover;
+	ArcwmBarDecoration *group_bar_hover;
 	bool drop_to_group;
 
 	/* Outputs / monitors */
@@ -226,6 +226,6 @@ struct MangoServer {
 #endif
 };
 
-extern struct MangoServer server;
+extern struct ArcwmServer server;
 
 #endif

@@ -116,11 +116,11 @@ static void client_drag_card_restore_group_bars(Client *c) {
 	struct wlr_scene_tree *drag_tree = c->drag_card_tree;
 	struct wlr_scene_node *node, *tmp;
 	wl_list_for_each_safe(node, tmp, &drag_tree->children, link) {
-		MangoSceneNode *data = node->data;
+		ArcwmSceneNode *data = node->data;
 		if (!data || data->type != GroupBar)
 			continue;
 
-		MangoBarDecoration *bar = data->owner;
+		ArcwmBarDecoration *bar = data->owner;
 		Client *owner = bar ? bar->node_data : NULL;
 		int32_t x = node->x;
 		int32_t y = node->y;
@@ -212,21 +212,21 @@ bool client_drag_begin(Client *c, double x, double y) {
 	 */
 	struct wlr_box card_geometry = c->geom;
 	if (c->drag_to_tile && config.drag_tile_to_tile) {
-		int32_t source_width = MANGO_MAX(1, card_geometry.width);
-		int32_t source_height = MANGO_MAX(1, card_geometry.height);
-		int32_t max_width = MANGO_MAX(1, c->mon->m.width / 2);
-		int32_t max_height = MANGO_MAX(1, c->mon->m.height / 2);
+		int32_t source_width = ARCWM_MAX(1, card_geometry.width);
+		int32_t source_height = ARCWM_MAX(1, card_geometry.height);
+		int32_t max_width = ARCWM_MAX(1, c->mon->m.width / 2);
+		int32_t max_height = ARCWM_MAX(1, c->mon->m.height / 2);
 		double card_scale = 1.0;
 		if (source_width > max_width)
 			card_scale =
-				MANGO_MIN(card_scale, (double)max_width / source_width);
+				ARCWM_MIN(card_scale, (double)max_width / source_width);
 		if (source_height > max_height)
 			card_scale =
-				MANGO_MIN(card_scale, (double)max_height / source_height);
+				ARCWM_MIN(card_scale, (double)max_height / source_height);
 		int32_t card_width =
-			MANGO_MAX(1, (int32_t)lround(source_width * card_scale));
+			ARCWM_MAX(1, (int32_t)lround(source_width * card_scale));
 		int32_t card_height =
-			MANGO_MAX(1, (int32_t)lround(source_height * card_scale));
+			ARCWM_MAX(1, (int32_t)lround(source_height * card_scale));
 		card_geometry = (struct wlr_box){
 			.x = (int32_t)lround(x) - card_width / 2,
 			.y = (int32_t)lround(y) - card_height / 2,
@@ -281,8 +281,8 @@ void client_drag_card_layout(Client *c) {
 	struct wlr_box content = {
 		.x = border_x,
 		.y = border_y,
-		.width = MANGO_MAX(1, card.width - 2 * border_x),
-		.height = MANGO_MAX(1, card.height - 2 * border_y),
+		.width = ARCWM_MAX(1, card.width - 2 * border_x),
+		.height = ARCWM_MAX(1, card.height - 2 * border_y),
 	};
 
 	struct wlr_box geometry = {0};
@@ -338,8 +338,8 @@ void client_drag_card_layout(Client *c) {
 				 (int32_t)floor((entry->sx - natural_x) * surface_scale_x),
 			.y = content.y +
 				 (int32_t)floor((entry->sy - natural_y) * surface_scale_y),
-			.width = MANGO_MAX(1, (int32_t)ceil(surface_w * surface_scale_x)),
-			.height = MANGO_MAX(1, (int32_t)ceil(surface_h * surface_scale_y)),
+			.width = ARCWM_MAX(1, (int32_t)ceil(surface_w * surface_scale_x)),
+			.height = ARCWM_MAX(1, (int32_t)ceil(surface_h * surface_scale_y)),
 		};
 		struct wlr_box card_visible;
 		struct wlr_box visible;
@@ -399,7 +399,7 @@ bool client_drag_card_begin(Client *c, const struct wlr_box *geometry) {
 		wlr_scene_tree_create(server.layers[LyrSpecialOverlay]);
 	if (!tree)
 		return false;
-	MangoSceneNode *node_data = mango_scene_node_set(&tree->node, c->type, c);
+	ArcwmSceneNode *node_data = arcwm_scene_node_set(&tree->node, c->type, c);
 	if (!node_data) {
 		wlr_scene_node_destroy(&tree->node);
 		return false;
@@ -484,23 +484,23 @@ static Client *client_drag_group_bar_target_at(double x, double y,
 	bool scene_hit = false, bar_hit = false;
 
 	if (ignore) {
-		scene_hit = mango_scene_node_get_ignore_hit(&ignore->scene->node);
-		mango_scene_node_set_ignore_hit(&ignore->scene->node, true);
+		scene_hit = arcwm_scene_node_get_ignore_hit(&ignore->scene->node);
+		arcwm_scene_node_set_ignore_hit(&ignore->scene->node, true);
 		if (ignore->group_bar) {
-			bar_hit = mango_scene_node_get_ignore_hit(
+			bar_hit = arcwm_scene_node_get_ignore_hit(
 				&ignore->group_bar->scene->node);
-			mango_scene_node_set_ignore_hit(&ignore->group_bar->scene->node,
+			arcwm_scene_node_set_ignore_hit(&ignore->group_bar->scene->node,
 											true);
 		}
 	}
 
-	MangoBarDecoration *bar = NULL;
+	ArcwmBarDecoration *bar = NULL;
 	node_at_point(x, y, NULL, NULL, NULL, &bar, NULL, NULL);
 
 	if (ignore) {
-		mango_scene_node_set_ignore_hit(&ignore->scene->node, scene_hit);
+		arcwm_scene_node_set_ignore_hit(&ignore->scene->node, scene_hit);
 		if (ignore->group_bar)
-			mango_scene_node_set_ignore_hit(&ignore->group_bar->scene->node,
+			arcwm_scene_node_set_ignore_hit(&ignore->group_bar->scene->node,
 											bar_hit);
 	}
 
@@ -617,7 +617,7 @@ bool client_drag_finish_on_group(Client *c, double x, double y) {
 		server.drop_client = NULL;
 	}
 	client_group_join(c, target);
-	mango_seat_pointer_clear_focus(server.seat);
+	arcwm_seat_pointer_clear_focus(server.seat);
 	return true;
 }
 
@@ -643,7 +643,7 @@ void client_drag_cancel_wsov_handoff(Client *c) {
 		client_set_drop_area(server.drop_client);
 		server.drop_client = NULL;
 	}
-	mango_seat_pointer_clear_focus(server.seat);
+	arcwm_seat_pointer_clear_focus(server.seat);
 }
 
 Client *client_drag_find_closest_tiled(Client *c) {

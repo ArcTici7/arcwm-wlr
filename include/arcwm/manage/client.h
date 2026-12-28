@@ -85,8 +85,8 @@ struct Client {
 	struct wlr_scene_rect *drag_card_shield;
 	struct wlr_scene_rect *overview_card_shield;
 	struct wlr_scene_tree *overview_scene_surface;
-	MangoJumpLabel *jump_label_node;
-	MangoDimNode *dim_node;
+	ArcwmJumpLabel *jump_label_node;
+	ArcwmDimNode *dim_node;
 	struct wl_list link;
 	struct wl_list flink;
 	struct wl_list fadeout_link;
@@ -180,8 +180,8 @@ struct Client {
 	float scroller_stack_proportion;
 	float scroller_old_stack_proportion;
 	bool need_output_flush;
-	struct mango_animation animation;
-	struct mango_opacity_animation opacity_animation;
+	struct arcwm_animation animation;
+	struct arcwm_opacity_animation opacity_animation;
 	int32_t isterm, no_swallow;
 	int32_t allow_csd;
 	int32_t force_fakemaximize;
@@ -234,13 +234,13 @@ struct Client {
 	int32_t grid_row_idx;
 	uint32_t id;
 	/* manual group chain */
-	MangoBarDecoration *group_bar;
+	ArcwmBarDecoration *group_bar;
 	Client *group_prev;
 	Client *group_next;
 	bool is_group_focus;
 
 	/* auto tab chain; state kept fully separate from group */
-	MangoBarDecoration *tab_bar;
+	ArcwmBarDecoration *tab_bar;
 	Client *tab_prev;
 	Client *tab_next;
 	bool is_tab_focus;
@@ -328,7 +328,7 @@ void client_set_scale(struct wlr_surface *s, float scale);
 /*
  * Clips the XWayland root surface via source_box.
  *
- * The X11 buffer is physical (apps render 1:1) while clip is mango logical
+ * The X11 buffer is physical (apps render 1:1) while clip is arcwm logical
  * visibility. wlr_scene_subsurface_tree_set_clip would treat clip as surface
  * logical coordinates (XWayland state width/height is actually physical) and
  * scale up the content. Instead clip xwl_root_buffer directly with source_box +
@@ -481,7 +481,7 @@ void client_focus_group_member(Client *c);
 void client_check_tab_node_visible(Client *c);
 void client_raise_group(Client *c);
 void client_reparent_group(Client *c);
-void client_handle_decorate_click(MangoBarDecoration *gb);
+void client_handle_decorate_click(ArcwmBarDecoration *gb);
 void client_set_group_mon(Client *c, Monitor *m);
 void client_set_group_config(Client *c);
 void client_group_detach(Client *c);
@@ -497,7 +497,7 @@ void client_chain_unlink(Client *c, size_t prev_off, size_t next_off);
 bool client_gesture_driven(const Client *c);
 bool client_should_visible(Client *c);
 void client_update_visibility(Client *c);
-void mango_surface_frame_done(struct wlr_surface *surface, int sx, int sy,
+void arcwm_surface_frame_done(struct wlr_surface *surface, int sx, int sy,
 							  void *data);
 // Feeds frame callbacks to all surfaces (including subsurfaces) of hidden
 // windows so clients keep rendering in overview previews (stops frame callback

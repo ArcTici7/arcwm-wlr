@@ -174,8 +174,8 @@ void dwindle_assign(DwindleNode *node, int32_t ax, int32_t ay, int32_t aw,
 		if (node->client) {
 			if (!node->client->isfullscreen &&
 				!node->client->ismaximizescreen) {
-				struct wlr_box box = {ax, ay, MANGO_MAX(1, aw),
-									  MANGO_MAX(1, ah)};
+				struct wlr_box box = {ax, ay, ARCWM_MAX(1, aw),
+									  ARCWM_MAX(1, ah)};
 				client_tile_resize(node->client, box, 0);
 			}
 		}
@@ -189,12 +189,12 @@ void dwindle_assign(DwindleNode *node, int32_t ax, int32_t ay, int32_t aw,
 	node->container_w = aw;
 	node->container_h = ah;
 	if (node->split_h) {
-		int32_t w1 = MANGO_MAX(1, (int32_t)(aw * node->ratio) - gap_h / 2);
+		int32_t w1 = ARCWM_MAX(1, (int32_t)(aw * node->ratio) - gap_h / 2);
 		dwindle_assign(node->first, ax, ay, w1, ah, gap_h, gap_v);
 		dwindle_assign(node->second, ax + w1 + gap_h, ay, aw - w1 - gap_h, ah,
 					   gap_h, gap_v);
 	} else {
-		int32_t h1 = MANGO_MAX(1, (int32_t)(ah * node->ratio) - gap_v / 2);
+		int32_t h1 = ARCWM_MAX(1, (int32_t)(ah * node->ratio) - gap_v / 2);
 		dwindle_assign(node->first, ax, ay, aw, h1, gap_h, gap_v);
 		dwindle_assign(node->second, ax, ay + h1 + gap_v, aw, ah - h1 - gap_v,
 					   gap_h, gap_v);
@@ -488,7 +488,7 @@ void dwindle_resize_client(Monitor *m, Client *c) {
 
 	if (locked_horizontal_resize_node) {
 		float size =
-			(float)MANGO_MAX(1, locked_horizontal_resize_node->container_w);
+			(float)ARCWM_MAX(1, locked_horizontal_resize_node->container_w);
 		float offset = (float)(server.cursor->x - server.drag_begin_cursor_x);
 		locked_horizontal_resize_node->ratio =
 			locked_horizontal_resize_node->drag_init_ratio + offset / size;
@@ -498,7 +498,7 @@ void dwindle_resize_client(Monitor *m, Client *c) {
 
 	if (locked_vertical_resize_node) {
 		float size =
-			(float)MANGO_MAX(1, locked_vertical_resize_node->container_h);
+			(float)ARCWM_MAX(1, locked_vertical_resize_node->container_h);
 		float offset = (float)(server.cursor->y - server.drag_begin_cursor_y);
 		locked_vertical_resize_node->ratio =
 			locked_vertical_resize_node->drag_init_ratio + offset / size;
@@ -543,13 +543,13 @@ void dwindle_resize_client_step(Monitor *m, Client *c, int32_t dx, int32_t dy) {
 		return;
 
 	if (h_node && dx) {
-		float cw = (float)MANGO_MAX(1, h_node->container_w);
+		float cw = (float)ARCWM_MAX(1, h_node->container_w);
 		float delta = (float)dx / cw;
 		h_node->ratio = CLAMP_FLOAT(h_node->ratio + delta, 0.05f, 0.95f);
 	}
 
 	if (v_node && dy) {
-		float ch = (float)MANGO_MAX(1, v_node->container_h);
+		float ch = (float)ARCWM_MAX(1, v_node->container_h);
 		float delta = (float)dy / ch;
 		v_node->ratio = CLAMP_FLOAT(v_node->ratio + delta, 0.05f, 0.95f);
 	}

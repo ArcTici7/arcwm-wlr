@@ -27,7 +27,7 @@ bool output_set_render_format(Monitor *m, uint32_t candidates[], size_t count,
 		}
 	}
 
-	mango_error(true, WLR_DEBUG, "Failed to set render format");
+	arcwm_error(true, WLR_DEBUG, "Failed to set render format");
 	return false;
 }
 
@@ -42,11 +42,11 @@ bool output_format_in_candidates(uint32_t format, uint32_t candidates[],
 enum render_bit_depth bit_depth_from_format(uint32_t render_format) {
 	if (output_format_in_candidates(render_format, output_formats_10bit,
 									ARRAY_SIZE(output_formats_10bit)))
-		return MANGO_RENDER_BIT_DEPTH_10;
+		return ARCWM_RENDER_BIT_DEPTH_10;
 	if (output_format_in_candidates(render_format, output_formats_8bit,
 									ARRAY_SIZE(output_formats_8bit)))
-		return MANGO_RENDER_BIT_DEPTH_8;
-	return MANGO_RENDER_BIT_DEPTH_DEFAULT;
+		return ARCWM_RENDER_BIT_DEPTH_8;
+	return ARCWM_RENDER_BIT_DEPTH_DEFAULT;
 }
 
 bool output_supports_hdr(const Monitor *m, const char **reason) {
@@ -68,21 +68,21 @@ void output_state_setup_hdr(Monitor *m, bool silent,
 							struct wlr_output_state *state) {
 	uint32_t render_format = m->wlr_output->render_format;
 	enum render_bit_depth depth = config.hdr_depth;
-	if (depth == MANGO_RENDER_BIT_DEPTH_DEFAULT)
+	if (depth == ARCWM_RENDER_BIT_DEPTH_DEFAULT)
 		depth = bit_depth_from_format(render_format);
 
-	if (depth == MANGO_RENDER_BIT_DEPTH_10 &&
+	if (depth == ARCWM_RENDER_BIT_DEPTH_10 &&
 		bit_depth_from_format(render_format) != depth) {
 		if (!output_set_render_format(m, output_formats_10bit,
 									  ARRAY_SIZE(output_formats_10bit),
 									  state)) {
 			if (!silent)
-				mango_error(true, WLR_INFO,
+				arcwm_error(true, WLR_INFO,
 							"No 10 bit color formats supported, falling back to 8 bit.");
 			output_set_render_format(m, output_formats_8bit,
 									 ARRAY_SIZE(output_formats_8bit), state);
 		}
-	} else if (depth != MANGO_RENDER_BIT_DEPTH_10) {
+	} else if (depth != ARCWM_RENDER_BIT_DEPTH_10) {
 		output_set_render_format(m, output_formats_8bit,
 								 ARRAY_SIZE(output_formats_8bit), state);
 	}

@@ -12,7 +12,7 @@
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
 
-struct MangoServer server = {
+struct ArcwmServer server = {
 	.child_pid = -1,
 
 	.enable_gaps = 1, /* enables gaps, used by togglegaps */

@@ -29,7 +29,7 @@ typedef struct LayerSurface {
 	struct wl_listener unmap;
 	struct wl_listener surface_commit;
 
-	struct mango_animation animation;
+	struct arcwm_animation animation;
 	bool dirty;
 	int32_t no_blur;
 	int32_t no_animation;

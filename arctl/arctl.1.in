@@ -7,7 +7,7 @@ arctl \- send commands to the arcwm Wayland compositor and receive JSON response
 \fBarctl\fR \-\-help | \-h | help
 .SH DESCRIPTION
 \fBarctl\fR connects to a running \fBarcwm\fR(1) compositor via the UNIX domain socket
-specified by the \fIMANGO_INSTANCE_SIGNATURE\fR environment variable. It sends
+specified by the \fIARCWM_INSTANCE_SIGNATURE\fR environment variable. It sends
 the given command and prints the JSON reply to standard output. In \fBwatch\fR
 mode it keeps the connection open and prints a stream of updates as they
 occur.
@@ -132,7 +132,7 @@ Stream keyboard layout changes.
 Stream last open surface changes for a specific monitor (or the focused one).
 .SH ENVIRONMENT
 .TP
-\fIMANGO_INSTANCE_SIGNATURE\fR
+\fIARCWM_INSTANCE_SIGNATURE\fR
 Path to the compositor's IPC socket. Set automatically by \fBarcwm\fR(1).
 If unset, \fBarctl\fR prints an error and exits.
 .SH EXIT STATUS

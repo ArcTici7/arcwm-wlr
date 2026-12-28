@@ -28,17 +28,17 @@ static bool seat_input_is_pointer_blocked(struct wlr_seat *seat) {
 		   seat_pointer_focus_is_overview_client(seat);
 }
 
-void mango_seat_pointer_clear_focus(struct wlr_seat *seat) {
+void arcwm_seat_pointer_clear_focus(struct wlr_seat *seat) {
 	if (seat)
 		wlr_seat_pointer_clear_focus(seat);
 }
 
-void mango_seat_pointer_notify_clear_focus(struct wlr_seat *seat) {
+void arcwm_seat_pointer_notify_clear_focus(struct wlr_seat *seat) {
 	if (seat)
 		wlr_seat_pointer_notify_clear_focus(seat);
 }
 
-void mango_seat_pointer_notify_enter(struct wlr_seat *seat,
+void arcwm_seat_pointer_notify_enter(struct wlr_seat *seat,
 									 struct wlr_surface *surface, double sx,
 									 double sy) {
 	if (!seat)
@@ -52,13 +52,13 @@ void mango_seat_pointer_notify_enter(struct wlr_seat *seat,
 	wlr_seat_pointer_notify_enter(seat, surface, sx, sy);
 }
 
-void mango_seat_pointer_notify_motion(struct wlr_seat *seat, uint32_t time_msec,
+void arcwm_seat_pointer_notify_motion(struct wlr_seat *seat, uint32_t time_msec,
 									  double sx, double sy) {
 	if (seat && !seat_pointer_focus_is_overview_client(seat))
 		wlr_seat_pointer_notify_motion(seat, time_msec, sx, sy);
 }
 
-uint32_t mango_seat_pointer_notify_button(struct wlr_seat *seat,
+uint32_t arcwm_seat_pointer_notify_button(struct wlr_seat *seat,
 										  uint32_t time_msec, uint32_t button,
 										  enum wl_pointer_button_state state) {
 	if (!seat || seat_pointer_focus_is_overview_client(seat))
@@ -66,7 +66,7 @@ uint32_t mango_seat_pointer_notify_button(struct wlr_seat *seat,
 	return wlr_seat_pointer_notify_button(seat, time_msec, button, state);
 }
 
-void mango_seat_pointer_notify_axis(
+void arcwm_seat_pointer_notify_axis(
 	struct wlr_seat *seat, uint32_t time_msec, enum wl_pointer_axis orientation,
 	double value, int32_t value_discrete, enum wl_pointer_axis_source source,
 	enum wl_pointer_axis_relative_direction relative_direction) {
@@ -76,22 +76,22 @@ void mango_seat_pointer_notify_axis(
 									 relative_direction);
 }
 
-void mango_seat_pointer_notify_frame(struct wlr_seat *seat) {
+void arcwm_seat_pointer_notify_frame(struct wlr_seat *seat) {
 	if (seat && !seat_pointer_focus_is_overview_client(seat))
 		wlr_seat_pointer_notify_frame(seat);
 }
 
-void mango_seat_pointer_warp(struct wlr_seat *seat, double sx, double sy) {
+void arcwm_seat_pointer_warp(struct wlr_seat *seat, double sx, double sy) {
 	if (seat && !seat_pointer_focus_is_overview_client(seat))
 		wlr_seat_pointer_warp(seat, sx, sy);
 }
 
-void mango_seat_keyboard_notify_clear_focus(struct wlr_seat *seat) {
+void arcwm_seat_keyboard_notify_clear_focus(struct wlr_seat *seat) {
 	if (seat)
 		wlr_seat_keyboard_notify_clear_focus(seat);
 }
 
-void mango_seat_keyboard_notify_enter(
+void arcwm_seat_keyboard_notify_enter(
 	struct wlr_seat *seat, struct wlr_surface *surface,
 	const uint32_t keycodes[], size_t num_keycodes,
 	const struct wlr_keyboard_modifiers *modifiers) {
@@ -100,7 +100,7 @@ void mango_seat_keyboard_notify_enter(
 									   modifiers);
 }
 
-void mango_seat_keyboard_enter(struct wlr_seat *seat,
+void arcwm_seat_keyboard_enter(struct wlr_seat *seat,
 							   struct wlr_surface *surface,
 							   const uint32_t keycodes[], size_t num_keycodes,
 							   const struct wlr_keyboard_modifiers *modifiers) {
@@ -109,31 +109,31 @@ void mango_seat_keyboard_enter(struct wlr_seat *seat,
 								modifiers);
 }
 
-void mango_seat_keyboard_notify_key(struct wlr_seat *seat, uint32_t time_msec,
+void arcwm_seat_keyboard_notify_key(struct wlr_seat *seat, uint32_t time_msec,
 									uint32_t key, uint32_t state) {
 	if (seat)
 		wlr_seat_keyboard_notify_key(seat, time_msec, key, state);
 }
 
-void mango_seat_keyboard_notify_modifiers(
+void arcwm_seat_keyboard_notify_modifiers(
 	struct wlr_seat *seat, const struct wlr_keyboard_modifiers *modifiers) {
 	if (seat)
 		wlr_seat_keyboard_notify_modifiers(seat, modifiers);
 }
 
-void mango_seat_keyboard_send_key(struct wlr_seat *seat, uint32_t time_msec,
+void arcwm_seat_keyboard_send_key(struct wlr_seat *seat, uint32_t time_msec,
 								  uint32_t key, uint32_t state) {
 	if (seat)
 		wlr_seat_keyboard_send_key(seat, time_msec, key, state);
 }
 
-void mango_seat_keyboard_send_modifiers(
+void arcwm_seat_keyboard_send_modifiers(
 	struct wlr_seat *seat, const struct wlr_keyboard_modifiers *modifiers) {
 	if (seat)
 		wlr_seat_keyboard_send_modifiers(seat, modifiers);
 }
 
-void mango_pointer_gestures_send_swipe_begin(
+void arcwm_pointer_gestures_send_swipe_begin(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, uint32_t fingers) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -141,7 +141,7 @@ void mango_pointer_gestures_send_swipe_begin(
 												 fingers);
 }
 
-void mango_pointer_gestures_send_swipe_update(
+void arcwm_pointer_gestures_send_swipe_update(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, double dx, double dy) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -149,7 +149,7 @@ void mango_pointer_gestures_send_swipe_update(
 												  dy);
 }
 
-void mango_pointer_gestures_send_swipe_end(
+void arcwm_pointer_gestures_send_swipe_end(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, bool cancelled) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -157,7 +157,7 @@ void mango_pointer_gestures_send_swipe_end(
 											   cancelled);
 }
 
-void mango_pointer_gestures_send_pinch_begin(
+void arcwm_pointer_gestures_send_pinch_begin(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, uint32_t fingers) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -165,7 +165,7 @@ void mango_pointer_gestures_send_pinch_begin(
 												 fingers);
 }
 
-void mango_pointer_gestures_send_pinch_update(
+void arcwm_pointer_gestures_send_pinch_update(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, double dx, double dy, double scale, double rotation) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -173,7 +173,7 @@ void mango_pointer_gestures_send_pinch_update(
 												  dy, scale, rotation);
 }
 
-void mango_pointer_gestures_send_pinch_end(
+void arcwm_pointer_gestures_send_pinch_end(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, bool cancelled) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -181,7 +181,7 @@ void mango_pointer_gestures_send_pinch_end(
 											   cancelled);
 }
 
-void mango_pointer_gestures_send_hold_begin(
+void arcwm_pointer_gestures_send_hold_begin(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, uint32_t fingers) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -189,7 +189,7 @@ void mango_pointer_gestures_send_hold_begin(
 												fingers);
 }
 
-void mango_pointer_gestures_send_hold_end(
+void arcwm_pointer_gestures_send_hold_end(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, bool cancelled) {
 	if (gestures && !seat_input_is_pointer_blocked(seat))
@@ -197,7 +197,7 @@ void mango_pointer_gestures_send_hold_end(
 											  cancelled);
 }
 
-void mango_relative_pointer_send_relative_motion(
+void arcwm_relative_pointer_send_relative_motion(
 	struct wlr_relative_pointer_manager_v1 *manager, struct wlr_seat *seat,
 	uint64_t time_usec, double dx, double dy, double dx_unaccel,
 	double dy_unaccel) {
@@ -206,7 +206,7 @@ void mango_relative_pointer_send_relative_motion(
 			manager, seat, time_usec, dx, dy, dx_unaccel, dy_unaccel);
 }
 
-bool mango_input_method_keyboard_grab_send_key(
+bool arcwm_input_method_keyboard_grab_send_key(
 	struct wlr_input_method_keyboard_grab_v2 *keyboard_grab, uint32_t time,
 	uint32_t key, uint32_t state) {
 	if (!keyboard_grab)
@@ -215,7 +215,7 @@ bool mango_input_method_keyboard_grab_send_key(
 	return true;
 }
 
-bool mango_input_method_keyboard_grab_send_modifiers(
+bool arcwm_input_method_keyboard_grab_send_modifiers(
 	struct wlr_input_method_keyboard_grab_v2 *keyboard_grab,
 	struct wlr_keyboard_modifiers *modifiers) {
 	if (!keyboard_grab)

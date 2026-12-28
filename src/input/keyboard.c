@@ -248,10 +248,10 @@ bool keyboard_process_global_keypress(struct wlr_surface *last_surface,
 						(r->id && regex_match(r->id, appid) && r->title &&
 						 regex_match(r->title, title))) {
 						reset = true;
-						mango_seat_keyboard_enter(server.seat,
+						arcwm_seat_keyboard_enter(server.seat,
 												  client_surface(c), keycodes,
 												  0, &keyboard->modifiers);
-						mango_seat_keyboard_send_key(
+						arcwm_seat_keyboard_send_key(
 							server.seat, event->time_msec, event->keycode,
 							event->state);
 						goto done;
@@ -263,7 +263,7 @@ bool keyboard_process_global_keypress(struct wlr_surface *last_surface,
 
 done:
 	if (reset)
-		mango_seat_keyboard_enter(server.seat, last_surface, keycodes, 0,
+		arcwm_seat_keyboard_enter(server.seat, last_surface, keycodes, 0,
 								  &keyboard->modifiers);
 	return reset;
 }
@@ -273,7 +273,7 @@ void handle_keyboard_shortcuts_inhibitor_destroy(struct wl_listener *listener,
 	KeyboardShortcutsInhibitor *inhibitor =
 		wl_container_of(listener, inhibitor, destroy);
 
-	mango_error(true, WLR_DEBUG, "Removing keyboard shortcuts inhibitor");
+	arcwm_error(true, WLR_DEBUG, "Removing keyboard shortcuts inhibitor");
 
 	wl_list_remove(&inhibitor->link);
 	wl_list_remove(&inhibitor->destroy.link);
@@ -302,7 +302,7 @@ void handle_keyboard_shortcuts_inhibit_new_inhibitor(
 		return;
 	}
 
-	mango_error(true, WLR_DEBUG, "Adding keyboard shortcuts inhibitor");
+	arcwm_error(true, WLR_DEBUG, "Adding keyboard shortcuts inhibitor");
 
 	KeyboardShortcutsInhibitor *kbsinhibitor =
 		calloc(1, sizeof(KeyboardShortcutsInhibitor));
@@ -321,7 +321,7 @@ void handle_keyboard_shortcuts_inhibit_new_inhibitor(
 int32_t keyboard_sync_keymap(void *data) {
 	reset_keyboard_layout();
 	// we only need to sync keymap once
-	mango_error(true, WLR_INFO, "timer to synckeymap done");
+	arcwm_error(true, WLR_INFO, "timer to synckeymap done");
 	wl_event_source_timer_update(server.sync_keymap, 0);
 	return 0;
 }
@@ -341,7 +341,7 @@ void standalone_keyboard_apply_config(KeyboardGroup *group,
 
 	struct xkb_keymap *keymap = compile_rule_keymap(rule);
 	if (!keymap && rule) {
-		mango_error(false, WLR_ERROR,
+		arcwm_error(false, WLR_ERROR,
 					"Failed to compile devicerule keymap for %s, "
 					"falling back to the global layout",
 					group->keyboard->base.name ? group->keyboard->base.name
@@ -477,7 +477,7 @@ KeyboardGroup *keyboard_group_create(void) {
 	keymap = xkb_keymap_new_from_names(context, &config.xkb_rules,
 									   XKB_KEYMAP_COMPILE_NO_FLAGS);
 	if (!keymap) {
-		mango_error(false, WLR_ERROR,
+		arcwm_error(false, WLR_ERROR,
 					"Failed to compile keymap (layout=\"%s\" variant=\"%s\" "
 					"options=\"%s\"), falling back to the default layout",
 					config.xkb_rules.layout ? config.xkb_rules.layout : "",
@@ -802,7 +802,7 @@ void handle_keyboard_key(struct wl_listener *listener, void *data) {
 	if (hit_global) {
 		return;
 	}
-	if (!mango_im_keyboard_grab_forward_key(group, event)) {
+	if (!arcwm_im_keyboard_grab_forward_key(group, event)) {
 		// prev_seat_keyboard records the keyboard that owned the seat before
 		// this one took over, so the seat can be returned to it on destroy.
 		// Only update it when this keyboard does not already own the seat; an
@@ -814,7 +814,7 @@ void handle_keyboard_key(struct wl_listener *listener, void *data) {
 			group->prev_seat_keyboard = active;
 		wlr_seat_set_keyboard(server.seat, group->keyboard);
 		/* Pass unhandled keycodes along to the client. */
-		mango_seat_keyboard_notify_key(server.seat, event->time_msec,
+		arcwm_seat_keyboard_notify_key(server.seat, event->time_msec,
 									   event->keycode, event->state);
 	}
 }
@@ -830,7 +830,7 @@ void handle_keyboard_modifiers(struct wl_listener *listener, void *data) {
 	if (!group->keyboard->xkb_state)
 		return;
 
-	if (!mango_im_keyboard_grab_forward_modifiers(group)) {
+	if (!arcwm_im_keyboard_grab_forward_modifiers(group)) {
 
 		// prev_seat_keyboard records the keyboard that owned the seat before
 		// this one took over, so the seat can be returned to it on destroy.
@@ -843,7 +843,7 @@ void handle_keyboard_modifiers(struct wl_listener *listener, void *data) {
 			group->prev_seat_keyboard = active;
 		wlr_seat_set_keyboard(server.seat, group->keyboard);
 		/* Send modifiers to the client. */
-		mango_seat_keyboard_notify_modifiers(server.seat,
+		arcwm_seat_keyboard_notify_modifiers(server.seat,
 											 &group->keyboard->modifiers);
 	}
 
@@ -859,13 +859,13 @@ void handle_keyboard_modifiers(struct wl_listener *listener, void *data) {
 void reset_keyboard_layout(void) {
 	if (!server.keyboard_group || !server.keyboard_group->wlr_group ||
 		!server.seat) {
-		mango_error(true, WLR_ERROR, "Invalid keyboard group or seat");
+		arcwm_error(true, WLR_ERROR, "Invalid keyboard group or seat");
 		return;
 	}
 
 	struct wlr_keyboard *keyboard = server.keyboard_group->keyboard;
 	if (!keyboard || !keyboard->keymap) {
-		mango_error(true, WLR_ERROR, "Invalid keyboard or keymap");
+		arcwm_error(true, WLR_ERROR, "Invalid keyboard or keymap");
 		return;
 	}
 
@@ -874,21 +874,21 @@ void reset_keyboard_layout(void) {
 		keyboard->xkb_state, XKB_STATE_LAYOUT_EFFECTIVE);
 	const int32_t num_layouts = xkb_keymap_num_layouts(keyboard->keymap);
 	if (num_layouts < 1) {
-		mango_error(true, WLR_INFO, "No layouts available");
+		arcwm_error(true, WLR_INFO, "No layouts available");
 		return;
 	}
 
 	// Create context
 	struct xkb_context *context = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
 	if (!context) {
-		mango_error(true, WLR_ERROR, "Failed to create XKB context");
+		arcwm_error(true, WLR_ERROR, "Failed to create XKB context");
 		return;
 	}
 
 	struct xkb_keymap *new_keymap = xkb_keymap_new_from_names(
 		context, &config.xkb_rules, XKB_KEYMAP_COMPILE_NO_FLAGS);
 	if (!new_keymap) {
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"Failed to compile keymap (invalid layout?), keeping the "
 					"current keymap");
 		goto cleanup_context;
@@ -897,14 +897,14 @@ void reset_keyboard_layout(void) {
 	// Validates that the new keymap has layouts.
 	const int32_t new_num_layouts = xkb_keymap_num_layouts(new_keymap);
 	if (new_num_layouts < 1) {
-		mango_error(true, WLR_ERROR, "New keymap has no layouts");
+		arcwm_error(true, WLR_ERROR, "New keymap has no layouts");
 		xkb_keymap_unref(new_keymap);
 		goto cleanup_context;
 	}
 
 	// Ensures the current layout index is valid in the new keymap.
 	if (current >= new_num_layouts) {
-		mango_error(true, WLR_INFO,
+		arcwm_error(true, WLR_INFO,
 					"Current layout index %u out of range for new keymap, "
 					"resetting to 0",
 					current);
@@ -924,7 +924,7 @@ void reset_keyboard_layout(void) {
 
 	// Update seat
 	wlr_seat_set_keyboard(server.seat, keyboard);
-	mango_seat_keyboard_notify_modifiers(server.seat, &keyboard->modifiers);
+	arcwm_seat_keyboard_notify_modifiers(server.seat, &keyboard->modifiers);
 
 	InputDevice *id;
 	wl_list_for_each(id, &server.input_devices, link) {

@@ -81,7 +81,7 @@ set, otherwise the first available of \fBfoot\fR, \fBalacritty\fR,
 Terminal used for terminal buttons.
 .TP
 \fIWAYLAND_DISPLAY\fR
-Wayland display to connect to. Set automatically inside a \fBmango\fR(1)
+Wayland display to connect to. Set automatically inside a \fBarcwm\fR(1)
 session.
 .SH EXIT STATUS
 .TP
@@ -91,6 +91,6 @@ Success (or help message printed).
 \fBEXIT_FAILURE\fR
 An error occurred (failed to connect to the compositor, missing globals, etc.).
 .SH SEE ALSO
-\fBmango\fR(1), \fBarctl\fR(1), \fBsh\fR(1)
+\fBarcwm\fR(1), \fBarctl\fR(1), \fBsh\fR(1)
 .SH BUGS
 Report issues at the project's issue tracker.

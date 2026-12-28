@@ -20,7 +20,7 @@ struct ivec2 {
 	int32_t x, y, width, height;
 };
 
-struct mango_animation {
+struct arcwm_animation {
 	bool should_animate;
 	bool running;
 	bool tagining;
@@ -38,7 +38,7 @@ struct mango_animation {
 	int32_t action;
 };
 
-struct mango_opacity_animation {
+struct arcwm_opacity_animation {
 	bool running;
 	float current_opacity;
 	float target_opacity;

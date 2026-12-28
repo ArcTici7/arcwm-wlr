@@ -380,7 +380,7 @@ int32_t client_is_unmanaged(Client *c) {
 }
 void client_notify_enter(struct wlr_surface *s, struct wlr_keyboard *kb) {
 	if (!kb) {
-		mango_seat_keyboard_notify_enter(server.seat, s, NULL, 0, NULL);
+		arcwm_seat_keyboard_notify_enter(server.seat, s, NULL, 0, NULL);
 		return;
 	}
 
@@ -392,7 +392,7 @@ void client_notify_enter(struct wlr_surface *s, struct wlr_keyboard *kb) {
 		if (!keyboard_is_bound_key(kb->keycodes[i] + 8))
 			keys[num_keys++] = kb->keycodes[i];
 	}
-	mango_seat_keyboard_notify_enter(server.seat, s, keys, num_keys,
+	arcwm_seat_keyboard_notify_enter(server.seat, s, keys, num_keys,
 									 &kb->modifiers);
 }
 
@@ -418,7 +418,7 @@ void client_set_state_colors(Client *c, const float border_color[4],
 	client_set_border_color(c, border_color);
 
 	if (c->dim_node) {
-		mango_dim_node_set_color(c->dim_node, dim_color);
+		arcwm_dim_node_set_color(c->dim_node, dim_color);
 	}
 }
 
@@ -443,7 +443,7 @@ void client_set_scale(struct wlr_surface *s, float scale) {
 /*
  * Clips the XWayland root surface via source_box.
  *
- * The X11 buffer is physical (apps render 1:1) while clip is mango logical
+ * The X11 buffer is physical (apps render 1:1) while clip is arcwm logical
  * visibility. wlr_scene_subsurface_tree_set_clip would treat clip as surface
  * logical coordinates (XWayland state width/height is actually physical) and
  * scale up the content. Instead clip xwl_root_buffer directly with source_box +
@@ -553,8 +553,8 @@ void client_update_xwayland_clip(Client *c, struct wlr_box *clip) {
 			src = (struct wlr_fbox){
 				.x = dev.x,
 				.y = dev.y,
-				.width = MANGO_MIN(dev.width, (float)buf->width - dev.x),
-				.height = MANGO_MIN(dev.height, (float)buf->height - dev.y),
+				.width = ARCWM_MIN(dev.width, (float)buf->width - dev.x),
+				.height = ARCWM_MIN(dev.height, (float)buf->height - dev.y),
 			};
 		}
 	}
@@ -1671,7 +1671,7 @@ void set_float_malposition(Client *tc) {
 	if (!tc || !tc->mon)
 		return;
 
-	offset = MANGO_MIN(tc->mon->w.width / 20, tc->mon->w.height / 20);
+	offset = ARCWM_MIN(tc->mon->w.width / 20, tc->mon->w.height / 20);
 
 	wl_list_for_each(c, &server.clients, link) {
 		if (c->isfloating && c != tc && VISIBLEON(c, tc->mon) &&
@@ -2142,7 +2142,7 @@ bool xwayland_scene_buffer_point_accepts_input(struct wlr_scene_buffer *buffer,
 	}
 
 	double consumer_scale = 1.0;
-	MangoSceneNode *scene_data = mango_scene_node_find(&buffer->node);
+	ArcwmSceneNode *scene_data = arcwm_scene_node_find(&buffer->node);
 	if (scene_data && scene_data->type == X11) {
 		Client *c = scene_data->owner;
 #ifdef XWAYLAND
@@ -2368,7 +2368,7 @@ void handle_client_map(struct wl_listener *listener, void *data) {
 	c->surface_clip = (struct wlr_box){0};
 	if (c->type == XDGShell)
 		client_init_wayland_surface_scaling(c);
-	mango_scene_node_set(&c->scene->node, c->type, c);
+	arcwm_scene_node_set(&c->scene->node, c->type, c);
 
 	client_init_xwayland(c);
 
@@ -2739,14 +2739,14 @@ void handle_client_unmap(struct wl_listener *listener, void *data) {
 	}
 
 	if (c->jump_label_node) {
-		mango_jump_label_node_destroy(c->jump_label_node);
+		arcwm_jump_label_node_destroy(c->jump_label_node);
 		c->jump_label_node = NULL;
 	}
 
 	client_remove_group_bar(c);
 
 	if (c->dim_node) {
-		mango_dim_node_destroy(c->dim_node);
+		arcwm_dim_node_destroy(c->dim_node);
 		c->dim_node = NULL;
 	}
 
@@ -3160,8 +3160,8 @@ void client_focus(Client *c, FocusOpts opts) {
 		}
 
 		// clear text input focus state
-		mango_im_relay_set_focus(server.input_method_relay, NULL);
-		mango_seat_keyboard_notify_clear_focus(server.seat);
+		arcwm_im_relay_set_focus(server.input_method_relay, NULL);
+		arcwm_seat_keyboard_notify_clear_focus(server.seat);
 		check_vrr_enable(c);
 		if (server.active_constraint) {
 			pointer_constrain_cursor(NULL);
@@ -3179,7 +3179,7 @@ void client_focus(Client *c, FocusOpts opts) {
 	/* Set text input focus after keyboard enter, matching sway. This avoids
 	 * clients such as kitty issuing a second enable which clears the cursor
 	 * rectangle before the position is updated. */
-	mango_im_relay_set_focus(server.input_method_relay, client_surface(c));
+	arcwm_im_relay_set_focus(server.input_method_relay, client_surface(c));
 
 	/* Activate the new client */
 	client_activate_surface(client_surface(c), 1);
@@ -3824,12 +3824,12 @@ void client_update_border_color(Client *c) {
 
 void client_add_dim_node(Client *c) {
 	c->dim_node =
-		mango_dim_node_create(c->scene_surface, config.dim_unfocused_color);
+		arcwm_dim_node_create(c->scene_surface, config.dim_unfocused_color);
 	if (!c->dim_node) {
 		return;
 	}
 
-	mango_dim_node_set_enabled(c->dim_node, false);
+	arcwm_dim_node_set_enabled(c->dim_node, false);
 }
 
 void client_exchange(Client *c1, Client *c2) {
@@ -3935,7 +3935,7 @@ void client_replace(Client *c, Client *w, bool is_group_change_member,
 	}
 
 	client_unpark(c, w);
-	mango_bar_decoration_set_focus(c->group_bar,
+	arcwm_bar_decoration_set_focus(c->group_bar,
 								   server.selected_monitor &&
 									   c == server.selected_monitor->sel);
 
@@ -4084,8 +4084,8 @@ void client_update_oldmonname_record(Client *c, Monitor *m) {
 
 void client_set_bounds(Client *c, struct wlr_box *bbox) {
 	/* set minimum possible */
-	c->geom.width = MANGO_MAX(1 + 2 * (int32_t)c->bw, c->geom.width);
-	c->geom.height = MANGO_MAX(1 + 2 * (int32_t)c->bw, c->geom.height);
+	c->geom.width = ARCWM_MAX(1 + 2 * (int32_t)c->bw, c->geom.width);
+	c->geom.height = ARCWM_MAX(1 + 2 * (int32_t)c->bw, c->geom.height);
 
 	if (c->geom.x >= bbox->x + bbox->width)
 		c->geom.x = bbox->x + bbox->width - c->geom.width;
@@ -4235,7 +4235,7 @@ bool client_should_visible(Client *c) {
  * instead of being flagged one member at a time.
  */
 static void client_update_input_penetration(Client *c) {
-	mango_scene_node_set_ignore_hit(&c->scene->node, c->animation.tagouting);
+	arcwm_scene_node_set_ignore_hit(&c->scene->node, c->animation.tagouting);
 }
 
 void client_update_visibility(Client *c) {
@@ -4267,7 +4267,7 @@ void client_pending_force_kill(Client *c) {
 
 void client_add_jump_label_node(Client *c) {
 	c->jump_label_node =
-		mango_jump_label_node_create(c->scene, config.jumplabeldata);
+		arcwm_jump_label_node_create(c->scene, config.jumplabeldata);
 	if (!c->jump_label_node)
 		return;
 	/* In overview, labels must be displayed above the card tree. */
@@ -4336,7 +4336,7 @@ void client_add_group_bar(Client *c) {
 void client_update_group_bar_title(Client *c) {
 	if (!c || !c->group_bar)
 		return;
-	mango_bar_decoration_update(c->group_bar, client_get_title(c),
+	arcwm_bar_decoration_update(c->group_bar, client_get_title(c),
 								c->mon ? c->mon->wlr_output->scale
 								: server.selected_monitor
 									? server.selected_monitor->wlr_output->scale
@@ -4346,8 +4346,8 @@ void client_update_group_bar_title(Client *c) {
 void client_set_group_bar_config(Client *c) {
 	if (!c || !c->group_bar)
 		return;
-	mango_bar_decoration_apply_config(c->group_bar, &config.groupbardata);
-	mango_bar_decoration_set_close_color(c->group_bar,
+	arcwm_bar_decoration_apply_config(c->group_bar, &config.groupbardata);
+	arcwm_bar_decoration_set_close_color(c->group_bar,
 										 config.group_bar_button_color);
 }
 
@@ -4360,7 +4360,7 @@ void client_remove_group_bar(Client *c) {
 		server.group_bar_drag_client = NULL;
 		server.group_bar_drag_pending = false;
 	}
-	mango_bar_decoration_destroy(c->group_bar);
+	arcwm_bar_decoration_destroy(c->group_bar);
 	c->group_bar = NULL;
 }
 
@@ -4380,10 +4380,10 @@ bool client_group_swap_focus(Client *c) {
 	cur_focusing->is_group_focus = false;
 	c->mon = cur_focusing->mon;
 	client_replace(c, cur_focusing, true, false);
-	mango_bar_decoration_set_focus(cur_focusing->group_bar, false);
+	arcwm_bar_decoration_set_focus(cur_focusing->group_bar, false);
 
 	c->is_group_focus = true;
-	mango_bar_decoration_set_focus(c->group_bar, true);
+	arcwm_bar_decoration_set_focus(c->group_bar, true);
 
 	client_reparent_group(c);
 
@@ -4420,9 +4420,9 @@ void client_check_tab_node_visible(Client *c) {
 		 * group in sync so a hidden member cannot leave a clickable
 		 * segment behind. */
 		wlr_scene_node_set_enabled(&cur->group_bar->scene->node, show);
-		mango_scene_node_set_ignore_hit(&cur->group_bar->scene->node, !show);
-		mango_bar_decoration_set_focus(cur->group_bar, show && focused);
-		mango_bar_decoration_set_close(cur->group_bar, show_close,
+		arcwm_scene_node_set_ignore_hit(&cur->group_bar->scene->node, !show);
+		arcwm_bar_decoration_set_focus(cur->group_bar, show && focused);
+		arcwm_bar_decoration_set_close(cur->group_bar, show_close,
 									   config.group_bar_button_size,
 									   config.group_bar_button_margin);
 		cur = cur->group_next;
@@ -4513,7 +4513,7 @@ void client_reparent_group(Client *c) {
 
 }
 
-void client_handle_decorate_click(MangoBarDecoration *bar) {
+void client_handle_decorate_click(ArcwmBarDecoration *bar) {
 
 	if (!bar || !bar->node_data)
 		return;
@@ -4539,7 +4539,7 @@ void client_set_group_mon(Client *c, Monitor *m) {
 void client_set_group_config(Client *c) {
 	Client *cur = client_group_head(c);
 	while (cur) {
-		mango_jump_label_node_apply_config(cur->jump_label_node,
+		arcwm_jump_label_node_apply_config(cur->jump_label_node,
 										   &config.jumplabeldata);
 		client_set_drop_area_color(cur);
 		wlr_scene_rect_set_color(cur->splitindicator[0], config.splitcolor);
@@ -4636,7 +4636,7 @@ void client_group_replace(Client *old, Client *new) {
 	client_group_mark_dirty(new);
 }
 
-void mango_surface_frame_done(struct wlr_surface *surface, int sx, int sy,
+void arcwm_surface_frame_done(struct wlr_surface *surface, int sx, int sy,
 							  void *data) {
 	wlr_surface_send_frame_done(surface, data);
 }
@@ -4650,7 +4650,7 @@ void client_send_frame_done(Client *c, const struct timespec *now) {
 	struct wlr_surface *s = client_surface(c);
 	if (!s)
 		return;
-	wlr_surface_for_each_surface(s, mango_surface_frame_done, (void *)now);
+	wlr_surface_for_each_surface(s, arcwm_surface_frame_done, (void *)now);
 }
 
 bool client_force_render(Client *c) {
@@ -4954,7 +4954,7 @@ void handle_xwayland_surface_commit(struct wl_listener *listener, void *data) {
 	/* Overview card nodes are independent scene_surfaces that auto-update on
 	 * commit. */
 
-	/* Compares the acked X11 geometry with the one mango configured. */
+	/* Compares the acked X11 geometry with the one arcwm configured. */
 	struct wlr_box xgeo;
 	client_get_x11_geometry(c, &xgeo);
 

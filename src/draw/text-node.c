@@ -35,7 +35,7 @@ PangoFontDescription *get_cached_font_desc(const char *font_desc) {
 	return desc;
 }
 
-void mango_text_global_finish(void) {
+void arcwm_text_global_finish(void) {
 	if (font_desc_cache) {
 		g_hash_table_destroy(font_desc_cache);
 		font_desc_cache = NULL;
@@ -44,7 +44,7 @@ void mango_text_global_finish(void) {
 }
 
 void text_buffer_destroy(struct wlr_buffer *wlr_buffer) {
-	struct mango_text_buffer *buf = wl_container_of(wlr_buffer, buf, base);
+	struct arcwm_text_buffer *buf = wl_container_of(wlr_buffer, buf, base);
 	if (buf->surface) {
 		cairo_surface_destroy(buf->surface);
 	}
@@ -58,7 +58,7 @@ bool text_buffer_begin_data_ptr_access(struct wlr_buffer *wlr_buffer,
 		return false;
 	}
 
-	struct mango_text_buffer *buf = wl_container_of(wlr_buffer, buf, base);
+	struct arcwm_text_buffer *buf = wl_container_of(wlr_buffer, buf, base);
 	if (!buf->surface) {
 		return false;
 	}
@@ -145,7 +145,7 @@ static void layout_configure(PangoLayout *layout, const char *font_desc,
 	pango_layout_set_text(layout, text, -1);
 }
 
-static void measure_init(struct mango_text_measure *measure) {
+static void measure_init(struct arcwm_text_measure *measure) {
 	measure->surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 1, 1);
 	measure->cr = cairo_create(measure->surface);
 	measure->context = pango_cairo_create_context(measure->cr);
@@ -153,7 +153,7 @@ static void measure_init(struct mango_text_measure *measure) {
 	measure->scale = 1.0f;
 }
 
-static void measure_finish(struct mango_text_measure *measure) {
+static void measure_finish(struct arcwm_text_measure *measure) {
 	if (measure->layout) {
 		g_object_unref(measure->layout);
 		measure->layout = NULL;
@@ -172,7 +172,7 @@ static void measure_finish(struct mango_text_measure *measure) {
 	}
 }
 
-static void measure_text(struct mango_text_measure *measure,
+static void measure_text(struct arcwm_text_measure *measure,
 						 const char *font_desc, const char *text, float scale,
 						 int32_t *out_pixel_w, int32_t *out_pixel_h) {
 	if (scale <= 0.0f) {
@@ -187,7 +187,7 @@ static void measure_text(struct mango_text_measure *measure,
 	pango_layout_get_pixel_size(measure->layout, out_pixel_w, out_pixel_h);
 }
 
-static char *text_ellipsize_line(struct mango_text_measure *measure,
+static char *text_ellipsize_line(struct arcwm_text_measure *measure,
 								 const char *font_desc, const char *text,
 								 float scale, int32_t max_pixel_w) {
 	int32_t pixel_w = 0, pixel_h = 0;
@@ -214,7 +214,7 @@ static char *text_ellipsize_line(struct mango_text_measure *measure,
 	return g_strdup_printf("%.*s…", best, text);
 }
 
-static char *text_ellipsize(struct mango_text_measure *measure,
+static char *text_ellipsize(struct arcwm_text_measure *measure,
 							const char *font_desc, const char *text,
 							float scale, int32_t max_pixel_w) {
 	if (!strchr(text, '\n'))
@@ -250,7 +250,7 @@ static char *text_ellipsize(struct mango_text_measure *measure,
 }
 
 static cairo_surface_t *
-text_surface_create(struct mango_text_measure *measure, const char *font_desc,
+text_surface_create(struct arcwm_text_measure *measure, const char *font_desc,
 					const char *text, float scale, const float color[4],
 					int32_t *out_pixel_w, int32_t *out_pixel_h) {
 	if (scale <= 0.0f) {
@@ -297,7 +297,7 @@ text_surface_create(struct mango_text_measure *measure, const char *font_desc,
 }
 
 static cairo_surface_t *text_surface_create_two_lines(
-	struct mango_text_measure *measure, const char *font_desc,
+	struct arcwm_text_measure *measure, const char *font_desc,
 	const char *first, const char *second, float scale, const float color[4],
 	int32_t *out_pixel_w, int32_t *out_pixel_h) {
 	int32_t first_w, first_h, second_w, second_h;
@@ -347,7 +347,7 @@ static cairo_surface_t *text_surface_create_two_lines(
 }
 
 static void text_node_install(struct wlr_scene_buffer *scene_buffer,
-							  struct mango_text_buffer **slot,
+							  struct arcwm_text_buffer **slot,
 							  cairo_surface_t *surface, int32_t pixel_w,
 							  int32_t pixel_h) {
 	if (*slot) {
@@ -361,7 +361,7 @@ static void text_node_install(struct wlr_scene_buffer *scene_buffer,
 		return;
 	}
 
-	struct mango_text_buffer *buf = calloc(1, sizeof(*buf));
+	struct arcwm_text_buffer *buf = calloc(1, sizeof(*buf));
 	if (!buf) {
 		cairo_surface_destroy(surface);
 		return;
@@ -423,7 +423,7 @@ static void text_node_apply_size(struct wlr_scene_buffer *scene_buffer,
 }
 
 static void text_node_clear(struct wlr_scene_buffer *scene_buffer,
-							struct mango_text_buffer **slot,
+							struct arcwm_text_buffer **slot,
 							struct wlr_scene_rect *border,
 							struct wlr_scene_rect *bg) {
 	text_node_install(scene_buffer, slot, NULL, 0, 0);
@@ -435,9 +435,9 @@ static void text_node_clear(struct wlr_scene_buffer *scene_buffer,
 #endif
 }
 
-MangoJumpLabel *mango_jump_label_node_create(struct wlr_scene_tree *parent,
+ArcwmJumpLabel *arcwm_jump_label_node_create(struct wlr_scene_tree *parent,
 											 DecorateDrawData data) {
-	MangoJumpLabel *node = calloc(1, sizeof(*node));
+	ArcwmJumpLabel *node = calloc(1, sizeof(*node));
 	if (!node)
 		return NULL;
 
@@ -477,7 +477,7 @@ MangoJumpLabel *mango_jump_label_node_create(struct wlr_scene_tree *parent,
 	return node;
 }
 
-void mango_jump_label_node_destroy(MangoJumpLabel *node) {
+void arcwm_jump_label_node_destroy(ArcwmJumpLabel *node) {
 	if (!node)
 		return;
 
@@ -499,7 +499,7 @@ void mango_jump_label_node_destroy(MangoJumpLabel *node) {
 	free(node);
 }
 
-static void jump_label_apply_geometry(MangoJumpLabel *node) {
+static void jump_label_apply_geometry(ArcwmJumpLabel *node) {
 	float scale = node->cached_scale > 0.0f ? node->cached_scale : 1.0f;
 
 	text_node_apply_size(node->scene_buffer, node->surface_pixel_w,
@@ -532,7 +532,7 @@ static void jump_label_apply_geometry(MangoJumpLabel *node) {
 								border + node->padding_y);
 }
 
-void mango_jump_label_node_update(MangoJumpLabel *node, const char *text,
+void arcwm_jump_label_node_update(ArcwmJumpLabel *node, const char *text,
 								  float scale) {
 	if (!node || !text)
 		return;
@@ -569,18 +569,18 @@ void mango_jump_label_node_update(MangoJumpLabel *node, const char *text,
 	jump_label_apply_geometry(node);
 }
 
-void mango_jump_label_node_set_focus(MangoJumpLabel *node, bool focused) {
+void arcwm_jump_label_node_set_focus(ArcwmJumpLabel *node, bool focused) {
 	if (!node || node->focused == focused)
 		return;
 	node->focused = focused;
 	if (node->cached_text) {
-		mango_jump_label_node_update(
+		arcwm_jump_label_node_update(
 			node, node->cached_text,
 			node->cached_scale > 0.0f ? node->cached_scale : 1.0f);
 	}
 }
 
-void mango_jump_label_node_set_background(MangoJumpLabel *node, float r,
+void arcwm_jump_label_node_set_background(ArcwmJumpLabel *node, float r,
 										  float g, float b, float a) {
 	if (!node)
 		return;
@@ -589,13 +589,13 @@ void mango_jump_label_node_set_background(MangoJumpLabel *node, float r,
 	node->bg_color[2] = b;
 	node->bg_color[3] = a;
 	if (node->cached_text) {
-		mango_jump_label_node_update(
+		arcwm_jump_label_node_update(
 			node, node->cached_text,
 			node->cached_scale > 0.0f ? node->cached_scale : 1.0f);
 	}
 }
 
-void mango_jump_label_node_set_border(MangoJumpLabel *node, float r, float g,
+void arcwm_jump_label_node_set_border(ArcwmJumpLabel *node, float r, float g,
 									  float b, float a, int32_t width,
 									  int32_t radius) {
 	if (!node)
@@ -607,94 +607,94 @@ void mango_jump_label_node_set_border(MangoJumpLabel *node, float r, float g,
 	node->border_width = width > 0 ? width : 0;
 	node->corner_radius = radius;
 	if (node->cached_text) {
-		mango_jump_label_node_update(
+		arcwm_jump_label_node_update(
 			node, node->cached_text,
 			node->cached_scale > 0.0f ? node->cached_scale : 1.0f);
 	}
 }
 
-void mango_jump_label_node_set_padding(MangoJumpLabel *node, int32_t pad_x,
+void arcwm_jump_label_node_set_padding(ArcwmJumpLabel *node, int32_t pad_x,
 									   int32_t pad_y) {
 	if (!node)
 		return;
 	node->padding_x = pad_x >= 0 ? pad_x : 0;
 	node->padding_y = pad_y >= 0 ? pad_y : 0;
 	if (node->cached_text) {
-		mango_jump_label_node_update(
+		arcwm_jump_label_node_update(
 			node, node->cached_text,
 			node->cached_scale > 0.0f ? node->cached_scale : 1.0f);
 	}
 }
 
-MangoBarDecoration *mango_bar_decoration_create(void *cdata, uint32_t type,
+ArcwmBarDecoration *arcwm_bar_decoration_create(void *cdata, uint32_t type,
 												bool is_tab,
 												struct wlr_scene_tree *parent,
 												DecorateDrawData data,
 												int32_t width, int32_t height) {
-	MangoBarDecoration *mangobar = calloc(1, sizeof(*mangobar));
-	if (!mangobar)
+	ArcwmBarDecoration *arcwmbar = calloc(1, sizeof(*arcwmbar));
+	if (!arcwmbar)
 		return NULL;
 
-	mangobar->scene = wlr_scene_tree_create(parent);
-	if (!mangobar->scene) {
-		free(mangobar);
-		return NULL;
-	}
-
-	mangobar->border =
-		wlr_scene_rect_create(mangobar->scene, 0, 0, (float[4]){0});
-	mangobar->bg = wlr_scene_rect_create(mangobar->scene, 0, 0, (float[4]){0});
-	mangobar->scene_buffer = wlr_scene_buffer_create(mangobar->scene, NULL);
-	mangobar->close_buffer = wlr_scene_buffer_create(mangobar->scene, NULL);
-	if (!mangobar->border || !mangobar->bg || !mangobar->scene_buffer ||
-		!mangobar->close_buffer) {
-		wlr_scene_node_destroy(&mangobar->scene->node);
-		free(mangobar);
+	arcwmbar->scene = wlr_scene_tree_create(parent);
+	if (!arcwmbar->scene) {
+		free(arcwmbar);
 		return NULL;
 	}
-	wlr_scene_node_set_enabled(&mangobar->close_buffer->node, false);
 
-	memcpy(mangobar->fg_color, data.fg_color, sizeof(mangobar->fg_color));
-	memcpy(mangobar->bg_color, data.bg_color, sizeof(mangobar->bg_color));
-	memcpy(mangobar->focus_fg_color, data.focus_fg_color,
-		   sizeof(mangobar->focus_fg_color));
-	memcpy(mangobar->focus_bg_color, data.focus_bg_color,
-		   sizeof(mangobar->focus_bg_color));
-	memcpy(mangobar->border_color, data.border_color,
-		   sizeof(mangobar->border_color));
-	mangobar->border_width = data.border_width;
-	mangobar->corner_radius = data.corner_radius;
-	mangobar->padding_x = data.padding_x;
-	mangobar->padding_y = data.padding_y;
-	mangobar->font_desc =
+	arcwmbar->border =
+		wlr_scene_rect_create(arcwmbar->scene, 0, 0, (float[4]){0});
+	arcwmbar->bg = wlr_scene_rect_create(arcwmbar->scene, 0, 0, (float[4]){0});
+	arcwmbar->scene_buffer = wlr_scene_buffer_create(arcwmbar->scene, NULL);
+	arcwmbar->close_buffer = wlr_scene_buffer_create(arcwmbar->scene, NULL);
+	if (!arcwmbar->border || !arcwmbar->bg || !arcwmbar->scene_buffer ||
+		!arcwmbar->close_buffer) {
+		wlr_scene_node_destroy(&arcwmbar->scene->node);
+		free(arcwmbar);
+		return NULL;
+	}
+	wlr_scene_node_set_enabled(&arcwmbar->close_buffer->node, false);
+
+	memcpy(arcwmbar->fg_color, data.fg_color, sizeof(arcwmbar->fg_color));
+	memcpy(arcwmbar->bg_color, data.bg_color, sizeof(arcwmbar->bg_color));
+	memcpy(arcwmbar->focus_fg_color, data.focus_fg_color,
+		   sizeof(arcwmbar->focus_fg_color));
+	memcpy(arcwmbar->focus_bg_color, data.focus_bg_color,
+		   sizeof(arcwmbar->focus_bg_color));
+	memcpy(arcwmbar->border_color, data.border_color,
+		   sizeof(arcwmbar->border_color));
+	arcwmbar->border_width = data.border_width;
+	arcwmbar->corner_radius = data.corner_radius;
+	arcwmbar->padding_x = data.padding_x;
+	arcwmbar->padding_y = data.padding_y;
+	arcwmbar->font_desc =
 		g_strdup(data.font_desc ? data.font_desc : "monospace Bold 13");
 
-	mangobar->target_width = width;
-	mangobar->target_height = height;
-	mangobar->type = type;
-	mangobar->is_tab = is_tab;
-	mangobar->node_data = cdata;
+	arcwmbar->target_width = width;
+	arcwmbar->target_height = height;
+	arcwmbar->type = type;
+	arcwmbar->is_tab = is_tab;
+	arcwmbar->node_data = cdata;
 
-	mangobar->cached_scale = -1.0f;
+	arcwmbar->cached_scale = -1.0f;
 
-	mangobar->close_color[0] = 0.68f;
-	mangobar->close_color[1] = 0.25f;
-	mangobar->close_color[2] = 0.12f;
-	mangobar->close_color[3] = 1.0f;
-	mangobar->close_hover_color[0] = 0.81f;
-	mangobar->close_hover_color[1] = 0.55f;
-	mangobar->close_hover_color[2] = 0.47f;
-	mangobar->close_hover_color[3] = 1.0f;
-	mangobar->close_x_color[0] = mangobar->close_x_color[1] =
-		mangobar->close_x_color[2] = mangobar->close_x_color[3] = 1.0f;
+	arcwmbar->close_color[0] = 0.68f;
+	arcwmbar->close_color[1] = 0.25f;
+	arcwmbar->close_color[2] = 0.12f;
+	arcwmbar->close_color[3] = 1.0f;
+	arcwmbar->close_hover_color[0] = 0.81f;
+	arcwmbar->close_hover_color[1] = 0.55f;
+	arcwmbar->close_hover_color[2] = 0.47f;
+	arcwmbar->close_hover_color[3] = 1.0f;
+	arcwmbar->close_x_color[0] = arcwmbar->close_x_color[1] =
+		arcwmbar->close_x_color[2] = arcwmbar->close_x_color[3] = 1.0f;
 
-	mango_scene_node_set(&mangobar->scene->node, mangobar->type, mangobar);
-	measure_init(&mangobar->measure);
+	arcwm_scene_node_set(&arcwmbar->scene->node, arcwmbar->type, arcwmbar);
+	measure_init(&arcwmbar->measure);
 
-	return mangobar;
+	return arcwmbar;
 }
 
-void mango_bar_decoration_destroy(MangoBarDecoration *node) {
+void arcwm_bar_decoration_destroy(ArcwmBarDecoration *node) {
 	if (!node)
 		return;
 
@@ -720,13 +720,13 @@ void mango_bar_decoration_destroy(MangoBarDecoration *node) {
 	free(node);
 }
 
-static int32_t bar_decoration_avail_width(MangoBarDecoration *node) {
+static int32_t bar_decoration_avail_width(ArcwmBarDecoration *node) {
 	int32_t border = node->border_width > 0 ? node->border_width : 0;
 	int32_t avail = node->target_width - 2 * border - 2 * node->padding_x;
 	return avail > 0 ? avail : 0;
 }
 
-static void bar_decoration_apply_geometry(MangoBarDecoration *node) {
+static void bar_decoration_apply_geometry(ArcwmBarDecoration *node) {
 	int32_t border = node->border_width > 0 ? node->border_width : 0;
 	int32_t width = node->target_width > 0 ? node->target_width : 0;
 	int32_t height = node->target_height > 0 ? node->target_height : 0;
@@ -774,7 +774,7 @@ static void bar_decoration_apply_geometry(MangoBarDecoration *node) {
 								border + node->padding_y + offset_y);
 }
 
-void mango_bar_decoration_set_size(MangoBarDecoration *node, int32_t width,
+void arcwm_bar_decoration_set_size(ArcwmBarDecoration *node, int32_t width,
 								   int32_t height) {
 	if (!node)
 		return;
@@ -794,10 +794,10 @@ void mango_bar_decoration_set_size(MangoBarDecoration *node, int32_t width,
 	const char *redraw_text = node->last_text ? node->last_text : "";
 	float redraw_scale = node->last_scale > 0.0f ? node->last_scale : 1.0f;
 
-	mango_bar_decoration_update(node, redraw_text, redraw_scale);
+	arcwm_bar_decoration_update(node, redraw_text, redraw_scale);
 }
 
-static bool close_button_box(const MangoBarDecoration *node, int32_t *out_x,
+static bool close_button_box(const ArcwmBarDecoration *node, int32_t *out_x,
 							 int32_t *out_y, int32_t *out_size) {
 	if (!node->close_enabled || node->close_size <= 0 ||
 		node->target_width <= 0 || node->target_height <= 0)
@@ -818,7 +818,7 @@ static bool close_button_box(const MangoBarDecoration *node, int32_t *out_x,
 	return true;
 }
 
-static void close_button_render(MangoBarDecoration *node, int32_t size,
+static void close_button_render(ArcwmBarDecoration *node, int32_t size,
 								int32_t pixel, float scale, bool hover) {
 	cairo_surface_t *surface =
 		cairo_image_surface_create(CAIRO_FORMAT_ARGB32, pixel, pixel);
@@ -866,7 +866,7 @@ static void close_button_render(MangoBarDecoration *node, int32_t size,
 	node->close_cached_valid = true;
 }
 
-static void close_button_sync(MangoBarDecoration *node) {
+static void close_button_sync(ArcwmBarDecoration *node) {
 	if (!node || !node->close_buffer)
 		return;
 
@@ -896,7 +896,7 @@ static void close_button_sync(MangoBarDecoration *node) {
 	wlr_scene_node_set_enabled(&node->close_buffer->node, true);
 }
 
-void mango_bar_decoration_update(MangoBarDecoration *node, const char *text,
+void arcwm_bar_decoration_update(ArcwmBarDecoration *node, const char *text,
 								 float scale) {
 	if (!node || !text)
 		return;
@@ -986,17 +986,17 @@ void mango_bar_decoration_update(MangoBarDecoration *node, const char *text,
 	close_button_sync(node);
 }
 
-void mango_bar_decoration_set_focus(MangoBarDecoration *node, bool focused) {
+void arcwm_bar_decoration_set_focus(ArcwmBarDecoration *node, bool focused) {
 	if (!node || node->focused == focused)
 		return;
 	node->focused = focused;
 	if (node->last_text) {
 		float scale = node->last_scale > 0.0f ? node->last_scale : 1.0f;
-		mango_bar_decoration_update(node, node->last_text, scale);
+		arcwm_bar_decoration_update(node, node->last_text, scale);
 	}
 }
 
-void mango_bar_decoration_set_center_secondary_line(MangoBarDecoration *node,
+void arcwm_bar_decoration_set_center_secondary_line(ArcwmBarDecoration *node,
 													bool centered) {
 	if (!node || node->center_secondary_line == centered)
 		return;
@@ -1004,11 +1004,11 @@ void mango_bar_decoration_set_center_secondary_line(MangoBarDecoration *node,
 	node->center_secondary_line = centered;
 	if (node->last_text) {
 		float scale = node->last_scale > 0.0f ? node->last_scale : 1.0f;
-		mango_bar_decoration_update(node, node->last_text, scale);
+		arcwm_bar_decoration_update(node, node->last_text, scale);
 	}
 }
 
-void mango_bar_decoration_set_colors(MangoBarDecoration *node,
+void arcwm_bar_decoration_set_colors(ArcwmBarDecoration *node,
 									 const float fg[4], const float bg[4]) {
 	if (!node)
 		return;
@@ -1018,11 +1018,11 @@ void mango_bar_decoration_set_colors(MangoBarDecoration *node,
 
 	if (node->last_text) {
 		float scale = node->last_scale > 0.0f ? node->last_scale : 1.0f;
-		mango_bar_decoration_update(node, node->last_text, scale);
+		arcwm_bar_decoration_update(node, node->last_text, scale);
 	}
 }
 
-void mango_bar_decoration_set_close(MangoBarDecoration *node, bool enabled,
+void arcwm_bar_decoration_set_close(ArcwmBarDecoration *node, bool enabled,
 									int32_t size, int32_t margin) {
 	if (!node)
 		return;
@@ -1037,7 +1037,7 @@ void mango_bar_decoration_set_close(MangoBarDecoration *node, bool enabled,
 	close_button_sync(node);
 }
 
-void mango_bar_decoration_set_close_color(MangoBarDecoration *node,
+void arcwm_bar_decoration_set_close_color(ArcwmBarDecoration *node,
 										  const float circle[4]) {
 	if (!node || !circle)
 		return;
@@ -1051,7 +1051,7 @@ void mango_bar_decoration_set_close_color(MangoBarDecoration *node,
 	close_button_sync(node);
 }
 
-void mango_bar_decoration_set_close_hover(MangoBarDecoration *node,
+void arcwm_bar_decoration_set_close_hover(ArcwmBarDecoration *node,
 										  bool hover) {
 	if (!node || node->close_hover == hover)
 		return;
@@ -1059,7 +1059,7 @@ void mango_bar_decoration_set_close_hover(MangoBarDecoration *node,
 	close_button_sync(node);
 }
 
-bool mango_bar_decoration_close_contains(MangoBarDecoration *node, double lx,
+bool arcwm_bar_decoration_close_contains(ArcwmBarDecoration *node, double lx,
 										 double ly) {
 	if (!node)
 		return false;
@@ -1071,7 +1071,7 @@ bool mango_bar_decoration_close_contains(MangoBarDecoration *node, double lx,
 	return lx >= x && lx < x + size && ly >= y && ly < y + size;
 }
 
-void mango_jump_label_node_apply_config(MangoJumpLabel *node,
+void arcwm_jump_label_node_apply_config(ArcwmJumpLabel *node,
 										const DecorateDrawData *data) {
 	if (!node || !data)
 		return;
@@ -1093,13 +1093,13 @@ void mango_jump_label_node_apply_config(MangoJumpLabel *node,
 		g_strdup(data->font_desc ? data->font_desc : "monospace Bold 16");
 
 	if (node->cached_text) {
-		mango_jump_label_node_update(
+		arcwm_jump_label_node_update(
 			node, node->cached_text,
 			node->cached_scale > 0.0f ? node->cached_scale : 1.0f);
 	}
 }
 
-void mango_bar_decoration_apply_config(MangoBarDecoration *node,
+void arcwm_bar_decoration_apply_config(ArcwmBarDecoration *node,
 									   const DecorateDrawData *data) {
 	if (!node || !data)
 		return;
@@ -1122,6 +1122,6 @@ void mango_bar_decoration_apply_config(MangoBarDecoration *node,
 
 	if (node->last_text) {
 		float scale = node->last_scale > 0.0f ? node->last_scale : 1.0f;
-		mango_bar_decoration_update(node, node->last_text, scale);
+		arcwm_bar_decoration_update(node, node->last_text, scale);
 	}
 }

@@ -25,7 +25,7 @@ void destroy_workspace(struct workspace *workspace);
 void cleanup_workspaces_by_monitor(Monitor *m);
 void remove_workspace_by_tag(uint32_t tag, Monitor *m);
 void add_workspace_by_tag(int32_t tag, Monitor *m);
-void mango_ext_workspace_printstatus(Monitor *m);
+void arcwm_ext_workspace_printstatus(Monitor *m);
 void refresh_monitors_workspaces_status(Monitor *m);
 void sync_workspaces_to_tag_num(Monitor *m);
 void workspaces_init();

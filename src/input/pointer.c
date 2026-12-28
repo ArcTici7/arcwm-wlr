@@ -71,8 +71,8 @@ static void pointer_region_closest_point(pixman_region32_t *region, double x,
 	*cx = x;
 	*cy = y;
 	for (int i = 0; i < nrects; i++) {
-		double px = MANGO_MIN(MANGO_MAX(x, rects[i].x1), rects[i].x2 - 1);
-		double py = MANGO_MIN(MANGO_MAX(y, rects[i].y1), rects[i].y2 - 1);
+		double px = ARCWM_MIN(ARCWM_MAX(x, rects[i].x1), rects[i].x2 - 1);
+		double py = ARCWM_MIN(ARCWM_MAX(y, rects[i].y1), rects[i].y2 - 1);
 		double dist = (px - x) * (px - x) + (py - y) * (py - y);
 		if (i == 0 || dist < best_dist) {
 			best_dist = dist;
@@ -147,7 +147,7 @@ pointer_follow_constraint_hint(struct wlr_pointer_constraint_v1 *constraint,
 	pointer_hint_x = lx;
 	pointer_hint_y = ly;
 	wlr_cursor_warp(server.cursor, NULL, lx, ly);
-	mango_seat_pointer_warp(constraint->seat, constraint->current.cursor_hint.x,
+	arcwm_seat_pointer_warp(constraint->seat, constraint->current.cursor_hint.x,
 							constraint->current.cursor_hint.y);
 }
 
@@ -232,7 +232,7 @@ void pointer_client_replaced(Client *old, Client *new) {
 		server.group_bar_drag_client = new;
 
 	if (server.group_bar_hover && server.group_bar_hover == old->group_bar) {
-		mango_bar_decoration_set_close_hover(server.group_bar_hover, false);
+		arcwm_bar_decoration_set_close_hover(server.group_bar_hover, false);
 		server.group_bar_hover = NULL;
 	}
 }
@@ -420,7 +420,7 @@ handle_cursor_axis(struct wl_listener *listener, void *data) {
 	target_scroll_factor =
 		is_trackpad ? config.trackpad_scroll_factor : config.axis_scroll_factor;
 
-	mango_seat_pointer_notify_axis(
+	arcwm_seat_pointer_notify_axis(
 		server.seat, // Forwards the scroll event to the focused client (the
 					 // window).
 		event->time_msec, event->orientation,
@@ -436,7 +436,7 @@ handle_cursor_button(struct wl_listener *listener, void *data) {
 	ipc_notify_device_event(&event->pointer->base);
 
 	if (!pointer_process_button_press(event))
-		mango_seat_pointer_notify_button(server.seat, event->time_msec,
+		arcwm_seat_pointer_notify_button(server.seat, event->time_msec,
 										 event->button, event->state);
 }
 
@@ -712,7 +712,7 @@ void handle_cursor_frame(struct wl_listener *listener, void *data) {
 	 * the same time, in which case a frame event won't be sent in between.
 	 */
 	/* Notify the client with pointer focus of the frame event. */
-	mango_seat_pointer_notify_frame(server.seat);
+	arcwm_seat_pointer_notify_frame(server.seat);
 }
 
 void pointer_warp_to_constraint_hint(void) {
@@ -723,7 +723,7 @@ void pointer_warp_to_constraint_hint(void) {
 	if (pointer_constraint_hint_position(server.active_constraint, c, &lx,
 										 &ly)) {
 		wlr_cursor_warp(server.cursor, NULL, lx, ly);
-		mango_seat_pointer_warp(
+		arcwm_seat_pointer_warp(
 			server.active_constraint->seat,
 			server.active_constraint->current.cursor_hint.x,
 			server.active_constraint->current.cursor_hint.y);
@@ -852,8 +852,8 @@ static uint32_t client_resize_edge_at(Client *c, struct wlr_surface *surface,
 	if (x < g->x || x >= g->x + g->width || y < g->y || y >= g->y + g->height)
 		return 0;
 
-	t = MANGO_MIN(t, g->width / 2);
-	t = MANGO_MIN(t, g->height / 2);
+	t = ARCWM_MIN(t, g->width / 2);
+	t = ARCWM_MIN(t, g->height / 2);
 
 	uint32_t edge = 0;
 	if (x < g->x + t)
@@ -916,7 +916,7 @@ static void pointer_update_resize_cursor(Client *c,
 		/* Leaving the strip hands the cursor back to the client: drop the
 		 * pointer focus so pointer_focus() re-enters and the client sends
 		 * its own cursor again. No remembered client cursor is replayed. */
-		mango_seat_pointer_clear_focus(server.seat);
+		arcwm_seat_pointer_clear_focus(server.seat);
 	}
 }
 
@@ -1066,7 +1066,7 @@ void pointer_end_grab_client(bool follow_pointer) {
 	/* Clear the pointer focus, this way if the cursor is over a surface
 	 * we will send an enter event after which the client will provide
 	 * us a cursor surface */
-	mango_seat_pointer_clear_focus(server.seat);
+	arcwm_seat_pointer_clear_focus(server.seat);
 	pointer_process_motion(0, NULL, 0, 0, 0, 0);
 	/* Drop the window off on its new monitor */
 	if (gc == server.selected_monitor->sel) {
@@ -1118,14 +1118,14 @@ void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 	double sx = 0, sy = 0, sx_confined, sy_confined;
 	Client *c = NULL, *w = NULL;
 	LayerSurface *l = NULL;
-	MangoBarDecoration *bar = NULL;
+	ArcwmBarDecoration *bar = NULL;
 	struct wlr_surface *surface = NULL;
 	bool should_lock = false;
 
 	/* time is 0 in internal calls meant to restore pointer focus. */
 	if (time) {
 		pointer_sync_active_constraint_at(server.cursor->x, server.cursor->y);
-		mango_relative_pointer_send_relative_motion(
+		arcwm_relative_pointer_send_relative_motion(
 			server.relative_pointer_manager, server.seat, (uint64_t)time * 1000,
 			dx, dy, dx_unaccel, dy_unaccel);
 
@@ -1185,9 +1185,9 @@ void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 			if (max_y < min_y) {
 				max_y = min_y;
 			}
-			dx = MANGO_MIN(MANGO_MAX(server.cursor->x + dx, min_x), max_x) -
+			dx = ARCWM_MIN(ARCWM_MAX(server.cursor->x + dx, min_x), max_x) -
 				 server.cursor->x;
-			dy = MANGO_MIN(MANGO_MAX(server.cursor->y + dy, min_y), max_y) -
+			dy = ARCWM_MIN(ARCWM_MAX(server.cursor->y + dy, min_y), max_y) -
 				 server.cursor->y;
 		}
 
@@ -1210,19 +1210,19 @@ void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 
 	/* While a grab owns the pointer the bar under it is not really hovered. */
 	if (server.cursor_mode != CurMove && server.cursor_mode != CurResize) {
-		MangoBarDecoration *hover = NULL;
+		ArcwmBarDecoration *hover = NULL;
 		if (bar) {
 			double lx = server.cursor->x - bar->scene->node.x;
 			double ly = server.cursor->y - bar->scene->node.y;
-			if (mango_bar_decoration_close_contains(bar, lx, ly))
+			if (arcwm_bar_decoration_close_contains(bar, lx, ly))
 				hover = bar;
 		}
 		if (server.group_bar_hover != hover) {
 			if (server.group_bar_hover)
-				mango_bar_decoration_set_close_hover(server.group_bar_hover,
+				arcwm_bar_decoration_set_close_hover(server.group_bar_hover,
 													 false);
 			if (hover)
-				mango_bar_decoration_set_close_hover(hover, true);
+				arcwm_bar_decoration_set_close_hover(hover, true);
 			server.group_bar_hover = hover;
 		}
 	}
@@ -1312,7 +1312,7 @@ void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 
 	/* Internal focus rebases need an explicit frame for clients to process. */
 	if (!time) {
-		mango_seat_pointer_notify_frame(server.seat);
+		arcwm_seat_pointer_notify_frame(server.seat);
 	}
 }
 
@@ -1356,7 +1356,7 @@ void pointer_focus(Client *c, struct wlr_surface *surface, double sx, double sy,
 
 	/* If surface is NULL, clear pointer focus */
 	if (!surface) {
-		mango_seat_pointer_notify_clear_focus(server.seat);
+		arcwm_seat_pointer_notify_clear_focus(server.seat);
 		return;
 	}
 
@@ -1380,7 +1380,7 @@ void pointer_focus(Client *c, struct wlr_surface *surface, double sx, double sy,
 		// avoid game window force grab pointer in overview mode
 		struct wlr_surface *old_focus =
 			server.seat->pointer_state.focused_surface;
-		mango_seat_pointer_notify_enter(server.seat, surface, sx, sy);
+		arcwm_seat_pointer_notify_enter(server.seat, surface, sx, sy);
 
 		if (surface != old_focus) {
 			struct wlr_pointer_constraint_v1 *constraint;
@@ -1394,7 +1394,7 @@ void pointer_focus(Client *c, struct wlr_surface *surface, double sx, double sy,
 		}
 	}
 
-	mango_seat_pointer_notify_motion(server.seat, time, sx, sy);
+	arcwm_seat_pointer_notify_motion(server.seat, time, sx, sy);
 }
 
 void handle_request_start_drag(struct wl_listener *listener, void *data) {
@@ -1502,7 +1502,7 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 	uint32_t mods;
 	Client *c = NULL;
 	LayerSurface *l = NULL;
-	MangoBarDecoration *bar = NULL;
+	ArcwmBarDecoration *bar = NULL;
 	struct wlr_surface *surface;
 	int32_t ji;
 	const MouseBinding *m;
@@ -1545,7 +1545,7 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 				client_focus(c, (FocusOpts){.lift = true});
 
 			if (surface != old_pointer_focus_surface) {
-				mango_seat_pointer_notify_clear_focus(server.seat);
+				arcwm_seat_pointer_notify_clear_focus(server.seat);
 				pointer_process_motion(0, NULL, 0, 0, 0, 0);
 			}
 
@@ -1583,7 +1583,7 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 			double lx = server.cursor->x - bar->scene->node.x;
 			double ly = server.cursor->y - bar->scene->node.y;
 
-			if (mango_bar_decoration_close_contains(bar, lx, ly)) {
+			if (arcwm_bar_decoration_close_contains(bar, lx, ly)) {
 				pending_kill_client(tc);
 				return true;
 			}

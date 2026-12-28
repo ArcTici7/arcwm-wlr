@@ -8,14 +8,14 @@
 #include <wayland-util.h>
 
 /* Generic helpers shared by every module. */
-#define MANGO_MAX(A, B) ((A) > (B) ? (A) : (B))
-#define MANGO_MIN(A, B) ((A) < (B) ? (A) : (B))
+#define ARCWM_MAX(A, B) ((A) > (B) ? (A) : (B))
+#define ARCWM_MIN(A, B) ((A) < (B) ? (A) : (B))
 #define GEZERO(A) ((A) >= 0 ? (A) : 0)
 
-#define MANGO_MAX_WAYLAND_STRING (WL_MAX_MESSAGE_SIZE - 13)
+#define ARCWM_MAX_WAYLAND_STRING (WL_MAX_MESSAGE_SIZE - 13)
 
 struct wayland_string {
-	char data[MANGO_MAX_WAYLAND_STRING + 1];
+	char data[ARCWM_MAX_WAYLAND_STRING + 1];
 };
 
 #define LENGTH(X) (sizeof X / sizeof X[0])

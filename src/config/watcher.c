@@ -173,7 +173,7 @@ static char *resolve_watch_path(const char *path) {
 			return current;
 
 		if (depth >= CONFIG_WATCH_MAX_SYMLINK_DEPTH) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"config auto reload: too many symlinks in "
 						"\033[1m\033[31m%s\033[0m\n",
 						path);
@@ -183,7 +183,7 @@ static char *resolve_watch_path(const char *path) {
 
 		char *target = read_symlink_target(current);
 		if (target == NULL) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"config auto reload: failed to read symlink "
 						"\033[1m\033[31m%s\033[0m: %s\n",
 						current, strerror(errno));
@@ -506,14 +506,14 @@ void config_watcher_init(struct wl_event_loop *loop) {
 
 	watch_timer = wl_event_loop_add_timer(loop, on_watch_timer, NULL);
 	if (watch_timer == NULL) {
-		mango_error(
+		arcwm_error(
 			false, WLR_ERROR,
 			"config auto reload disabled: no event loop timer available\n");
 		return;
 	}
 
 	if (!backend_init(loop)) {
-		mango_error(false, WLR_ERROR,
+		arcwm_error(false, WLR_ERROR,
 					"config auto reload disabled: no filesystem event backend "
 					"available\n");
 		return;

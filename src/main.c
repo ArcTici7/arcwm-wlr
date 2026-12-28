@@ -130,14 +130,14 @@ static void restore_nofile_limit(void) {
 	if (original_nofile_rlimit.rlim_cur == 0)
 		return;
 	if (setrlimit(RLIMIT_NOFILE, &original_nofile_rlimit) != 0)
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"Failed to restore max open files limit: "
 					"setrlimit(NOFILE) failed");
 }
 
 static void increase_nofile_limit(void) {
 	if (getrlimit(RLIMIT_NOFILE, &original_nofile_rlimit) != 0) {
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"Failed to bump max open files limit: "
 					"getrlimit(NOFILE) failed");
 		return;
@@ -146,10 +146,10 @@ static void increase_nofile_limit(void) {
 	struct rlimit new_rlimit = original_nofile_rlimit;
 	new_rlimit.rlim_cur = new_rlimit.rlim_max;
 	if (setrlimit(RLIMIT_NOFILE, &new_rlimit) != 0) {
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"Failed to bump max open files limit: "
 					"setrlimit(NOFILE) failed");
-		mango_error(true, WLR_INFO, "Running with %d max open files",
+		arcwm_error(true, WLR_INFO, "Running with %d max open files",
 					(int)original_nofile_rlimit.rlim_cur);
 		return;
 	}
@@ -249,14 +249,14 @@ void cleanup(void) {
 	wlr_backend_destroy(server.backend);
 	/* Backend teardown destroys outputs and may still focus a client. Keep the
 	 * relay alive until all output destroy callbacks have completed. */
-	mango_im_relay_finish(server.input_method_relay);
+	arcwm_im_relay_finish(server.input_method_relay);
 
 	wl_display_destroy(server.display);
 	/* Destroy after the wayland display (when the monitors are already
 	   destroyed) to avoid destroying them with an invalid scene output. */
 	wlr_scene_node_destroy(&server.scene->tree.node);
 
-	mango_text_global_finish();
+	arcwm_text_global_finish();
 }
 
 void handle_quit_signal(int32_t signo) { quit(NULL); }
@@ -269,19 +269,19 @@ static char *env_vars[] = {
 	"XDG_SESSION_TYPE",
 	"XCURSOR_THEME",
 	"XCURSOR_SIZE",
-	"MANGO_INSTANCE_SIGNATURE",
+	"ARCWM_INSTANCE_SIGNATURE",
 	NULL,
 };
 
 void set_activation_env() {
 	if (!getenv("DBUS_SESSION_BUS_ADDRESS")) {
-		mango_error(true, WLR_INFO,
+		arcwm_error(true, WLR_INFO,
 					"Not updating dbus execution environment: "
 					"DBUS_SESSION_BUS_ADDRESS not set");
 		return;
 	}
 
-	mango_error(true, WLR_INFO, "Updating dbus execution environment");
+	arcwm_error(true, WLR_INFO, "Updating dbus execution environment");
 
 	char *env_keys = join_strings(env_vars, " ");
 
@@ -289,7 +289,7 @@ void set_activation_env() {
 	const char *arg1 = env_keys;
 	char *cmd1 = string_printf("dbus-update-activation-environment %s", arg1);
 	if (!cmd1) {
-		mango_error(true, WLR_ERROR, "Failed to allocate command string");
+		arcwm_error(true, WLR_ERROR, "Failed to allocate command string");
 		goto cleanup;
 	}
 	spawn(&(Arg){.v = cmd1});
@@ -307,7 +307,7 @@ void set_activation_env() {
 							   "arcwm-session.target",
 							   action, env_keys);
 	if (!cmd2) {
-		mango_error(true, WLR_ERROR, "Failed to allocate command string");
+		arcwm_error(true, WLR_ERROR, "Failed to allocate command string");
 		goto cleanup;
 	}
 	spawn_shell(&(Arg){.v = cmd2});
@@ -319,29 +319,29 @@ cleanup:
 
 void unset_activation_env(void) {
 	if (!getenv("DBUS_SESSION_BUS_ADDRESS")) {
-		mango_error(true, WLR_INFO,
+		arcwm_error(true, WLR_INFO,
 					"Not clearing dbus execution environment: "
 					"DBUS_SESSION_BUS_ADDRESS not set");
 		return;
 	}
 
-	mango_error(true, WLR_INFO, "Clearing dbus execution environment");
+	arcwm_error(true, WLR_INFO, "Clearing dbus execution environment");
 
 	char *env_keys = join_strings(env_vars, " ");
 	char *env_unset_keys = join_strings_with_suffix(env_vars, "=", " ");
 	if (!env_keys || !env_unset_keys) {
-		mango_error(true, WLR_ERROR, "Failed to allocate command string");
+		arcwm_error(true, WLR_ERROR, "Failed to allocate command string");
 		goto cleanup;
 	}
 
 	/* These are fired off asynchronously: doing them synchronously (blocking
-	 * on the child) deadlocks when mango itself belongs to the systemd user
-	 * session, because stopping graphical-session.target then waits for mango
-	 * to exit while mango waits for the command to finish. */
+	 * on the child) deadlocks when arcwm itself belongs to the systemd user
+	 * session, because stopping graphical-session.target then waits for arcwm
+	 * to exit while arcwm waits for the command to finish. */
 	char *cmd0 = string_printf(
 		"systemctl --user --no-block stop graphical-session.target");
 	if (!cmd0) {
-		mango_error(true, WLR_ERROR, "Failed to allocate command string");
+		arcwm_error(true, WLR_ERROR, "Failed to allocate command string");
 		goto cleanup;
 	}
 	spawn_shell(&(Arg){.v = cmd0});
@@ -350,7 +350,7 @@ void unset_activation_env(void) {
 	char *cmd1 =
 		string_printf("systemctl --user unset-environment %s", env_keys);
 	if (!cmd1) {
-		mango_error(true, WLR_ERROR, "Failed to allocate command string");
+		arcwm_error(true, WLR_ERROR, "Failed to allocate command string");
 		goto cleanup;
 	}
 	spawn_shell(&(Arg){.v = cmd1});
@@ -359,7 +359,7 @@ void unset_activation_env(void) {
 	char *cmd2 =
 		string_printf("dbus-update-activation-environment %s", env_unset_keys);
 	if (!cmd2) {
-		mango_error(true, WLR_ERROR, "Failed to allocate command string");
+		arcwm_error(true, WLR_ERROR, "Failed to allocate command string");
 		goto cleanup;
 	}
 	spawn_shell(&(Arg){.v = cmd2});
@@ -407,7 +407,7 @@ void run(char *startup_cmd, int readiness_fd) {
 	}
 
 	/* Mark stdout as non-blocking to avoid people who does not close stdin
-	 * nor consumes it in their startup script getting mango frozen */
+	 * nor consumes it in their startup script getting arcwm frozen */
 	if (fd_set_nonblock(STDOUT_FILENO) < 0)
 		close(STDOUT_FILENO);
 
@@ -480,7 +480,7 @@ void setup(void) {
 	server.display = wl_display_create();
 
 	wl_display_set_default_max_buffer_size(server.display, 1024 * 1024);
-	wl_display_set_global_filter(server.display, mango_global_filter, NULL);
+	wl_display_set_global_filter(server.display, arcwm_global_filter, NULL);
 
 	server.event_loop = wl_display_get_event_loop(server.display);
 
@@ -501,7 +501,7 @@ void setup(void) {
 
 	server.headless_backend = wlr_headless_backend_create(server.event_loop);
 	if (!server.headless_backend) {
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"Failed to create secondary headless backend");
 	} else {
 		wlr_multi_backend_add(server.backend, server.headless_backend);
@@ -559,7 +559,7 @@ void setup(void) {
 		if (cm) {
 			wlr_scene_set_color_manager_v1(server.scene, cm);
 		} else {
-			mango_error(true, WLR_ERROR, "unable to create color manager");
+			arcwm_error(true, WLR_ERROR, "unable to create color manager");
 		}
 	}
 
@@ -838,7 +838,7 @@ void setup(void) {
 	server.text_input_manager =
 		wlr_text_input_manager_v3_create(server.display);
 
-	server.input_method_relay = mango_im_relay_create();
+	server.input_method_relay = arcwm_im_relay_create();
 
 	server.drm_lease_manager =
 		wlr_drm_lease_v1_manager_create(server.display, server.backend);
@@ -846,9 +846,9 @@ void setup(void) {
 		wl_signal_add(&server.drm_lease_manager->events.request,
 					  &server.drm_lease_request_listener);
 	} else {
-		mango_error(true, WLR_DEBUG,
+		arcwm_error(true, WLR_DEBUG,
 					"Failed to create wlr_drm_lease_device_v1.");
-		mango_error(true, WLR_INFO, "VR will not be available.");
+		arcwm_error(true, WLR_INFO, "VR will not be available.");
 	}
 
 	// Create the toplevel manager handle.
@@ -876,7 +876,7 @@ void setup(void) {
 
 		setenv("DISPLAY", server.xwayland->display_name, 1);
 	} else {
-		mango_error(
+		arcwm_error(
 			true, WLR_ERROR,
 			"failed to setup XWayland X server, continuing without it\n");
 	}

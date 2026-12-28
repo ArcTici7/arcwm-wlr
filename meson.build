@@ -78,7 +78,7 @@ c_args = [
 ]
 
 if libscenefx_dep.found()
-  c_args += '-DMANGO_SCENEFX'
+  c_args += '-DARCWM_SCENEFX'
 endif
 
 # add debug args only when debug option is enabled

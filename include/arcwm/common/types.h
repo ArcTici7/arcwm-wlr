@@ -1,5 +1,5 @@
-#ifndef __MANGO_COMMON_TYPES_H__
-#define __MANGO_COMMON_TYPES_H__ 1
+#ifndef __ARCWM_COMMON_TYPES_H__
+#define __ARCWM_COMMON_TYPES_H__ 1
 
 /*
  * Cross-module opaque type handles.
@@ -8,7 +8,7 @@
  * types around by pointer can include this file; the actual definitions live
  * in their owning module headers (manage/client.h, input/keyboard.h, ...).
  */
-typedef struct MangoServer MangoServer;
+typedef struct ArcwmServer ArcwmServer;
 typedef struct Arg Arg;
 typedef struct Client Client;
 typedef struct Monitor Monitor;
@@ -27,8 +27,8 @@ typedef struct SessionLock SessionLock;
 typedef struct PointerConstraint PointerConstraint;
 typedef struct SnapshotMetadata SnapshotMetadata;
 typedef struct LastCursor LastCursor;
-typedef struct MangoJumpLabel MangoJumpLabel;
-typedef struct MangoBarDecoration MangoBarDecoration;
+typedef struct ArcwmJumpLabel ArcwmJumpLabel;
+typedef struct ArcwmBarDecoration ArcwmBarDecoration;
 
 typedef enum WorkspaceOverviewScope {
 	ALL_WORKSPACE,

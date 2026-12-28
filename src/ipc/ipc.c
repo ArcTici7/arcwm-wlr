@@ -317,7 +317,7 @@ int ipc_handle_client_data(int fd, uint32_t mask, void *data) {
 			size_t new_cap = client->buf_cap ? client->buf_cap * 2 : 8192;
 			char *new_buf = realloc(client->buf, new_cap);
 			if (!new_buf) {
-				mango_error(true, WLR_ERROR, "IPC: out of memory");
+				arcwm_error(true, WLR_ERROR, "IPC: out of memory");
 				goto cleanup;
 			}
 			client->buf = new_buf;
@@ -366,7 +366,7 @@ int ipc_handle_connection(int fd, uint32_t mask, void *data) {
 	// Sets O_NONBLOCK
 	int flags = fcntl(client_fd, F_GETFL, 0);
 	if (flags == -1 || fcntl(client_fd, F_SETFL, flags | O_NONBLOCK) == -1) {
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"failed to set O_NONBLOCK on IPC client socket");
 		close(client_fd);
 		return 0;
@@ -374,7 +374,7 @@ int ipc_handle_connection(int fd, uint32_t mask, void *data) {
 	// Sets FD_CLOEXEC
 	flags = fcntl(client_fd, F_GETFD, 0);
 	if (flags == -1 || fcntl(client_fd, F_SETFD, flags | FD_CLOEXEC) == -1) {
-		mango_error(true, WLR_ERROR,
+		arcwm_error(true, WLR_ERROR,
 					"failed to set FD_CLOEXEC on IPC client socket");
 		close(client_fd);
 		return 0;
@@ -382,7 +382,7 @@ int ipc_handle_connection(int fd, uint32_t mask, void *data) {
 
 	struct ipc_client_state *client = calloc(1, sizeof(*client));
 	if (!client) {
-		mango_error(true, WLR_ERROR, "failed to allocate IPC client");
+		arcwm_error(true, WLR_ERROR, "failed to allocate IPC client");
 		close(client_fd);
 		return 0;
 	}
@@ -525,7 +525,7 @@ void handle_print_status(struct wl_listener *listener, void *data) {
 			ipc_notify_last_surface_ws_name(m);
 		}
 
-		mango_ext_workspace_printstatus(m);
+		arcwm_ext_workspace_printstatus(m);
 	}
 }
 
@@ -540,7 +540,7 @@ void ipc_cleanup(void) {
 	if (ipc_socket_fd >= 0)
 		close(ipc_socket_fd);
 	unlink(ipc_socket_path);
-	unsetenv("MANGO_INSTANCE_SIGNATURE");
+	unsetenv("ARCWM_INSTANCE_SIGNATURE");
 
 	struct ipc_watch_client *wc, *tmp;
 	wl_list_for_each_safe(wc, tmp, &ipc_watch_clients, link)
@@ -1406,7 +1406,7 @@ void ipc_init(struct wl_event_loop *loop) {
 	int flags = fcntl(ipc_socket_fd, F_GETFD, 0);
 	if (flags == -1 ||
 		fcntl(ipc_socket_fd, F_SETFD, flags | FD_CLOEXEC) == -1) {
-		mango_error(true, WLR_ERROR, "failed to set FD_CLOEXEC on IPC socket");
+		arcwm_error(true, WLR_ERROR, "failed to set FD_CLOEXEC on IPC socket");
 		close(ipc_socket_fd);
 		return;
 	}
@@ -1414,7 +1414,7 @@ void ipc_init(struct wl_event_loop *loop) {
 	flags = fcntl(ipc_socket_fd, F_GETFL, 0);
 	if (flags == -1 ||
 		fcntl(ipc_socket_fd, F_SETFL, flags | O_NONBLOCK) == -1) {
-		mango_error(true, WLR_ERROR, "failed to set O_NONBLOCK on IPC socket");
+		arcwm_error(true, WLR_ERROR, "failed to set O_NONBLOCK on IPC socket");
 		close(ipc_socket_fd);
 		return;
 	}
@@ -1435,7 +1435,7 @@ void ipc_init(struct wl_event_loop *loop) {
 	}
 	listen(ipc_socket_fd, 16);
 
-	setenv("MANGO_INSTANCE_SIGNATURE", ipc_socket_path, 1);
+	setenv("ARCWM_INSTANCE_SIGNATURE", ipc_socket_path, 1);
 
 	ipc_event_source = wl_event_loop_add_fd(
 		loop, ipc_socket_fd, WL_EVENT_READABLE, ipc_handle_connection, loop);

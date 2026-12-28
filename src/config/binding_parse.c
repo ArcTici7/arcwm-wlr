@@ -86,7 +86,7 @@ void parse_bind_flags(const char *str, KeyBinding *kb) {
 			kb->isnorepeat = true;
 			break;
 		default:
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Unknown bind flag: \033[1m\033[31m%c\033[0m\n",
 						suffix[i]);
 			break;
@@ -166,7 +166,7 @@ uint32_t parse_mod(const char *mod_str) {
 					match_success = true;
 					break;
 				default:
-					mango_error(false, WLR_ERROR,
+					arcwm_error(false, WLR_ERROR,
 								"unknown modifier keycode: "
 								"\033[1m\033[31m%s\033[0m\n",
 								token);
@@ -209,7 +209,7 @@ uint32_t parse_mod(const char *mod_str) {
 
 	if (!match_success) {
 		mod = UINT32_MAX;
-		mango_error(false, WLR_ERROR,
+		arcwm_error(false, WLR_ERROR,
 					"Unknown modifier: "
 					"\033[1m\033[31m%s\033[0m\n",
 					mod_str);
@@ -361,7 +361,7 @@ KeySymCode parse_key(const char *key_str, bool isbindsym) {
 		// Unparseable key name.
 		kc.type = KEY_TYPE_SYM;
 		kc.keysym = XKB_KEY_NoSymbol;
-		mango_error(false, WLR_ERROR, "Unknown key: \033[1m\033[31m%s\033[0m\n",
+		arcwm_error(false, WLR_ERROR, "Unknown key: \033[1m\033[31m%s\033[0m\n",
 					key_str);
 		// keycode field stays 0.
 	}
@@ -390,7 +390,7 @@ uint32_t parse_button(const char *str) {
 		if (endptr != numStart && *endptr == '\0' && val <= UINT32_MAX) {
 			return (uint32_t)val;
 		} else {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Invalid code format: "
 						"\033[1m\033[31m%s\033[0m\n",
 						str);
@@ -416,7 +416,7 @@ uint32_t parse_button(const char *str) {
 	} else if (strcmp(lowerStr, "btn_task") == 0) {
 		return BTN_TASK;
 	} else {
-		mango_error(false, WLR_ERROR,
+		arcwm_error(false, WLR_ERROR,
 					"Unknown button: "
 					"\033[1m\033[31m%s\033[0m\n",
 					str);

@@ -93,7 +93,7 @@ int32_t regex_match(const char *pattern, const char *str) {
 	if (!re) {
 		PCRE2_UCHAR errbuf[256];
 		pcre2_get_error_message(errnum, errbuf, sizeof(errbuf));
-		mango_error(false, WLR_ERROR, "PCRE2 error: %s at offset %zu\n", errbuf,
+		arcwm_error(false, WLR_ERROR, "PCRE2 error: %s at offset %zu\n", errbuf,
 					erroffset);
 		return 0;
 	}

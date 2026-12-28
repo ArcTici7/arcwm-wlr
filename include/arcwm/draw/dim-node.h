@@ -1,5 +1,5 @@
-#ifndef MANGO_DRAW_DIM_NODE_H
-#define MANGO_DRAW_DIM_NODE_H
+#ifndef ARCWM_DRAW_DIM_NODE_H
+#define ARCWM_DRAW_DIM_NODE_H
 
 #include <cairo.h>
 #include <stdbool.h>
@@ -12,25 +12,25 @@
 #include <wlr/types/wlr_scene.h>
 #endif
 
-struct mango_dim_buffer {
+struct arcwm_dim_buffer {
 	struct wlr_buffer base;
 	cairo_surface_t *surface;
 };
 
-typedef struct MangoDimNode {
+typedef struct ArcwmDimNode {
 	struct wlr_scene_buffer *scene_buffer;
-	struct mango_dim_buffer *buffer;
+	struct arcwm_dim_buffer *buffer;
 	float color[4];
-} MangoDimNode;
+} ArcwmDimNode;
 
-MangoDimNode *mango_dim_node_create(struct wlr_scene_tree *parent,
+ArcwmDimNode *arcwm_dim_node_create(struct wlr_scene_tree *parent,
 									const float color[4]);
-void mango_dim_node_destroy(MangoDimNode *node);
+void arcwm_dim_node_destroy(ArcwmDimNode *node);
 
-void mango_dim_node_set_color(MangoDimNode *node, const float color[4]);
-void mango_dim_node_set_radius(MangoDimNode *node, int32_t radius);
-void mango_dim_node_set_box(MangoDimNode *node, int32_t x, int32_t y,
+void arcwm_dim_node_set_color(ArcwmDimNode *node, const float color[4]);
+void arcwm_dim_node_set_radius(ArcwmDimNode *node, int32_t radius);
+void arcwm_dim_node_set_box(ArcwmDimNode *node, int32_t x, int32_t y,
 							int32_t width, int32_t height);
-void mango_dim_node_set_enabled(MangoDimNode *node, bool enabled);
+void arcwm_dim_node_set_enabled(ArcwmDimNode *node, bool enabled);
 
 #endif

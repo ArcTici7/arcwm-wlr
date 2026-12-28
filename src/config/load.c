@@ -84,7 +84,7 @@ static bool resolve_config_path(const char *file_path, char *full_path,
 		} else {
 			const char *home = getenv("HOME");
 			if (!home) {
-				mango_error(false, WLR_ERROR,
+				arcwm_error(false, WLR_ERROR,
 							"HOME environment variable not set.\n");
 				return false;
 			}
@@ -94,7 +94,7 @@ static bool resolve_config_path(const char *file_path, char *full_path,
 			   (file_path[1] == '/' || file_path[1] == '\0')) {
 		const char *home = getenv("HOME");
 		if (!home) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"HOME environment variable not set.\n");
 			return false;
 		}
@@ -126,7 +126,7 @@ bool parse_config_file(Config *config, const char *file_path, bool must_exist) {
 	if (!file) {
 		current_file_index = saved_file_index;
 		if (must_exist) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to open "
 						"config file: \033[1m\033[31m%s\033[0m\n",
 						file_path);
@@ -170,7 +170,7 @@ static void resolve_keybinding_layout(struct xkb_keymap *keymap,
 	char name[64] = {0};
 
 	xkb_keysym_get_name(binding->keysymcode.keysym, name, sizeof(name));
-	mango_error(false, WLR_ERROR,
+	arcwm_error(false, WLR_ERROR,
 				"Key '\033[1m\033[31m%s\033[0m' has no keycode in the "
 				"configured layouts; it is matched by keysym, which depends "
 				"on the active layout\n",
@@ -189,7 +189,7 @@ static void resolve_bindings_to_configured_layouts(Config *config) {
 	}
 
 	if (config->keymap == NULL) {
-		mango_error(false, WLR_ERROR,
+		arcwm_error(false, WLR_ERROR,
 					"Invalid xkb_rules_* layout; key names are resolved with "
 					"the us layout\n");
 

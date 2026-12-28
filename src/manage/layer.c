@@ -47,7 +47,7 @@ void layer_focus(LayerSurface *l) {
 		return;
 
 	client_focus(NULL, (FocusOpts){0});
-	mango_im_relay_set_focus(server.input_method_relay,
+	arcwm_im_relay_set_focus(server.input_method_relay,
 							 l->layer_surface->surface);
 	client_notify_enter(l->layer_surface->surface,
 						wlr_seat_get_keyboard(server.seat));
@@ -409,7 +409,7 @@ bool popup_unconstrain(Popup *popup) {
 
 	struct wlr_scene_node *parent_node = wlr_popup->parent->data;
 	if (!parent_node) {
-		mango_error(true, WLR_ERROR, "Popup parent has no scene node");
+		arcwm_error(true, WLR_ERROR, "Popup parent has no scene node");
 		return false;
 	}
 
@@ -566,9 +566,9 @@ void handle_new_layer_surface(struct wl_listener *listener, void *data) {
 		layer_surface->current.layer < ZWLR_LAYER_SHELL_V1_LAYER_TOP
 			? server.layers[LyrTop]
 			: scene_layer);
-	mango_scene_node_set(&l->scene->node, LayerShell, l);
+	arcwm_scene_node_set(&l->scene->node, LayerShell, l);
 	/* Popups live in their own tree, so they carry their own payload. */
-	mango_scene_node_set(&l->popups->node, LayerShell, l);
+	arcwm_scene_node_set(&l->popups->node, LayerShell, l);
 
 	LISTEN(&l->scene->node.events.destroy, &l->destroy,
 		   handle_layer_node_destroy);

@@ -98,7 +98,7 @@ void refresh_monitors_workspaces_status(Monitor *m) {
 		}
 	}
 
-	mango_ext_workspace_printstatus(m);
+	arcwm_ext_workspace_printstatus(m);
 }
 void workspaces_init() {
 	server.ext_workspace_manager =
@@ -135,7 +135,7 @@ void handle_ext_commit(struct wl_listener *listener, void *data) {
 			}
 
 			goto_workspace(workspace);
-			mango_error(true, WLR_INFO, "ext activating workspace %d",
+			arcwm_error(true, WLR_INFO, "ext activating workspace %d",
 						workspace->tag);
 			break;
 		}
@@ -158,7 +158,7 @@ void handle_ext_commit(struct wl_listener *listener, void *data) {
 			}
 
 			toggle_workspace(workspace);
-			mango_error(true, WLR_INFO, "ext deactivating workspace %d",
+			arcwm_error(true, WLR_INFO, "ext deactivating workspace %d",
 						workspace->tag);
 			break;
 		}
@@ -168,7 +168,7 @@ void handle_ext_commit(struct wl_listener *listener, void *data) {
 	}
 }
 
-void mango_ext_workspace_printstatus(Monitor *m) {
+void arcwm_ext_workspace_printstatus(Monitor *m) {
 	struct workspace *w;
 	uint32_t tag_status = 0;
 
@@ -244,5 +244,5 @@ void sync_workspaces_to_tag_num(Monitor *m) {
 		}
 	}
 
-	mango_ext_workspace_printstatus(m);
+	arcwm_ext_workspace_printstatus(m);
 }
