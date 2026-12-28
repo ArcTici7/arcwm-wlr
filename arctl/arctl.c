@@ -7,7 +7,6 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-
 static void usage(void) {
 	printf("Usage: arctl <command> [args...]\n\n");
 	printf("One-shot queries (get):\n");
@@ -39,9 +38,12 @@ static void usage(void) {
 		   "layouts\n");
 	printf(
 		"  get tags <monitor>                       List tags for a monitor\n");
-	printf("  get scanout                              Show direct scanout telemetry\n");
-	printf("  get tearing                              Show tearing telemetry\n");
-	printf("  get gaming                               Show combined gaming telemetry\n");
+	printf("  get scanout                              Show direct scanout "
+		   "telemetry\n");
+	printf(
+		"  get tearing                              Show tearing telemetry\n");
+	printf("  get gaming                               Show combined gaming "
+		   "telemetry\n");
 	printf("  dispatch <func>[,arg...] [client,<id>]   Call a compositor "
 		   "function\n");
 	printf("     <func> and arguments are separated by commas.\n");
@@ -89,18 +91,16 @@ int main(int argc, char *argv[]) {
 	}
 
 	if (argc < 2) {
-		fprintf(stderr,
-				"Usage: arctl <command> [args...]\n"
-				"  get <type> ...      one-shot request\n"
-				"  watch <type> ...    persistent stream\n");
+		fprintf(stderr, "Usage: arctl <command> [args...]\n"
+						"  get <type> ...      one-shot request\n"
+						"  watch <type> ...    persistent stream\n");
 		return EXIT_FAILURE;
 	}
 
 	const char *socket_path = getenv("MANGO_INSTANCE_SIGNATURE");
 	if (!socket_path) {
-		fprintf(stderr,
-				"MANGO_INSTANCE_SIGNATURE is not set. Did you run "
-				"'arctl' in arcwm?\n");
+		fprintf(stderr, "MANGO_INSTANCE_SIGNATURE is not set. Did you run "
+						"'arctl' in arcwm?\n");
 		return EXIT_FAILURE;
 	}
 
@@ -144,7 +144,7 @@ int main(int argc, char *argv[]) {
 		return EXIT_FAILURE;
 	}
 
-	if (send(sock, cmd, strlen(cmd), MSG_NOSIGNAL) < 0) {
+	if (send(sock, cmd, (size_t)(offset + n), MSG_NOSIGNAL) < 0) {
 		perror("send");
 		close(sock);
 		return EXIT_FAILURE;

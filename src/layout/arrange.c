@@ -49,7 +49,6 @@ void pre_calculate_before_arrange(Monitor *m, bool want_animation,
 
 	m->visible_clients = 0;
 	m->visible_tiling_clients = 0;
-	m->visible_scroll_tiling_clients = 0;
 	m->visible_fake_tiling_clients = 0;
 	m->hide_clients = 0;
 
@@ -121,8 +120,6 @@ static void tag_gather_reset_slot(Monitor *m, uint32_t tag) {
 	m->pertag->no_render_border[tag] = 0;
 	m->pertag->open_as_floating[tag] = 0;
 	m->pertag->dwindle_root[tag] = NULL;
-	m->pertag->scroller_state[tag] = NULL;
-	m->pertag->tab_state[tag] = NULL;
 	for (int32_t i = 0; i < config.tag_rules_count; i++) {
 		const ConfigTagRule *tr = &config.tag_rules[i];
 		if (tag_rule_matches_monitor(tr, m) &&
@@ -141,8 +138,6 @@ void tag_gather_move_pertag(Monitor *m, uint32_t dst, uint32_t src) {
 	m->pertag->dwindle_root[dst] = m->pertag->dwindle_root[src];
 	m->pertag->config_ltidxs[dst] = m->pertag->config_ltidxs[src];
 	m->pertag->ltidxs[dst] = m->pertag->ltidxs[src];
-	m->pertag->scroller_state[dst] = m->pertag->scroller_state[src];
-	m->pertag->tab_state[dst] = m->pertag->tab_state[src];
 	tag_gather_reset_slot(m, src);
 }
 
@@ -177,8 +172,6 @@ void tag_gather_apply(Monitor *m) {
 	}
 	m->tagset[m->seltags] = tag_remap_mask(m->tagset[m->seltags], map);
 	m->tagset[m->seltags ^ 1] = tag_remap_mask(m->tagset[m->seltags ^ 1], map);
-	m->ovbk_current_tagset = tag_remap_mask(m->ovbk_current_tagset, map);
-	m->ovbk_prev_tagset = tag_remap_mask(m->ovbk_prev_tagset, map);
 	if (m->pertag->curtag <= (uint32_t)config.tag_num && map[m->pertag->curtag])
 		m->pertag->curtag = map[m->pertag->curtag];
 	if (m->pertag->prevtag <= (uint32_t)config.tag_num &&

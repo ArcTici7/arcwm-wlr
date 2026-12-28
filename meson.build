@@ -1,5 +1,5 @@
 project('arcwm', ['c'],
-  version : '0.1.0',
+  version : '0.1.1',
 )
 
 subdir('protocols')
@@ -38,6 +38,7 @@ libwayland_client_dep = dependency('wayland-client')
 pcre2_dep = dependency('libpcre2-8')
 libscenefx_dep = dependency('scenefx-0.5',version: '>=0.5.0')
 pixman_dep = dependency('pixman-1')
+cairo_dep = dependency('cairo')
 cjson_dep = dependency('libcjson')
 pangocairo_dep = dependency('pangocairo')
 glesv2_dep = dependency('glesv2')
@@ -124,12 +125,10 @@ executable('arcwm',
     wlroots_dep,
     xkbcommon_dep,
     libinput_dep,
-    libwayland_client_dep,
     pcre2_dep,
     pixman_dep,
+    cairo_dep,
     cjson_dep,
-    pangocairo_dep,
-    glesv2_dep,
   ],
   install : true,
   c_args : c_args,
@@ -138,19 +137,6 @@ executable('arcwm',
 
 # build arctl
 
-wayland_scanner_client_header = generator(
-  wayland_scanner,
-  output: '@BASENAME@-protocol.h',
-  arguments: ['client-header', '@INPUT@', '@OUTPUT@']
-)
-
-wayland_scanner_private_code = generator(
-  wayland_scanner,
-  output: '@BASENAME@-protocol.c',
-  arguments: ['private-code', '@INPUT@', '@OUTPUT@']
-)
-
-# use generator in arctl target
 executable('arctl',
   'arctl/arctl.c',
   install: true,

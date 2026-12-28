@@ -10,7 +10,6 @@
 #include "arcwm/config/parse.h"
 #include "arcwm/config/watcher.h"
 #include "arcwm/dispatch/bind.h"
-#include "arcwm/draw/text-node.h"
 #include "arcwm/ext-protocol/ext-workspace.h"
 #include "arcwm/ext-protocol/foreign-toplevel.h"
 #include "arcwm/ext-protocol/hdr.h"
@@ -119,7 +118,6 @@
 #include <xcb/xcb_icccm.h>
 #endif
 
-void handle_quit_signal(int32_t signo);
 void unset_activation_env(void);
 
 /* Raise the soft NOFILE limit to the hard limit at startup, and restore it in
@@ -256,10 +254,8 @@ void cleanup(void) {
 	   destroyed) to avoid destroying them with an invalid scene output. */
 	wlr_scene_node_destroy(&server.scene->tree.node);
 
-	mango_text_global_finish();
+	free_config();
 }
-
-void handle_quit_signal(int32_t signo) { quit(NULL); }
 
 /* Environment variables inherited by the startup command. */
 static char *env_vars[] = {
@@ -627,7 +623,6 @@ void setup(void) {
 
 	xdg_activation_init();
 
-
 	server.power_manager = wlr_output_power_manager_v1_create(server.display);
 	wl_signal_add(&server.power_manager->events.set_mode,
 				  &server.output_power_manager_set_mode_listener);
@@ -677,7 +672,6 @@ void setup(void) {
 	wl_list_init(&server.fadeout_layers);
 
 	server.idle_notifier = wlr_idle_notifier_v1_create(server.display);
-
 
 	server.layer_shell = wlr_layer_shell_v1_create(server.display, 4);
 	wl_signal_add(&server.layer_shell->events.new_surface,

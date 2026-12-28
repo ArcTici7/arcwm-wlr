@@ -4,7 +4,6 @@
 #include "arcwm/common/server.h"
 #include "arcwm/common/util.h"
 #include "arcwm/config/parse.h"
-#include "arcwm/draw/title-message-bar.h"
 #include "arcwm/ext-protocol/ext-workspace.h"
 #include "arcwm/ext-protocol/foreign-toplevel.h"
 #include "arcwm/ext-protocol/xdg-activation.h"
@@ -16,14 +15,9 @@
 #include "arcwm/layout/arrange.h"
 #include "arcwm/layout/dwindle.h"
 #include "arcwm/layout/layout.h"
-#include "arcwm/layout/overview.h"
-#include "arcwm/layout/scroll.h"
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/manage/tab.h"
-#include "arcwm/overview/overview.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include <fcntl.h>
 #include <unistd.h>
 #include <wlr/backend.h>
@@ -181,7 +175,7 @@ int32_t exchange_client(const Arg *arg) {
 	if (!c || c->isfloating)
 		return 0;
 
-	if ((c->isfullscreen || c->ismaximizescreen) && !is_scroller_layout(c->mon))
+	if (c->isfullscreen || c->ismaximizescreen)
 		return 0;
 
 	Client *tc = direction_select(arg);
@@ -202,7 +196,7 @@ int32_t move_client(const Arg *arg) {
 	if (!c || !c->mon || c->isfloating)
 		return 0;
 
-	if ((c->isfullscreen || c->ismaximizescreen) && !is_scroller_layout(c->mon))
+	if (c->isfullscreen || c->ismaximizescreen)
 		return 0;
 
 	Client *tc = direction_select(arg);
@@ -250,29 +244,13 @@ int32_t focus_direction(const Arg *arg) {
 	if (!server.selected_monitor)
 		return 0;
 
-	Client *sel = server.selected_monitor->sel;
-	if (!config.focus_cross_monitor && !server.selected_monitor->isoverview &&
-		is_monocle_layout(server.selected_monitor) && sel && !sel->isfloating &&
-		(arg->i == LEFT || arg->i == RIGHT)) {
-		Client *tab_target = tab_get_adjacent_member(sel, arg->i == RIGHT);
-		if (tab_target) {
-			client_focus(tab_target, (FocusOpts){.lift = true});
-			if (config.warpcursor)
-				pointer_warp_to_client(tab_target);
-			return 0;
-		}
-		Arg a = *arg;
-		a.i = (arg->i == LEFT) ? PREV : NEXT;
-		return focus_stack(&a);
-	}
-
 	Client *c = NULL;
 	c = direction_select(arg);
 
 	if (c && c->mon != server.selected_monitor && !config.focus_cross_monitor)
 		return 0;
 
-	if (c && !server.selected_monitor->isoverview) {
+	if (c) {
 		if (c->mon != server.selected_monitor) {
 			Monitor *m = c->mon;
 			c = client_focus_top(m);
@@ -307,14 +285,8 @@ int32_t focus_window_or_workspace(const Arg *arg) {
 	if (!server.selected_monitor)
 		return 0;
 
-	if (server.selected_monitor->isoverview)
-		return 0;
-
-	Client *c = NULL;
-
-	c = direction_select(arg);
-	if (!server.selected_monitor->isoverview)
-		c = get_focused_stack_client(c, arg->tc);
+	Client *c = direction_select(arg);
+	c = get_focused_stack_client(c, arg->tc);
 	if (c && c->mon == server.selected_monitor) {
 		client_focus(c, (FocusOpts){.lift = true});
 		if (config.warpcursor)
@@ -337,11 +309,6 @@ int32_t focus_window_or_workspace(const Arg *arg) {
 	return 0;
 }
 
-void client_group_join(Client *need_join_client, Client *need_replace_client) { (void)need_join_client; (void)need_replace_client; }
-int32_t group_join(const Arg *arg) { (void)arg; return 0; }
-bool client_group_leave(Client *tc) { (void)tc; return false; }
-int32_t group_leave(const Arg *arg) { (void)arg; return 0; }
-
 int32_t focus_last(const Arg *arg) {
 	Client *c = NULL;
 	Client *tc = NULL;
@@ -349,9 +316,8 @@ int32_t focus_last(const Arg *arg) {
 	uint32_t target = 0;
 
 	wl_list_for_each(c, &server.focus_stack, flink) {
-		if (c->iskilling || c->isminimized || c->isunglobal ||
-			!client_surface(c)->mapped || client_is_unmanaged(c) ||
-			client_is_x11_popup(c))
+		if (c->iskilling || c->isunglobal || !client_surface(c)->mapped ||
+			client_is_unmanaged(c) || client_is_x11_popup(c))
 			continue;
 
 		if (server.selected_monitor && !server.selected_monitor->sel) {
@@ -453,9 +419,6 @@ int32_t focus_stack(const Arg *arg) {
  * - already in overview: cycles windows of the current monitor in insertion
  * order and rearranges.
  */
-int32_t over_circle(const Arg *arg) { (void)arg; return 0; }
-int32_t group_focus(const Arg *arg) { (void)arg; return 0; }
-int32_t inc_nmaster(const Arg *arg) { (void)arg; return 0; }
 
 int32_t increase_gaps(const Arg *arg) {
 	if (!server.selected_monitor)
@@ -521,8 +484,6 @@ int32_t increase_outer_vertical_gap(const Arg *arg) {
 	return 0;
 }
 
-int32_t set_master_factor(const Arg *arg) { (void)arg; return 0; }
-
 int32_t kill_client(const Arg *arg) {
 	Client *c =
 		arg->tc
@@ -563,21 +524,17 @@ int32_t smart_kill_client(const Arg *arg) {
 	client_focus(client_focus_top(server.selected_monitor),
 				 (FocusOpts){.lift = true});
 	arrange(c->mon, false, false);
-	workspace_overview_client_tags_changed(c);
 	return 0;
 }
 
 int32_t move_resize(const Arg *arg) {
 	Client *c = NULL;
-	MangoBarDecoration *bar = NULL;
 
 	if (server.cursor_mode != CurNormal && server.cursor_mode != CurPressed)
 		return 0;
 
-	node_at_point(server.cursor->x, server.cursor->y, NULL, &c, NULL, &bar,
-				  NULL, NULL);
-	if (!c && bar && !bar->is_tab)
-		c = bar->node_data;
+	node_at_point(server.cursor->x, server.cursor->y, NULL, &c, NULL, NULL,
+				  NULL);
 	pointer_begin_move_resize(c, arg->ui, server.cursor->x, server.cursor->y,
 							  0);
 	return 0;
@@ -702,12 +659,6 @@ int32_t resize_window(const Arg *arg) {
 	return 0;
 }
 
-int32_t restore_minimized(const Arg *arg) { (void)arg; return 0; }
-
-int32_t set_layout(const Arg *arg) {
-	(void)arg; return 0;
-}
-
 int32_t set_key_mode(const Arg *arg) {
 	snprintf(server.key_mode.mode, sizeof(server.key_mode.mode), "%.27s",
 			 arg->v);
@@ -719,9 +670,6 @@ int32_t set_key_mode(const Arg *arg) {
 	printstatus(IPC_WATCH_KEYMODE);
 	return 1;
 }
-
-int32_t set_proportion(const Arg *arg) { (void)arg; return 0; }
-int32_t switch_proportion_preset(const Arg *arg) { (void)arg; return 0; }
 
 int32_t smart_move_window(const Arg *arg) {
 	Client *c = NULL, *tc = NULL;
@@ -924,23 +872,6 @@ int32_t center_window(const Arg *arg) {
 		return 0;
 	}
 
-	if (!is_scroller_layout(server.selected_monitor))
-		return 0;
-
-	Client *stack_head = scroll_get_stack_head_client(c);
-	if (server.selected_monitor->pertag
-			->ltidxs[get_mon_curtag(server.selected_monitor)]
-			->id == SCROLLER) {
-		stack_head->geom.x =
-			server.selected_monitor->w.x +
-			(server.selected_monitor->w.width - stack_head->geom.width) / 2;
-	} else {
-		stack_head->geom.y =
-			server.selected_monitor->w.y +
-			(server.selected_monitor->w.height - stack_head->geom.height) / 2;
-	}
-
-	arrange(server.selected_monitor, false, false);
 	return 0;
 }
 
@@ -1103,10 +1034,6 @@ int32_t switch_keyboard_layout(const Arg *arg) {
 	return 0;
 }
 
-int32_t switch_layout(const Arg *arg) {
-	(void)arg; return 0;
-}
-
 int32_t tag(const Arg *arg) {
 	if (!server.selected_monitor)
 		return 0;
@@ -1244,20 +1171,12 @@ int32_t tag_to_right(const Arg *arg) {
 	return 0;
 }
 
-int32_t toggle_named_scratchpad(const Arg *arg) {
-	(void)arg; return 0;
-}
-
 int32_t toggle_render_border(const Arg *arg) {
 	if (!server.selected_monitor)
 		return 0;
 	server.render_border = !server.render_border;
 	arrange(server.selected_monitor, false, false);
 	return 0;
-}
-
-int32_t toggle_scratchpad(const Arg *arg) {
-	(void)arg; return 0;
 }
 
 static void special_tag_migrate_clients(Monitor *target) {
@@ -1307,7 +1226,7 @@ static void special_tag_prepare_target(Monitor *target) {
 
 // toggle the special workspace view on a given monitor
 void toggle_special_tag_mon(Monitor *m) {
-	if (!m || m->isoverview || workspace_overview_is_active_on(m))
+	if (!m)
 		return;
 
 	set_selected_monitor(m);
@@ -1330,8 +1249,7 @@ int32_t toggle_special_tag(const Arg *arg) {
 }
 
 static void tag_special_tag_internal(const Arg *arg, bool silent) {
-	if (!server.selected_monitor ||
-		workspace_overview_is_active_on(server.selected_monitor))
+	if (!server.selected_monitor)
 		return;
 	Client *c = arg->tc ? arg->tc : server.selected_monitor->sel;
 	if (!c)
@@ -1375,16 +1293,11 @@ int32_t tag_special_silent(const Arg *arg) {
 	return 0;
 }
 
-int32_t toggle_fake_fullscreen(const Arg *arg) { (void)arg; return 0; }
-
 int32_t toggle_floating(const Arg *arg) {
 	if (!server.selected_monitor || server.grab_client)
 		return 0;
 
 	Client *sel = arg->tc ? arg->tc : client_focus_top(server.selected_monitor);
-
-	if (server.selected_monitor && server.selected_monitor->isoverview)
-		return 0;
 
 	if (!sel)
 		return 0;
@@ -1409,9 +1322,6 @@ int32_t toggle_fullscreen(const Arg *arg) {
 	if (!sel)
 		return 0;
 
-	sel->is_in_scratchpad = 0;
-	sel->isnamedscratchpad = 0;
-
 	if (sel->isfullscreen)
 		client_set_fullscreen(sel, 0, true);
 	else
@@ -1427,14 +1337,8 @@ int32_t toggle_global(const Arg *arg) {
 	if (!c)
 		return 0;
 
-	if (c->is_in_scratchpad) {
-		c->is_in_scratchpad = 0;
-		c->isnamedscratchpad = 0;
-	}
 	c->isglobal ^= 1;
 	client_update_border_color(c);
-	if (workspace_overview_is_active_on(c->mon))
-		arrange(c->mon, false, false);
 	return 0;
 }
 
@@ -1447,10 +1351,6 @@ int32_t toggle_gaps(const Arg *arg) {
 	return 0;
 }
 
-int32_t toggle_group_bar(const Arg *arg) {
-	(void)arg; return 0;
-}
-
 int32_t toggle_maximize_screen(const Arg *arg) {
 	if (!server.selected_monitor)
 		return 0;
@@ -1458,9 +1358,6 @@ int32_t toggle_maximize_screen(const Arg *arg) {
 	Client *sel = arg->tc ? arg->tc : client_focus_top(server.selected_monitor);
 	if (!sel)
 		return 0;
-
-	sel->is_in_scratchpad = 0;
-	sel->isnamedscratchpad = 0;
 
 	if (sel->ismaximizescreen)
 		client_set_maximize_screen(sel, 0, true);
@@ -1484,8 +1381,6 @@ int32_t toggle_overlay(const Arg *arg) {
 
 	client_reparent_group(c);
 	client_update_border_color(c);
-	if (workspace_overview_is_active_on(c->mon))
-		arrange(c->mon, false, false);
 	return 0;
 }
 
@@ -1496,8 +1391,6 @@ int32_t toggle_tag(const Arg *arg) {
 	uint32_t newtags;
 	Client *sel = arg->tc ? arg->tc : client_focus_top(server.selected_monitor);
 	if (!sel)
-		return 0;
-	if (sel->mon && sel->mon->isoverview)
 		return 0;
 	// special workspace windows only belong to tag0; use tag_special_tag to
 	// move them back to a normal tag
@@ -1523,7 +1416,6 @@ int32_t toggle_tag(const Arg *arg) {
 		client_focus(client_focus_top(server.selected_monitor),
 					 (FocusOpts){.lift = true});
 		arrange(server.selected_monitor, false, false);
-		workspace_overview_client_tags_changed(sel);
 	}
 	printstatus(IPC_WATCH_ARRANGGE);
 	return 0;
@@ -1533,7 +1425,7 @@ void toggle_view_on_monitor(const Arg *arg, Monitor *m) {
 	uint32_t newtagset;
 	uint32_t target;
 
-	if (!m || m->isoverview)
+	if (!m)
 		return;
 
 	target = arg->ui == 0 ? ~0 & TAGMASK : arg->ui;
@@ -1592,7 +1484,7 @@ bool view_shift_tag(const Arg *arg, int dir) {
 	if (!m)
 		return false;
 
-	if (m->isoverview || m->pertag->curtag == 0)
+	if (m->pertag->curtag == 0)
 		return false;
 
 	cur = get_tags_first_tag_num(m->tagset[m->seltags]);
@@ -1637,8 +1529,7 @@ bool view_shift_tag_have_client(const Arg *arg, int dir) {
 	if (!server.selected_monitor)
 		return false;
 
-	if (server.selected_monitor->isoverview ||
-		is_special_active(server.selected_monitor))
+	if (is_special_active(server.selected_monitor))
 		return false;
 
 	uint32_t n;
@@ -1707,7 +1598,7 @@ int32_t view_to_right(const Arg *arg) {
 int32_t view_insert(const Arg *arg) {
 	uint32_t cur, curmask, target;
 
-	if (!server.selected_monitor || server.selected_monitor->isoverview)
+	if (!server.selected_monitor)
 		return 0;
 
 	curmask =
@@ -1855,36 +1746,6 @@ int32_t setoption(const Arg *arg) {
 	return 0;
 }
 
-int32_t minimize_window(const Arg *arg) { (void)arg; return 0; }
-
-void fix_mon_tagset_from_overview(Monitor *m) {
-	if (m->tagset[m->seltags] == (m->ovbk_prev_tagset & TAGMASK)) {
-		m->tagset[m->seltags ^ 1] = m->ovbk_current_tagset;
-		m->pertag->prevtag = get_tags_first_tag_num(m->ovbk_current_tagset);
-	} else {
-		m->tagset[m->seltags ^ 1] = m->ovbk_prev_tagset;
-		m->pertag->prevtag = get_tags_first_tag_num(m->ovbk_prev_tagset);
-	}
-}
-
-static bool overview_client_on_current_tags(Client *c, bool only_current,
-											uint32_t current_tags) {
-	return !only_current || c->isglobal || (c->tags & current_tags);
-}
-
-/* Enter or leave overview mode on the given monitor. */
-void set_overview(const Arg *arg, bool enter, Monitor *m) {
-	(void)arg; (void)enter; (void)m;
-}
-
-int32_t toggle_overview(const Arg *arg) { (void)arg; return 0; }
-
-int32_t enter_overview(const Arg *arg) { (void)arg; return 0; }
-
-int32_t leave_overview(const Arg *arg) { (void)arg; return 0; }
-
-int32_t toggle_jump(const Arg *arg) { (void)arg; return 0; }
-
 int32_t disable_monitor(const Arg *arg) {
 	Monitor *m = NULL;
 
@@ -1971,79 +1832,6 @@ int32_t sleep_toggle_monitor(const Arg *arg) {
 	return 0;
 }
 
-void scroller_apply_stack(Client *c, Client *target_client, int32_t direction) {
-	if (!c || !c->mon || c->isfloating || !is_scroller_layout(c->mon))
-		return;
-
-	Monitor *m = c->mon;
-	uint32_t tag = get_client_tag_idx(c);
-
-	bool is_horizontal = (m->pertag->ltidxs[tag]->id == SCROLLER);
-
-	if (is_horizontal && (direction == UP || direction == DOWN))
-		return;
-	if (!is_horizontal && (direction == LEFT || direction == RIGHT))
-		return;
-
-	struct TagScrollerState *st = ensure_scroller_state(m, tag);
-
-	struct ScrollerStackNode *cnode = find_scroller_node(st, c);
-
-	if (!cnode)
-		return;
-
-	struct ScrollerStackNode *tnode =
-		target_client ? find_scroller_node(st, target_client) : NULL;
-
-	if (direction == UNDIR && target_client && target_client->mon == c->mon) {
-		scroller_insert_stack(c, target_client, false);
-		return;
-	}
-
-	if (cnode->prev_in_stack || cnode->next_in_stack) {
-		struct ScrollerStackNode *move_out_refer_node =
-			cnode->prev_in_stack ? cnode->prev_in_stack : cnode->next_in_stack;
-		scroller_node_remove(st, cnode);
-
-		update_scroller_state(c->mon);
-
-		Client *stack_head =
-			scroll_get_stack_head_client(move_out_refer_node->client);
-		Client *stack_tail =
-			scroll_get_stack_tail_client(move_out_refer_node->client);
-
-		if (direction == LEFT || direction == UP) {
-			if (c != stack_head) {
-				wl_list_safe_reinsert_prev(&stack_head->link, &c->link);
-			}
-		} else if (direction == RIGHT || direction == DOWN) {
-			if (c != stack_tail) {
-				wl_list_safe_reinsert_next(&stack_head->link, &c->link);
-			}
-		}
-		sync_scroller_state_to_clients(m, tag);
-		arrange(m, false, false);
-		return;
-	}
-
-	if (!tnode || target_client->mon != c->mon)
-		return;
-
-	struct ScrollerStackNode *tail = tnode;
-	while (tail->next_in_stack)
-		tail = tail->next_in_stack;
-
-	scroller_insert_stack(c, tail->client, false);
-
-	if (c != tail->client) {
-		wl_list_remove(&c->link);
-		wl_list_insert(&tail->client->link, &c->link);
-	}
-	return;
-}
-
-int32_t scroller_stack(const Arg *arg) { (void)arg; return 0; }
-
 int32_t toggle_all_floating(const Arg *arg) {
 	if (!server.selected_monitor)
 		return 0;
@@ -2057,11 +1845,6 @@ int32_t toggle_all_floating(const Arg *arg) {
 
 	wl_list_for_each(c, &server.clients, link) {
 		if (VISIBLEON(c, server.selected_monitor)) {
-			if (c->isfloating && !should_floating) {
-				c->old_master_inner_per = 0.0f;
-				c->old_stack_inner_per = 0.0f;
-				set_size_per(server.selected_monitor, c, false);
-			}
 			if (c->isfloating != should_floating) {
 				client_set_floating(c, should_floating, false);
 			}
@@ -2072,7 +1855,6 @@ int32_t toggle_all_floating(const Arg *arg) {
 		if (!VISIBLEON(c, server.selected_monitor))
 			continue;
 		client_raise_group(c);
-		client_raise_tab(c);
 	}
 	return 0;
 }

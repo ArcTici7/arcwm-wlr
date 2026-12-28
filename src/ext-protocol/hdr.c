@@ -58,7 +58,9 @@ bool output_supports_hdr(const Monitor *m, const char **reason) {
 
 void output_enable_hdr(Monitor *m, struct wlr_output_state *os, bool enabled,
 					   bool silent) {
-	(void)os; (void)enabled; (void)silent;
+	(void)os;
+	(void)enabled;
+	(void)silent;
 	if (m)
 		m->is_hdr_enabling = false;
 }
@@ -78,7 +80,8 @@ void output_state_setup_hdr(Monitor *m, bool silent,
 									  state)) {
 			if (!silent)
 				mango_error(true, WLR_INFO,
-							"No 10 bit color formats supported, falling back to 8 bit.");
+							"No 10 bit color formats supported, falling back "
+							"to 8 bit.");
 			output_set_render_format(m, output_formats_8bit,
 									 ARRAY_SIZE(output_formats_8bit), state);
 		}
@@ -90,7 +93,8 @@ void output_state_setup_hdr(Monitor *m, bool silent,
 }
 
 bool togglehdr_output(Monitor *target, bool want) {
-	(void)target; (void)want;
+	(void)target;
+	(void)want;
 	return false;
 }
 

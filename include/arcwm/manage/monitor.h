@@ -12,10 +12,6 @@
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/util/box.h>
 
-struct TagTabState;
-struct TagRatioState;
-struct wsov_state;
-
 #define INSIDEMON(A)                                                           \
 	(A->geom.x >= A->mon->m.x && A->geom.y >= A->mon->m.y &&                   \
 	 A->geom.x + A->geom.width <= A->mon->m.x + A->mon->m.width &&             \
@@ -63,29 +59,15 @@ struct Monitor {
 	int32_t special_gappoh;
 	int32_t special_gappov;
 	Pertag *pertag;
-	uint32_t ovbk_current_tagset;
-	uint32_t ovbk_prev_tagset;
 	Client *sel, *prevsel;
-	int32_t isoverview;
-	bool is_ws_overview;
-	bool overview_input_blocked;
-	struct wsov_state *workspace_overview;
-	WorkspaceOverviewScope workspace_overview_scope;
-	int32_t is_jump_mode;
-	int32_t ov_normal_mode; /* Uses the normal grid layout when entering via the
-							   hot area. */
-	int32_t ov_tab_layout;	/* Uses the centered tab layout when entering via
-							   overcircle. */
 	int32_t only_sleep;
 	bool special_empty_view; // user intentionally opened the empty special view
 	uint32_t visible_clients;
 	uint32_t visible_tiling_clients;
-	uint32_t visible_scroll_tiling_clients;
 	uint32_t visible_fake_tiling_clients;
 	uint32_t hide_clients;
 	struct wlr_scene_optimized_blur *blur;
 	struct wlr_scene_rect *special_dim_rect;
-	MangoBarDecoration *title_message_bar;
 	char last_open_surface[256];
 	struct wlr_ext_workspace_group_handle_v1 *ext_group;
 	bool iscleanuping;
@@ -120,8 +102,6 @@ struct Pertag {
 	struct DwindleNode *dwindle_root[PERTAG_SLOTS];
 	const Layout *config_ltidxs[PERTAG_SLOTS];
 	const Layout *ltidxs[PERTAG_SLOTS];
-	struct TagScrollerState *scroller_state[PERTAG_SLOTS];
-	struct TagTabState *tab_state[PERTAG_SLOTS];
 };
 
 bool is_special_active(const Monitor *m);
@@ -130,10 +110,6 @@ bool special_has_clients(const Monitor *m);
 uint32_t get_monitor_active_tagset(const Monitor *m);
 Monitor *monitor_from_direction(enum wlr_direction dir);
 Monitor *monitor_from_cycle(int32_t dir);
-static inline bool is_scroller_layout(Monitor *m) { (void)m; return false; }
-static inline bool is_monocle_layout(Monitor *m) { (void)m; return false; }
-static inline bool is_centertile_layout(Monitor *m) { (void)m; return false; }
-static inline bool is_overcircle_mode(const Monitor *m) { (void)m; return false; }
 void special_update_dim(Monitor *m);
 void special_sync_top_layer(bool special_active);
 uint32_t get_tag_status(uint32_t tag, Monitor *m);
@@ -144,7 +120,6 @@ void monitor_copy_tag_layout(Monitor *target, const Monitor *source,
 Monitor *monitor_at_point(double x, double y);
 Monitor *get_monitor_nearest_to(int32_t lx, int32_t ly);
 bool match_monitor_spec(char *spec, Monitor *m);
-Monitor *device_target_monitor(struct wlr_input_device *device);
 bool mango_output_commit(Monitor *m);
 void enable_adaptive_sync(Monitor *m, struct wlr_output_state *state);
 void disable_adaptive_sync(Monitor *m, struct wlr_output_state *state);

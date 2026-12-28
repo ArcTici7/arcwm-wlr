@@ -48,9 +48,6 @@ void mango_seat_keyboard_send_key(struct wlr_seat *seat, uint32_t time_msec,
 void mango_seat_keyboard_send_modifiers(
 	struct wlr_seat *seat, const struct wlr_keyboard_modifiers *modifiers);
 
-
-
-
 void mango_pointer_gestures_send_swipe_begin(
 	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
 	uint32_t time_msec, uint32_t fingers);

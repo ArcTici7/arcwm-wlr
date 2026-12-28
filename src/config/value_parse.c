@@ -40,44 +40,6 @@ void trim_whitespace(char *str) {
 	}
 }
 
-void strip_quotes(char *str) {
-	if (str == NULL || *str == '\0')
-		return;
-
-	size_t len = strlen(str);
-	if (len >= 2 && ((str[0] == '"' && str[len - 1] == '"') ||
-					 (str[0] == '\'' && str[len - 1] == '\''))) {
-		str[len - 1] = '\0';
-		memmove(str, str + 1, len - 1);
-		trim_whitespace(str);
-	}
-}
-
-// remove comment, support double quote inside "#xxx" or '#xxx' not be treated
-// as comment
-void remove_comment(char *str) {
-	if (str == NULL || *str == '\0')
-		return;
-
-	char quote_char = '\0';
-
-	for (char *p = str; *p != '\0'; p++) {
-		if (quote_char == '\0') {
-			if (*p == '\'' || *p == '"') {
-				quote_char = *p;
-			} else if (*p == '#' && p > str &&
-					   isspace((unsigned char)*(p - 1))) {
-				*p = '\0';
-				return;
-			}
-		} else {
-			if (*p == quote_char) {
-				quote_char = '\0';
-			}
-		}
-	}
-}
-
 int32_t parse_double_array(const char *input, double *output,
 						   int32_t max_count) {
 	char *dup = strdup(input);
@@ -127,19 +89,6 @@ char *sanitize_string(char *str) {
 		end--;
 	*(end + 1) = '\0';
 	return str;
-}
-
-// Helper: checks whether a string starts with the given prefix
-// (case-insensitive).
-bool starts_with_ignore_case(const char *str, const char *prefix) {
-	while (*prefix) {
-		if (tolower(*str) != tolower(*prefix)) {
-			return false;
-		}
-		str++;
-		prefix++;
-	}
-	return true;
 }
 
 void report_config_line_error(const char *full_path, int line_number,
@@ -202,24 +151,6 @@ int32_t parse_circle_direction(const char *str) {
 	}
 }
 
-int32_t parse_overcircle_direction(const char *str) {
-	char lowerStr[16];
-	int32_t i = 0;
-	while (str[i] && i < 15) {
-		lowerStr[i] = tolower(str[i]);
-		i++;
-	}
-	lowerStr[i] = '\0';
-
-	if (strcmp(lowerStr, "next") == 0)
-		return OVERCIRCLE_NEXT;
-	if (strcmp(lowerStr, "current_next") == 0)
-		return OVERCIRCLE_CURRENT_NEXT;
-	if (strcmp(lowerStr, "current_prev") == 0)
-		return OVERCIRCLE_CURRENT_PREV;
-	return OVERCIRCLE_PREV;
-}
-
 int32_t parse_direction(const char *str) {
 	// Converts the input string to lowercase.
 	char lowerStr[10];
@@ -244,19 +175,6 @@ int32_t parse_direction(const char *str) {
 	} else {
 		return UNDIR;
 	}
-}
-
-int32_t parse_gesture_direction(const char *str) {
-	int32_t direction = parse_direction(str);
-	if (direction != UNDIR)
-		return direction;
-
-	if (strcasecmp(str, "inward") == 0)
-		return PINCH_INWARD;
-	if (strcasecmp(str, "outward") == 0)
-		return PINCH_OUTWARD;
-
-	return UNDIR;
 }
 
 int32_t parse_monitor_arg(const char *str) {

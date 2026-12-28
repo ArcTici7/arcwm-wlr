@@ -55,8 +55,8 @@ const char *arcwm_scanout_reason_str(enum arcwm_scanout_reason reason) {
 }
 
 void arcwm_gaming_update_output(struct Monitor *m, bool direct_scanout,
-				bool tearing_requested, bool tearing_presented,
-				enum arcwm_scanout_reason reason) {
+								bool tearing_requested, bool tearing_presented,
+								enum arcwm_scanout_reason reason) {
 	struct arcwm_gaming_status *st = slot_for(m);
 	if (!st)
 		return;
@@ -94,23 +94,24 @@ int arctl_format_gaming_json(struct Monitor *m, char *buf, size_t len) {
 		return -1;
 	st->focused_max_fps = (m->sel && m->sel->max_fps > 0) ? m->sel->max_fps : 0;
 	st->held_surface_count = throttle_held_count();
-	const char *out_name =
-		(m->wlr_output && m->wlr_output->name) ? m->wlr_output->name : "unknown";
+	const char *out_name = (m->wlr_output && m->wlr_output->name)
+							   ? m->wlr_output->name
+							   : "unknown";
 	return snprintf(
 		buf, len,
 		"{\"output\":\"%s\",\"direct_scanout\":%s,\"scanout_reason\":\"%s\","
-		"\"tearing_requested\":%s,\"tearing_allowed\":%s,\"tearing_presented\":%s,"
-		"\"scanout_frames\":%llu,\"composed_frames\":%llu,\"tearing_frames\":%llu,"
+		"\"tearing_requested\":%s,\"tearing_allowed\":%s,\"tearing_presented\":"
+		"%s,"
+		"\"scanout_frames\":%llu,\"composed_frames\":%llu,\"tearing_frames\":%"
+		"llu,"
 		"\"focused_max_fps\":%d,\"held_surface_count\":%d}\n",
-		out_name,
-		st->direct_scanout_active ? "true" : "false",
+		out_name, st->direct_scanout_active ? "true" : "false",
 		arcwm_scanout_reason_str(st->scanout_reason),
 		st->tearing_requested ? "true" : "false",
 		st->tearing_allowed ? "true" : "false",
 		st->tearing_presented ? "true" : "false",
 		(unsigned long long)st->scanout_frames,
 		(unsigned long long)st->composed_frames,
-		(unsigned long long)st->tearing_frames,
-		st->focused_max_fps,
+		(unsigned long long)st->tearing_frames, st->focused_max_fps,
 		st->held_surface_count);
 }

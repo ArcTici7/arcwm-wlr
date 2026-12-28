@@ -694,11 +694,13 @@ void dwindle(Monitor *m) {
 	DwindleNode *leaves_buf[32];
 	DwindleNode *stack_buf[66];
 	bool use_heap = total_clients > 32;
-	Client **vis = use_heap ? calloc((size_t)total_clients, sizeof(*vis)) : vis_buf;
+	Client **vis =
+		use_heap ? calloc((size_t)total_clients, sizeof(*vis)) : vis_buf;
 	DwindleNode **leaves =
 		use_heap ? calloc((size_t)total_clients, sizeof(*leaves)) : leaves_buf;
 	DwindleNode **stack =
-		use_heap ? calloc((size_t)total_clients * 2 + 2, sizeof(*stack)) : stack_buf;
+		use_heap ? calloc((size_t)total_clients * 2 + 2, sizeof(*stack))
+				 : stack_buf;
 	if (!vis || !leaves || !stack) {
 		if (use_heap) {
 			free(vis);

@@ -30,7 +30,6 @@
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/manage/tab.h"
 #include <scenefx/types/wlr_scene.h>
 #include <unistd.h>
 #include <wlr/backend/libinput.h>
@@ -47,8 +46,6 @@
 #endif
 
 Config config;
-
-const char default_jump_labels[] = "HJKLASDFGQWERTYUIOPZXCVBNM";
 
 static char **file_paths = NULL;
 static int file_paths_count = 0;
@@ -299,10 +296,6 @@ bool parse_config(void) {
 	config.tag_rules = NULL;
 	config.tag_rules_count = 0;
 	config.cursor_theme = NULL;
-	config.jumplabeldata.font_desc = NULL;
-	config.groupbardata.font_desc = NULL;
-	config.title_message_bardata.font_desc = NULL;
-	config.jump_labels = NULL;
 	strcpy(config.keymode, "default");
 
 	create_config_keymap();

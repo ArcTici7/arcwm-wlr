@@ -87,6 +87,22 @@ int32_t regex_match(const char *pattern, const char *str) {
 		return strstr(str, pattern) != NULL;
 	}
 
+	size_t plen = strlen(pattern);
+	if (plen >= 2 && pattern[0] == '^' && pattern[plen - 1] == '$') {
+		int inner_meta = 0;
+		for (size_t i = 1; i + 1 < plen; i++) {
+			unsigned char ch = (unsigned char)pattern[i];
+			if (ch >= 0x80 || strchr(".^$*+?()[]{}\\|", ch)) {
+				inner_meta = 1;
+				break;
+			}
+		}
+		if (!inner_meta) {
+			return strlen(str) == plen - 2 &&
+				   memcmp(str, pattern + 1, plen - 2) == 0;
+		}
+	}
+
 	pcre2_code *re = pcre2_compile((PCRE2_SPTR)pattern, PCRE2_ZERO_TERMINATED,
 								   PCRE2_UTF, // Enables UTF-8 support.
 								   &errnum, &erroffset, NULL);

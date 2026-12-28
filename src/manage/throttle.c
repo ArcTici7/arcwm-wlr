@@ -165,8 +165,8 @@ void throttle_init(void) {
 	if (initialized)
 		return;
 	wl_list_init(&surfaces);
-	timer = wl_event_loop_add_timer(server.event_loop, throttle_handle_timer,
-									NULL);
+	timer =
+		wl_event_loop_add_timer(server.event_loop, throttle_handle_timer, NULL);
 	new_surface_listener.notify = throttle_handle_new_surface;
 	wl_signal_add(&server.compositor->events.new_surface,
 				  &new_surface_listener);

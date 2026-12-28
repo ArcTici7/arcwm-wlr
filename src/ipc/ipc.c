@@ -1,5 +1,4 @@
 #include "arcwm/ipc/ipc.h"
-#include "arcwm/manage/gaming.h"
 #include "arcwm/common/log.h"
 #include "arcwm/common/server.h"
 #include "arcwm/common/util.h"
@@ -8,6 +7,7 @@
 #include "arcwm/input/keyboard.h"
 #include "arcwm/layout/layout.h"
 #include "arcwm/manage/client.h"
+#include "arcwm/manage/gaming.h"
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/monitor.h"
 #include <errno.h>
@@ -79,19 +79,7 @@ Client *client_by_id(uint32_t id) {
 	return NULL;
 }
 
-static Client *client_by_id_all(uint32_t id) {
-	Client *c;
-	wl_list_for_each(c, &server.clients, link) {
-		if (c->id == id)
-			return c;
-		if (!client_is_group_member(c))
-			continue;
-		for (Client *it = client_group_head(c); it; it = it->group_next)
-			if (it->id == id)
-				return it;
-	}
-	return NULL;
-}
+static Client *client_by_id_all(uint32_t id) { return client_by_id(id); }
 
 const char *ipc_get_layout_str(void) {
 	struct wlr_keyboard *keyboard =
@@ -558,10 +546,6 @@ cJSON *tags_mask_to_array(uint32_t tag_mask) {
 cJSON *monitor_active_tags(Monitor *m) {
 	cJSON *arr = cJSON_CreateArray();
 	uint32_t tagset;
-	if (m->isoverview) {
-		cJSON_AddItemToArray(arr, cJSON_CreateNumber(0));
-		return arr;
-	}
 	tagset = get_monitor_active_tagset(m);
 	for (int i = 0; i < config.tag_num; i++)
 		if (tagset & (1 << i))
@@ -570,10 +554,7 @@ cJSON *monitor_active_tags(Monitor *m) {
 }
 
 static const char *client_output_name(Client *c) {
-	if (c->mon)
-		return c->mon->wlr_output->name;
-	Client *active = client_group_active(c);
-	return active && active->mon ? active->mon->wlr_output->name : "";
+	return c->mon ? c->mon->wlr_output->name : "";
 }
 
 cJSON *build_client_json(Client *c) {
@@ -589,11 +570,6 @@ cJSON *build_client_json(Client *c) {
 	cJSON_AddStringToObject(obj, "monitor", client_output_name(c));
 	cJSON_AddItemToObject(obj, "tags", tags_mask_to_array(c->tags));
 	cJSON_AddBoolToObject(obj, "is_xwayland", c->type == X11 ? true : false);
-	cJSON_AddBoolToObject(obj, "is_swallowing", c->swallowing ? true : false);
-	cJSON_AddBoolToObject(obj, "is_swallowedby", c->swallowdby ? true : false);
-	cJSON_AddBoolToObject(obj, "is_group", client_is_group_member(c));
-	cJSON_AddBoolToObject(obj, "is_group_focus",
-						  client_is_group_member(c) && c->is_group_focus);
 	cJSON_AddBoolToObject(obj, "is_visible", c->mon && VISIBLEON(c, c->mon));
 	cJSON_AddBoolToObject(obj, "is_focused", c->isfocusing);
 	cJSON_AddBoolToObject(obj, "is_fullscreen", c->isfullscreen);
@@ -602,31 +578,19 @@ cJSON *build_client_json(Client *c) {
 	cJSON_AddBoolToObject(obj, "is_global", c->isglobal);
 	cJSON_AddBoolToObject(obj, "is_unglobal", c->isunglobal);
 	cJSON_AddBoolToObject(obj, "is_overlay", c->isoverlay);
-	cJSON_AddBoolToObject(obj, "is_fakefullscreen", c->isfakefullscreen);
-	cJSON_AddBoolToObject(obj, "is_minimized", c->isminimized);
 	cJSON_AddBoolToObject(obj, "is_urgent", c->isurgent);
-	cJSON_AddBoolToObject(obj, "is_scratchpad", c->is_in_scratchpad);
-	cJSON_AddBoolToObject(obj, "is_namedscratchpad", c->isnamedscratchpad);
 	cJSON_AddNumberToObject(obj, "x", c->geom.x);
 	cJSON_AddNumberToObject(obj, "y", c->geom.y);
 	cJSON_AddNumberToObject(obj, "width", c->geom.width);
 	cJSON_AddNumberToObject(obj, "height", c->geom.height);
-	cJSON_AddNumberToObject(obj, "scroller_proportion",
-							(double)c->scroller_proportion);
 	return obj;
 }
 
 static cJSON *build_all_clients_array(void) {
 	cJSON *arr = cJSON_CreateArray();
 	Client *c;
-	wl_list_for_each(c, &server.clients, link) {
+	wl_list_for_each(c, &server.clients, link)
 		cJSON_AddItemToArray(arr, build_client_json(c));
-		if (!client_is_group_member(c))
-			continue;
-		for (Client *it = client_group_head(c); it; it = it->group_next)
-			if (client_is_parked(it))
-				cJSON_AddItemToArray(arr, build_client_json(it));
-	}
 	return arr;
 }
 
@@ -657,7 +621,6 @@ cJSON *build_monitor_json(Monitor *m) {
 	cJSON *resp = cJSON_CreateObject();
 	cJSON_AddStringToObject(resp, "name", m->wlr_output->name);
 	cJSON_AddBoolToObject(resp, "active", m == server.selected_monitor);
-	cJSON_AddBoolToObject(resp, "is_hdr", m->is_hdr_enabling);
 	cJSON_AddBoolToObject(resp, "is_vrr", m->is_vrr_enabling);
 	cJSON_AddNumberToObject(resp, "x", m->m.x);
 	cJSON_AddNumberToObject(resp, "y", m->m.y);
@@ -989,9 +952,13 @@ void handle_command(int client_fd, const char *cmd_raw) {
 			free(arg.v3);
 		free(dispatch_copy);
 		return; // Fast path exit
-	} else if (strcmp(cmd, "get scanout") == 0 || strcmp(cmd, "get tearing") == 0 || strcmp(cmd, "get gaming") == 0) {
+	} else if (strcmp(cmd, "get scanout") == 0 ||
+			   strcmp(cmd, "get tearing") == 0 ||
+			   strcmp(cmd, "get gaming") == 0) {
 		char gbuf[512];
-		if (server.selected_monitor && arctl_format_gaming_json(server.selected_monitor, gbuf, sizeof(gbuf)) > 0)
+		if (server.selected_monitor &&
+			arctl_format_gaming_json(server.selected_monitor, gbuf,
+									 sizeof(gbuf)) > 0)
 			send_static_json(client_fd, gbuf);
 		else
 			send_static_json(client_fd, "{\"error\":\"no active monitor\"}\n");

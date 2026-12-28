@@ -8,12 +8,9 @@
 #include "arcwm/layout/arrange.h"
 #include "arcwm/layout/dwindle.h"
 #include "arcwm/layout/layout.h"
-#include "arcwm/layout/scroll.h"
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/workspace_overview/client_effects.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include <limits.h>
 #include <math.h>
 #include <scenefx/types/wlr_scene.h>
@@ -98,49 +95,10 @@ static void client_drag_card_surface_add(struct wlr_surface *surface, int sx,
 	wl_list_insert(&c->drag_card_surfaces, &entry->link);
 }
 
-static void client_drag_card_attach_group_bars(Client *c) {
-	if (!c || !c->drag_card_tree)
-		return;
-
-	for (Client *cur = client_group_head(c); cur; cur = cur->group_next) {
-		if (!cur->group_bar)
-			continue;
-		struct wlr_scene_node *node = &cur->group_bar->scene->node;
-		if (node->parent != c->drag_card_tree)
-			wlr_scene_node_reparent(node, c->drag_card_tree);
-	}
-}
-
-static void client_drag_card_restore_group_bars(Client *c) {
-	if (!c || !c->drag_card_tree)
-		return;
-
-	struct wlr_scene_tree *drag_tree = c->drag_card_tree;
-	struct wlr_scene_node *node, *tmp;
-	wl_list_for_each_safe(node, tmp, &drag_tree->children, link) {
-		MangoSceneNode *data = node->data;
-		if (!data || data->type != GroupBar)
-			continue;
-
-		MangoBarDecoration *bar = data->owner;
-		Client *owner = bar ? bar->node_data : NULL;
-		int32_t x = node->x;
-		int32_t y = node->y;
-		struct wlr_scene_tree *parent = server.layers[LyrOverlay];
-		if (owner && owner->mon)
-			parent = server.layers[client_target_layer(owner)];
-
-		wlr_scene_node_reparent(node, parent);
-		wlr_scene_node_set_position(node, drag_tree->node.x + x,
-									drag_tree->node.y + y);
-	}
-}
-
 static void client_drag_card_destroy_nodes(Client *c) {
 	if (!c)
 		return;
 
-	client_drag_card_restore_group_bars(c);
 	struct client_drag_card_surface *entry, *tmp;
 	wl_list_for_each_safe(entry, tmp, &c->drag_card_surfaces, link) {
 		wl_list_remove(&entry->commit.link);
@@ -149,8 +107,6 @@ static void client_drag_card_destroy_nodes(Client *c) {
 		wl_list_remove(&entry->link);
 		free(entry);
 	}
-	wsov_live_effects_destroy(c->drag_card_effects);
-	c->drag_card_effects = NULL;
 	if (c->drag_card_tree)
 		wlr_scene_node_destroy(&c->drag_card_tree->node);
 	c->drag_card_tree = NULL;
@@ -160,12 +116,10 @@ static void client_drag_card_destroy_nodes(Client *c) {
 
 static void client_drag_begin_floating(Client *c) {
 	c->drag_to_tile = true;
-	exit_scroller_stack(c);
 	client_set_floating(c, 1, false);
 	c->drag_tile_float_backup_geom = c->float_geom;
 	c->old_stack_inner_per = 0.0f;
 	c->old_master_inner_per = 0.0f;
-	set_size_per(c->mon, c, false);
 }
 
 void client_drag_prepare_move(Client *c) {
@@ -259,12 +213,10 @@ void client_drag_card_layout(Client *c) {
 
 	c->animation.current = card;
 	wlr_scene_node_set_position(&c->drag_card_tree->node, card.x, card.y);
-	client_draw_group_bar(c, (struct ivec2){0});
 	wlr_scene_node_raise_to_top(&c->drag_card_tree->node);
 
 	double scale_x = (double)card.width / source.width;
 	double scale_y = (double)card.height / source.height;
-	double effect_scale = fmin(scale_x, scale_y);
 	double surface_scale_x = scale_x;
 	double surface_scale_y = scale_y;
 #ifdef XWAYLAND
@@ -321,16 +273,6 @@ void client_drag_card_layout(Client *c) {
 		return;
 	}
 
-	struct wlr_box window_box = {0, 0, card.width, card.height};
-	struct wlr_box visible_clip = {
-		.x = server.scene_geometry.x - card.x,
-		.y = server.scene_geometry.y - card.y,
-		.width = server.scene_geometry.width,
-		.height = server.scene_geometry.height,
-	};
-	wsov_live_effects_update(c->drag_card_effects, &window_box, &visible_clip,
-							 effect_scale);
-
 	struct client_drag_card_surface *entry;
 	wl_list_for_each(entry, &c->drag_card_surfaces, link) {
 		struct wlr_scene_buffer *buffer = entry->scene_surface->buffer;
@@ -375,8 +317,6 @@ void client_drag_card_layout(Client *c) {
 		wlr_scene_node_set_position(&buffer->node, visible.x, visible.y);
 		wlr_scene_buffer_set_dest_size(buffer, visible.width, visible.height);
 		wlr_scene_buffer_set_source_box(buffer, &source);
-		wsov_live_effects_apply_surface(c->drag_card_effects, buffer,
-										effect_scale);
 		wlr_scene_buffer_set_opacity(
 			buffer,
 			CLAMP_FLOAT(c->opacity_animation.current_opacity, 0.0, 1.0));
@@ -422,8 +362,6 @@ bool client_drag_card_begin(Client *c, const struct wlr_box *geometry) {
 	c->drag_card_geom = *geometry;
 	wl_list_init(&c->drag_card_surfaces);
 
-	c->drag_card_effects = wsov_live_effects_create(tree, c);
-
 	wlr_surface_for_each_surface(client_surface(c),
 								 client_drag_card_surface_add, c);
 	if (wl_list_empty(&c->drag_card_surfaces)) {
@@ -439,10 +377,7 @@ bool client_drag_card_begin(Client *c, const struct wlr_box *geometry) {
 	}
 	wlr_scene_node_set_enabled(&c->drag_card_shield->node, false);
 
-	client_drag_card_attach_group_bars(c);
 	client_drag_card_update(c, geometry);
-	if (c->tab_bar)
-		wlr_scene_node_set_enabled(&c->tab_bar->scene->node, false);
 	client_update_visibility(c);
 	request_fresh_all_monitors();
 	return true;
@@ -489,89 +424,15 @@ void client_drag_card_cancel(Client *c) {
 	request_fresh_all_monitors();
 }
 
-static Client *client_drag_group_bar_target_at(double x, double y,
-											   Client *ignore) {
-	/* Borrow the transparency flag so the dragged window cannot swallow the
-	 * hit test aimed at the bar underneath it. */
-	bool scene_hit = false, bar_hit = false;
-
-	if (ignore) {
-		scene_hit = mango_scene_node_get_ignore_hit(&ignore->scene->node);
-		mango_scene_node_set_ignore_hit(&ignore->scene->node, true);
-		if (ignore->group_bar) {
-			bar_hit = mango_scene_node_get_ignore_hit(
-				&ignore->group_bar->scene->node);
-			mango_scene_node_set_ignore_hit(&ignore->group_bar->scene->node,
-											true);
-		}
-	}
-
-	MangoBarDecoration *bar = NULL;
-	node_at_point(x, y, NULL, NULL, NULL, &bar, NULL, NULL);
-
-	if (ignore) {
-		mango_scene_node_set_ignore_hit(&ignore->scene->node, scene_hit);
-		if (ignore->group_bar)
-			mango_scene_node_set_ignore_hit(&ignore->group_bar->scene->node,
-											bar_hit);
-	}
-
-	Client *owner = (bar && bar->node_data) ? (Client *)bar->node_data : NULL;
-	Client *target = client_group_active(owner);
-	return target != ignore ? target : NULL;
-}
-
-void client_drag_update_wsov_drop_area(Client *c, double x, double y) {
-	Client *target = NULL;
-	Client *drop_target = NULL;
-
-	if (c && c->drag_to_tile) {
-		target = client_drag_group_bar_target_at(x, y, c);
-		if (config.drag_tile_to_tile)
-			drop_target = target ? target : client_drag_find_closest_tiled(c);
-		else
-			drop_target = target;
-	}
-	server.drop_to_group = target != NULL;
-
-	if (drop_target == server.drop_client) {
-		if (drop_target) {
-			drop_target->enable_drop_area_draw = true;
-			client_set_drop_area(drop_target);
-		}
-		return;
-	}
-	if (server.drop_client) {
-		server.drop_client->enable_drop_area_draw = false;
-		client_set_drop_area(server.drop_client);
-	}
-	server.drop_client = drop_target;
-	if (server.drop_client) {
-		server.drop_client->enable_drop_area_draw = true;
-		client_set_drop_area(server.drop_client);
-	}
-}
-
 void client_drag_motion(Client *c, double x, double y, bool wsov_drop_target) {
 	if (!c || server.cursor_mode != CurMove)
 		return;
 
+	(void)wsov_drop_target;
 	c->iscustomsize = 1;
-	Client *target = NULL;
-	if (c->drag_to_tile && !wsov_drop_target)
-		target = client_drag_group_bar_target_at(x, y, c);
-	server.drop_to_group = target != NULL;
-
-	Client *closest = NULL;
-	if (!wsov_drop_target) {
-		if (config.drag_tile_to_tile && c->drag_to_tile)
-			closest = target ? target : client_drag_find_closest_tiled(c);
-		else
-			closest = target;
-	}
-
-	if (c->drag_card_tree)
-		workspace_overview_handle_normal_drag_motion(x, y);
+	Client *closest = (config.drag_tile_to_tile && c->drag_to_tile)
+						  ? client_drag_find_closest_tiled(c)
+						  : NULL;
 
 	if (!wsov_drop_target && closest && server.drop_client &&
 		closest != server.drop_client) {
@@ -604,61 +465,6 @@ void client_drag_motion(Client *c, double x, double y, bool wsov_drop_target) {
 		};
 		resize(c, c->float_geom, (ResizeOpts){.interact = 1});
 	}
-}
-
-void client_drag_motion_wsov(double x, double y) {
-	(void)x;
-	(void)y;
-}
-
-bool client_drag_finish_on_group(Client *c, double x, double y) {
-	if (!c || server.cursor_mode != CurMove || !c->drag_to_tile)
-		return false;
-
-	Client *target = client_drag_group_bar_target_at(x, y, c);
-	if (!target)
-		return false;
-
-	client_drag_card_finish(c);
-	server.grab_client = NULL;
-	server.grab_button = 0;
-	server.cursor_mode = CurNormal;
-	server.start_drag_window = false;
-	client_drag_restore_state(c);
-	c->drag_to_tile = false;
-	if (server.drop_client) {
-		server.drop_client->enable_drop_area_draw = false;
-		client_set_drop_area(server.drop_client);
-		server.drop_client = NULL;
-	}
-	client_group_join(c, target);
-	mango_seat_pointer_clear_focus(server.seat);
-	return true;
-}
-
-void client_drag_cancel_wsov_handoff(Client *c) {
-	if (!c || server.grab_client != c)
-		return;
-
-	if (server.cursor_mode == CurMove)
-		client_drag_card_finish(c);
-	server.cursor_mode = CurNormal;
-	server.grab_client = NULL;
-	server.grab_button = 0;
-	server.grab_is_border_resize = false;
-	server.start_drag_window = false;
-	server.drop_to_group = false;
-	server.group_bar_drag_pending = false;
-	server.group_bar_drag_client = NULL;
-	c->drag_state_saved = false;
-	c->drag_was_fullscreen = false;
-	c->drag_was_maximizescreen = false;
-	if (server.drop_client) {
-		server.drop_client->enable_drop_area_draw = false;
-		client_set_drop_area(server.drop_client);
-		server.drop_client = NULL;
-	}
-	mango_seat_pointer_clear_focus(server.seat);
 }
 
 Client *client_drag_find_closest_tiled(Client *c) {
@@ -708,14 +514,6 @@ void client_drag_place_tile_on(Client *c, Client *closest) {
 			client_set_floating(c, 0, false);
 			wl_list_safe_reinsert_prev(&closest->link, &c->link);
 			arrange(closest->mon, false, false);
-			return;
-		}
-		if (layout->id == SCROLLER) {
-			scroller_drop_tile(c, closest, 0);
-			return;
-		}
-		if (layout->id == VERTICAL_SCROLLER) {
-			scroller_drop_tile(c, closest, 1);
 			return;
 		}
 		if (layout->id == DWINDLE) {

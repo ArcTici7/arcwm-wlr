@@ -30,7 +30,6 @@
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/manage/tab.h"
 #include <scenefx/types/wlr_scene.h>
 #include <unistd.h>
 #include <wlr/backend/libinput.h>
@@ -42,13 +41,15 @@
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_xcursor_manager.h>
 
-static bool is_title_message_bar_decorate_key(const char *key,
-											  const char *name) {
-	char candidate[128];
-
-	snprintf(candidate, sizeof(candidate), "title_message_bar_decorate_%s",
-			 name);
-	return strcmp(key, candidate) == 0;
+static bool is_bind_keyword(const char *key) {
+	if (strncmp(key, "bind", 4) != 0)
+		return false;
+	for (const char *p = key + 4; *p; p++) {
+		if (*p != 's' && *p != 'l' && *p != 'r' && *p != 'p' && *p != 'c' &&
+			*p != 'n')
+			return false;
+	}
+	return true;
 }
 
 static bool parse_named_easing(const char *value,
@@ -613,42 +614,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->dwindle_manual_split = atoi(value);
 	} else if (strcmp(key, "dwindle_split_ratio") == 0) {
 		config->dwindle_split_ratio = atof(value);
-			} else if (strcmp(key, "overview_gap_inner") == 0) {
-		config->overviewgappi = atoi(value);
-	} else if (strcmp(key, "overview_gap_outer") == 0) {
-		config->overviewgappo = atoi(value);
-	} else if (strcmp(key, "workspace_overview_focused_dim_opacity") == 0) {
-		config->workspace_overview_focused_dim_opacity = atof(value);
-	} else if (strcmp(key, "workspace_overview_unfocused_dim_opacity") == 0) {
-		config->workspace_overview_unfocused_dim_opacity = atof(value);
-	} else if (strcmp(key, "workspace_overview_border_width") == 0) {
-		config->workspace_overview_border_width = atoi(value);
-	} else if (strcmp(key, "workspace_overview_gap") == 0) {
-		config->workspace_overview_gap = atoi(value);
-	} else if (strcmp(key, "workspace_overview_drag_threshold") == 0) {
-		config->workspace_overview_drag_threshold = atoi(value);
-	} else if (strcmp(key, "workspace_overview_occupied_keep_seen_tags") == 0) {
-		config->workspace_overview_occupied_keep_seen_tags = atoi(value);
-	} else if (strcmp(key, "workspace_overview_scroll_direction") == 0) {
-		config->workspace_overview_scroll_direction =
-			strcmp(value, "vertical") == 0
-				? WORKSPACE_OVERVIEW_SCROLL_VERTICAL
-				: WORKSPACE_OVERVIEW_SCROLL_HORIZONTAL;
-	} else if (strcmp(key, "workspace_overview_scroll_ratio") == 0) {
-		config->workspace_overview_scroll_ratio = atof(value);
-	} else if (strcmp(key, "workspace_overview_drag_scroll_speed") == 0) {
-		config->workspace_overview_drag_scroll_speed = atof(value);
-	} else if (strcmp(key, "workspace_overview_scroll_decel_start_interval") ==
-			   0) {
-		config->workspace_overview_scroll_decel_start_interval = atoi(value);
-	} else if (strcmp(key, "workspace_overview_scroll_decel_gain") == 0) {
-		config->workspace_overview_scroll_decel_gain = atof(value);
-	} else if (strcmp(key, "overcircle_center_ratio") == 0) {
-		config->overcircle_center_ratio = atof(value);
-	} else if (strcmp(key, "jump_labels") == 0) {
-		if (config->jump_labels)
-			free(config->jump_labels);
-		config->jump_labels = strdup(value);
 	} else if (strcmp(key, "cursor_hide_timeout") == 0) {
 		config->cursor_hide_timeout = atoi(value);
 	} else if (strcmp(key, "cursor_hide_on_keypress") == 0) {
@@ -707,301 +672,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		if (config->cursor_theme)
 			free(config->cursor_theme);
 		config->cursor_theme = strdup(value);
-	} else if (strcmp(key, "group_bar_decorate_font_desc") == 0) {
-		if (config->groupbardata.font_desc)
-			free((void *)config->groupbardata.font_desc);
-		config->groupbardata.font_desc = strdup(value);
-	} else if (strcmp(key, "group_bar_decorate_fg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"group_bar_decorate_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->groupbardata.fg_color, color);
-		}
-	} else if (strcmp(key, "group_bar_decorate_bg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"group_bar_decorate_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->groupbardata.bg_color, color);
-		}
-	} else if (strcmp(key, "group_bar_decorate_focus_fg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"group_bar_decorate_focus_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->groupbardata.focus_fg_color, color);
-		}
-	} else if (strcmp(key, "group_bar_decorate_focus_bg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"group_bar_decorate_focus_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->groupbardata.focus_bg_color, color);
-		}
-	} else if (strcmp(key, "group_bar_decorate_border_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"group_bar_decorate_border_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->groupbardata.border_color, color);
-		}
-	} else if (strcmp(key, "group_bar_decorate_border_width") == 0) {
-		config->groupbardata.border_width = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "group_bar_decorate_corner_radius") == 0) {
-		config->groupbardata.corner_radius = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "group_bar_decorate_padding_x") == 0) {
-		config->groupbardata.padding_x = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "group_bar_decorate_padding_y") == 0) {
-		config->groupbardata.padding_y = CLAMP_INT(atoi(value), 0, 100);
-	} else if (is_title_message_bar_decorate_key(key, "font_desc")) {
-		if (config->title_message_bardata.font_desc)
-			free((void *)config->title_message_bardata.font_desc);
-		config->title_message_bardata.font_desc = strdup(value);
-	} else if (is_title_message_bar_decorate_key(key, "fg_color")) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"title_message_bar_decorate_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->title_message_bardata.fg_color, color);
-		}
-	} else if (is_title_message_bar_decorate_key(key, "bg_color")) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"title_message_bar_decorate_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->title_message_bardata.bg_color, color);
-		}
-	} else if (is_title_message_bar_decorate_key(key, "focus_fg_color")) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"title_message_bar_decorate_focus_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->title_message_bardata.focus_fg_color,
-								color);
-		}
-	} else if (is_title_message_bar_decorate_key(key, "focus_bg_color")) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"title_message_bar_decorate_focus_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->title_message_bardata.focus_bg_color,
-								color);
-		}
-	} else if (is_title_message_bar_decorate_key(key, "border_color")) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"title_message_bar_decorate_border_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->title_message_bardata.border_color,
-								color);
-		}
-	} else if (is_title_message_bar_decorate_key(key, "border_width")) {
-		config->title_message_bardata.border_width =
-			CLAMP_INT(atoi(value), 0, 100);
-	} else if (is_title_message_bar_decorate_key(key, "corner_radius")) {
-		config->title_message_bardata.corner_radius =
-			CLAMP_INT(atoi(value), 0, 100);
-	} else if (is_title_message_bar_decorate_key(key, "padding_x")) {
-		config->title_message_bardata.padding_x =
-			CLAMP_INT(atoi(value), 0, 100);
-	} else if (is_title_message_bar_decorate_key(key, "padding_y")) {
-		config->title_message_bardata.padding_y =
-			CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "tab_bar_decorate_font_desc") == 0) {
-		if (config->tabbardata.font_desc)
-			free((void *)config->tabbardata.font_desc);
-		config->tabbardata.font_desc = strdup(value);
-	} else if (strcmp(key, "tab_bar_decorate_fg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"tab_bar_decorate_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->tabbardata.fg_color, color);
-		}
-	} else if (strcmp(key, "tab_bar_decorate_bg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"tab_bar_decorate_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->tabbardata.bg_color, color);
-		}
-	} else if (strcmp(key, "tab_bar_decorate_focus_fg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"tab_bar_decorate_focus_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->tabbardata.focus_fg_color, color);
-		}
-	} else if (strcmp(key, "tab_bar_decorate_focus_bg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"tab_bar_decorate_focus_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->tabbardata.focus_bg_color, color);
-		}
-	} else if (strcmp(key, "tab_bar_decorate_border_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"tab_bar_decorate_border_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->tabbardata.border_color, color);
-		}
-	} else if (strcmp(key, "tab_bar_decorate_border_width") == 0) {
-		config->tabbardata.border_width = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "tab_bar_decorate_corner_radius") == 0) {
-		config->tabbardata.corner_radius = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "tab_bar_decorate_padding_x") == 0) {
-		config->tabbardata.padding_x = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "tab_bar_decorate_padding_y") == 0) {
-		config->tabbardata.padding_y = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "jump_label_decorate_font_desc") == 0) {
-		if (config->jumplabeldata.font_desc)
-			free((void *)config->jumplabeldata.font_desc);
-		config->jumplabeldata.font_desc = strdup(value);
-	} else if (strcmp(key, "jump_label_decorate_fg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"jump_label_decorate_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->jumplabeldata.fg_color, color);
-		}
-	} else if (strcmp(key, "jump_label_decorate_bg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"jump_label_decorate_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->jumplabeldata.bg_color, color);
-		}
-	} else if (strcmp(key, "jump_label_decorate_focus_fg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"jump_label_decorate_focus_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->jumplabeldata.focus_fg_color, color);
-		}
-	} else if (strcmp(key, "jump_label_decorate_focus_bg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"jump_label_decorate_focus_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->jumplabeldata.focus_bg_color, color);
-		}
-	} else if (strcmp(key, "jump_label_decorate_border_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid "
-						"jump_label_decorate_border_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->jumplabeldata.border_color, color);
-		}
-	} else if (strcmp(key, "jump_label_decorate_border_width") == 0) {
-		config->jumplabeldata.border_width = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "jump_label_decorate_corner_radius") == 0) {
-		config->jumplabeldata.corner_radius = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "jump_label_decorate_padding_x") == 0) {
-		config->jumplabeldata.padding_x = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "jump_label_decorate_padding_y") == 0) {
-		config->jumplabeldata.padding_y = CLAMP_INT(atoi(value), 0, 100);
 	} else if (strcmp(key, "mouse_accel_profile") == 0) {
 		config->mouse_accel_profile = atoi(value);
 	} else if (strcmp(key, "mouse_accel_speed") == 0) {
@@ -1068,33 +738,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->special_gappov = atoi(value);
 	} else if (strcmp(key, "border_px") == 0) {
 		config->borderpx = atoi(value);
-	} else if (strcmp(key, "group_bar_height") == 0) {
-		config->group_bar_height = atoi(value);
-	} else if (strcmp(key, "tab_bar_height") == 0) {
-		config->tab_bar_height = atoi(value);
-	} else if (strcmp(key, "title_message_bar_height") == 0) {
-		config->title_message_bar_height = atoi(value);
-	} else if (strcmp(key, "title_message_bar_gap") == 0) {
-		config->title_message_bar_gap = atoi(value);
-	} else if (strcmp(key, "always_show_group_bar") == 0) {
-		config->always_show_group_bar = atoi(value);
-	} else if (strcmp(key, "group_bar_close_button_enable") == 0) {
-		config->group_bar_close_button_enable = atoi(value);
-	} else if (strcmp(key, "group_bar_button_size") == 0) {
-		config->group_bar_button_size = atoi(value);
-	} else if (strcmp(key, "group_bar_button_margin") == 0) {
-		config->group_bar_button_margin = atoi(value);
-	} else if (strcmp(key, "group_bar_button_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			mango_error(false, WLR_ERROR,
-						"Invalid group_bar_button_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->group_bar_button_color, color);
-		}
 	} else if (strcmp(key, "root_color") == 0) {
 		int64_t color = parse_color(value);
 		if (color == -1) {
@@ -1296,49 +939,49 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 				if (strcmp(key, "name") == 0) {
 					rule->name = strdup(val);
-		} else if (strcmp(key, "make") == 0) {
+				} else if (strcmp(key, "make") == 0) {
 					rule->make = strdup(val);
-		} else if (strcmp(key, "model") == 0) {
+				} else if (strcmp(key, "model") == 0) {
 					rule->model = strdup(val);
-		} else if (strcmp(key, "serial") == 0) {
+				} else if (strcmp(key, "serial") == 0) {
 					rule->serial = strdup(val);
-		} else if (strcmp(key, "rr") == 0) {
+				} else if (strcmp(key, "rr") == 0) {
 					rule->rr = CLAMP_INT(atoi(val), 0, 7);
-		} else if (strcmp(key, "scale") == 0) {
+				} else if (strcmp(key, "scale") == 0) {
 					rule->scale = CLAMP_FLOAT(atof(val), 0.001f, 1000.0f);
-		} else if (strcmp(key, "x") == 0) {
+				} else if (strcmp(key, "x") == 0) {
 					rule->x = atoi(val);
-		} else if (strcmp(key, "y") == 0) {
+				} else if (strcmp(key, "y") == 0) {
 					rule->y = atoi(val);
-		} else if (strcmp(key, "width") == 0) {
+				} else if (strcmp(key, "width") == 0) {
 					rule->width = CLAMP_INT(atoi(val), 1, INT32_MAX);
-		} else if (strcmp(key, "height") == 0) {
+				} else if (strcmp(key, "height") == 0) {
 					rule->height = CLAMP_INT(atoi(val), 1, INT32_MAX);
-		} else if (strcmp(key, "refresh") == 0) {
+				} else if (strcmp(key, "refresh") == 0) {
 					rule->refresh = CLAMP_FLOAT(atof(val), 0.001f, 1000.0f);
-		} else if (strcmp(key, "vrr") == 0) {
+				} else if (strcmp(key, "vrr") == 0) {
 					rule->vrr = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "hdr") == 0) {
+				} else if (strcmp(key, "hdr") == 0) {
 					rule->hdr = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "hdr_min_lum") == 0) {
+				} else if (strcmp(key, "hdr_min_lum") == 0) {
 					// cd/m². OLED blacks sit well below 0.01, so the floor has
 					// to allow small fractions -- do not clamp to >= 1.
 					rule->hdr_min_lum = CLAMP_FLOAT(atof(val), 0.0f, 10000.0f);
-		} else if (strcmp(key, "hdr_max_lum") == 0) {
+				} else if (strcmp(key, "hdr_max_lum") == 0) {
 					rule->hdr_max_lum = CLAMP_FLOAT(atof(val), 0.0f, 10000.0f);
-		} else if (strcmp(key, "hdr_max_avg_lum") == 0) {
+				} else if (strcmp(key, "hdr_max_avg_lum") == 0) {
 					rule->hdr_max_avg_lum =
 						CLAMP_FLOAT(atof(val), 0.0f, 10000.0f);
-		} else if (strcmp(key, "hdr_force") == 0) {
+				} else if (strcmp(key, "hdr_force") == 0) {
 					rule->hdr_force = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "icc") == 0) {
+				} else if (strcmp(key, "icc") == 0) {
 					free(rule->icc);
 					rule->icc = strdup(val);
-		} else if (strcmp(key, "disable") == 0) {
+				} else if (strcmp(key, "disable") == 0) {
 					rule->disable = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "primary") == 0) {
+				} else if (strcmp(key, "primary") == 0) {
 					rule->primary = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "custom") == 0) {
+				} else if (strcmp(key, "custom") == 0) {
 					rule->custom = CLAMP_INT(atoi(val), 0, 1);
 				} else {
 					mango_error(false, WLR_ERROR,
@@ -1357,29 +1000,23 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 						"Monitor rule "
 						"must have at least one of the following "
 						"options: name, make, model, serial\n");
+			free(rule->icc);
 			return false;
 		}
 
 		bool has_width = rule->width > 0;
 		bool has_height = rule->height > 0;
 		bool has_refresh = rule->refresh > 0.0f;
-		if (has_width != has_height || has_width != has_refresh) {
+		if ((has_width != has_height || has_width != has_refresh) ||
+			(rule->custom && !has_width) ||
+			((rule->x == INT32_MAX) != (rule->y == INT32_MAX))) {
 			mango_error(false, WLR_ERROR,
-						"Monitor rule must set width, height and refresh "
-						"together\n");
-			return false;
-		}
-
-		if (rule->custom && !has_width) {
-			mango_error(false, WLR_ERROR,
-						"Monitor rule with custom must set width, height and "
-						"refresh\n");
-			return false;
-		}
-
-		if ((rule->x == INT32_MAX) != (rule->y == INT32_MAX)) {
-			mango_error(false, WLR_ERROR,
-						"Monitor rule must set x and y together\n");
+						"Invalid monitor_rule geometry/mode options\n");
+			free((void *)rule->name);
+			free(rule->make);
+			free(rule->model);
+			free(rule->serial);
+			free(rule->icc);
 			return false;
 		}
 
@@ -1436,34 +1073,34 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 						rule->id_wildcard = false;
 						rule->id = CLAMP_INT(atoi(val), 0, LENGTH(tags));
 					}
-		} else if (strcmp(key, "layout_name") == 0) {
+				} else if (strcmp(key, "layout_name") == 0) {
 					rule->layout_name = strdup(val);
-		} else if (strcmp(key, "monitor_name") == 0) {
+				} else if (strcmp(key, "monitor_name") == 0) {
 					rule->monitor_name = strdup(val);
-		} else if (strcmp(key, "monitor_make") == 0) {
+				} else if (strcmp(key, "monitor_make") == 0) {
 					rule->monitor_make = strdup(val);
-		} else if (strcmp(key, "monitor_model") == 0) {
+				} else if (strcmp(key, "monitor_model") == 0) {
 					rule->monitor_model = strdup(val);
-		} else if (strcmp(key, "monitor_serial") == 0) {
+				} else if (strcmp(key, "monitor_serial") == 0) {
 					rule->monitor_serial = strdup(val);
-		} else if (strcmp(key, "no_render_border") == 0) {
+				} else if (strcmp(key, "no_render_border") == 0) {
 					rule->no_render_border = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "open_as_floating") == 0) {
+				} else if (strcmp(key, "open_as_floating") == 0) {
 					rule->open_as_floating = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "no_hide") == 0) {
+				} else if (strcmp(key, "no_hide") == 0) {
 					rule->no_hide = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "master_count") == 0) {
+				} else if (strcmp(key, "master_count") == 0) {
 					rule->nmaster = CLAMP_INT(atoi(val), 1, 99);
-		} else if (strcmp(key, "master_factor") == 0) {
+				} else if (strcmp(key, "master_factor") == 0) {
 					rule->mfact = CLAMP_FLOAT(atof(val), 0.1f, 0.9f);
-		} else if (strcmp(key, "scroller_default_proportion") == 0) {
+				} else if (strcmp(key, "scroller_default_proportion") == 0) {
 					rule->scroller_default_proportion =
 						CLAMP_FLOAT(atof(val), 0.0f, 1.0f);
-		} else if (strcmp(key, "scroller_default_proportion_single") ==
+				} else if (strcmp(key, "scroller_default_proportion_single") ==
 						   0) {
 					rule->scroller_default_proportion_single =
 						CLAMP_FLOAT(atof(val), 0.0f, 1.0f);
-		} else if (strcmp(key, "scroller_ignore_proportion_single") ==
+				} else if (strcmp(key, "scroller_ignore_proportion_single") ==
 						   0) {
 					rule->scroller_ignore_proportion_single =
 						CLAMP_INT(atoi(val), 0, 1);
@@ -1518,18 +1155,18 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 				if (strcmp(key, "layer_name") == 0) {
 					rule->layer_name = strdup(val);
-		} else if (strcmp(key, "animation_type_open") == 0) {
+				} else if (strcmp(key, "animation_type_open") == 0) {
 					rule->animation_type_open = animation_type_from_string(val);
-		} else if (strcmp(key, "animation_type_close") == 0) {
+				} else if (strcmp(key, "animation_type_close") == 0) {
 					rule->animation_type_close =
 						animation_type_from_string(val);
-		} else if (strcmp(key, "shield_when_capture") == 0) {
+				} else if (strcmp(key, "shield_when_capture") == 0) {
 					rule->shield_when_capture = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "no_blur") == 0) {
+				} else if (strcmp(key, "no_blur") == 0) {
 					rule->no_blur = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "no_animation") == 0) {
+				} else if (strcmp(key, "no_animation") == 0) {
 					rule->no_animation = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "no_shadow") == 0) {
+				} else if (strcmp(key, "no_shadow") == 0) {
 					rule->no_shadow = CLAMP_INT(atoi(val), 0, 1);
 				} else {
 					mango_error(false, WLR_ERROR,
@@ -1648,106 +1285,106 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 				if (strcmp(key, "is_floating") == 0) {
 					rule->isfloating = atoi(val);
-		} else if (strcmp(key, "stay_focused") == 0) {
+				} else if (strcmp(key, "stay_focused") == 0) {
 					rule->stayfocused = atoi(val);
-		} else if (strcmp(key, "title") == 0) {
+				} else if (strcmp(key, "title") == 0) {
 					rule->title = strdup(val);
-		} else if (strcmp(key, "app_id") == 0) {
+				} else if (strcmp(key, "app_id") == 0) {
 					rule->id = strdup(val);
-		} else if (strcmp(key, "animation_type_open") == 0) {
+				} else if (strcmp(key, "animation_type_open") == 0) {
 					rule->animation_type_open = animation_type_from_string(val);
-		} else if (strcmp(key, "animation_type_close") == 0) {
+				} else if (strcmp(key, "animation_type_close") == 0) {
 					rule->animation_type_close =
 						animation_type_from_string(val);
-		} else if (strcmp(key, "tags") == 0) {
+				} else if (strcmp(key, "tags") == 0) {
 					rule->tags = parse_tag_mask(val);
-		} else if (strcmp(key, "monitor") == 0) {
+				} else if (strcmp(key, "monitor") == 0) {
 					rule->monitor = strdup(val);
-		} else if (strcmp(key, "offset_x") == 0) {
+				} else if (strcmp(key, "offset_x") == 0) {
 					rule->offsetx = atoi(val);
-		} else if (strcmp(key, "offset_y") == 0) {
+				} else if (strcmp(key, "offset_y") == 0) {
 					rule->offsety = atoi(val);
-		} else if (strcmp(key, "no_focus") == 0) {
+				} else if (strcmp(key, "no_focus") == 0) {
 					rule->no_focus = atoi(val);
-		} else if (strcmp(key, "no_fade_in") == 0) {
+				} else if (strcmp(key, "no_fade_in") == 0) {
 					rule->no_fade_in = atoi(val);
-		} else if (strcmp(key, "no_fade_out") == 0) {
+				} else if (strcmp(key, "no_fade_out") == 0) {
 					rule->no_fade_out = atoi(val);
-		} else if (strcmp(key, "no_force_center") == 0) {
+				} else if (strcmp(key, "no_force_center") == 0) {
 					rule->no_force_center = atoi(val);
-		} else if (strcmp(key, "width") == 0) {
+				} else if (strcmp(key, "width") == 0) {
 					rule->width = atof(val);
-		} else if (strcmp(key, "height") == 0) {
+				} else if (strcmp(key, "height") == 0) {
 					rule->height = atof(val);
-		} else if (strcmp(key, "no_border") == 0) {
+				} else if (strcmp(key, "no_border") == 0) {
 					rule->no_border = atoi(val);
-		} else if (strcmp(key, "no_shadow") == 0) {
+				} else if (strcmp(key, "no_shadow") == 0) {
 					rule->no_shadow = atoi(val);
-		} else if (strcmp(key, "no_radius") == 0) {
+				} else if (strcmp(key, "no_radius") == 0) {
 					rule->no_radius = atoi(val);
-		} else if (strcmp(key, "no_animation") == 0) {
+				} else if (strcmp(key, "no_animation") == 0) {
 					rule->no_animation = atoi(val);
-		} else if (strcmp(key, "is_open_silent") == 0) {
+				} else if (strcmp(key, "is_open_silent") == 0) {
 					rule->isopensilent = atoi(val);
-		} else if (strcmp(key, "is_tag_silent") == 0) {
+				} else if (strcmp(key, "is_tag_silent") == 0) {
 					rule->istagsilent = atoi(val);
-		} else if (strcmp(key, "is_named_scratchpad") == 0) {
+				} else if (strcmp(key, "is_named_scratchpad") == 0) {
 					rule->isnamedscratchpad = atoi(val);
-		} else if (strcmp(key, "is_unmanaged_global") == 0) {
+				} else if (strcmp(key, "is_unmanaged_global") == 0) {
 					rule->isunglobal = atoi(val);
-		} else if (strcmp(key, "is_global") == 0) {
+				} else if (strcmp(key, "is_global") == 0) {
 					rule->isglobal = atoi(val);
-		} else if (strcmp(key, "scroller_proportion_single") == 0) {
+				} else if (strcmp(key, "scroller_proportion_single") == 0) {
 					rule->scroller_proportion_single = atof(val);
-		} else if (strcmp(key, "unfocused_opacity") == 0) {
+				} else if (strcmp(key, "unfocused_opacity") == 0) {
 					rule->unfocused_opacity = atof(val);
-		} else if (strcmp(key, "focused_opacity") == 0) {
+				} else if (strcmp(key, "focused_opacity") == 0) {
 					rule->focused_opacity = atof(val);
-		} else if (strcmp(key, "is_overlay") == 0) {
+				} else if (strcmp(key, "is_overlay") == 0) {
 					rule->isoverlay = atoi(val);
-		} else if (strcmp(key, "shield_when_capture") == 0) {
+				} else if (strcmp(key, "shield_when_capture") == 0) {
 					rule->shield_when_capture = atoi(val);
-		} else if (strcmp(key, "allow_shortcuts_inhibit") == 0) {
+				} else if (strcmp(key, "allow_shortcuts_inhibit") == 0) {
 					rule->allow_shortcuts_inhibit = atoi(val);
-		} else if (strcmp(key, "ignore_maximize") == 0) {
+				} else if (strcmp(key, "ignore_maximize") == 0) {
 					rule->ignore_maximize = atoi(val);
-		} else if (strcmp(key, "ignore_minimize") == 0) {
+				} else if (strcmp(key, "ignore_minimize") == 0) {
 					rule->ignore_minimize = atoi(val);
-		} else if (strcmp(key, "no_size_hint") == 0) {
+				} else if (strcmp(key, "no_size_hint") == 0) {
 					rule->no_size_hint = atoi(val);
 				} else if (strcmp(key, "vrr_only_fullscreen") == 0) {
 					rule->vrr_only_fullscreen = atoi(val);
 				} else if (strcmp(key, "max_fps") == 0) {
 					rule->max_fps = atoi(val);
-		} else if (strcmp(key, "force_render") == 0) {
+				} else if (strcmp(key, "force_render") == 0) {
 					rule->force_render = atoi(val);
-		} else if (strcmp(key, "activation_bypass") == 0) {
+				} else if (strcmp(key, "activation_bypass") == 0) {
 					rule->activation_bypass = atoi(val);
-		} else if (strcmp(key, "is_term") == 0) {
+				} else if (strcmp(key, "is_term") == 0) {
 					rule->isterm = atoi(val);
-		} else if (strcmp(key, "allow_csd") == 0) {
+				} else if (strcmp(key, "allow_csd") == 0) {
 					rule->allow_csd = atoi(val);
-		} else if (strcmp(key, "force_fake_maximize") == 0) {
+				} else if (strcmp(key, "force_fake_maximize") == 0) {
 					rule->force_fakemaximize = atoi(val);
-		} else if (strcmp(key, "force_tiled_state") == 0) {
+				} else if (strcmp(key, "force_tiled_state") == 0) {
 					rule->force_tiled_state = atoi(val);
-		} else if (strcmp(key, "force_tearing") == 0) {
+				} else if (strcmp(key, "force_tearing") == 0) {
 					rule->force_tearing = atoi(val);
-		} else if (strcmp(key, "no_swallow") == 0) {
+				} else if (strcmp(key, "no_swallow") == 0) {
 					rule->no_swallow = atoi(val);
-		} else if (strcmp(key, "confine_pointer") == 0) {
+				} else if (strcmp(key, "confine_pointer") == 0) {
 					rule->confine_pointer = atoi(val);
-		} else if (strcmp(key, "no_blur") == 0) {
+				} else if (strcmp(key, "no_blur") == 0) {
 					rule->no_blur = atoi(val);
-		} else if (strcmp(key, "scroller_proportion") == 0) {
+				} else if (strcmp(key, "scroller_proportion") == 0) {
 					rule->scroller_proportion = atof(val);
-		} else if (strcmp(key, "is_fullscreen") == 0) {
+				} else if (strcmp(key, "is_fullscreen") == 0) {
 					rule->isfullscreen = atoi(val);
-		} else if (strcmp(key, "is_maximized") == 0) {
+				} else if (strcmp(key, "is_maximized") == 0) {
 					rule->ismaximizescreen = atoi(val);
-		} else if (strcmp(key, "is_fake_fullscreen") == 0) {
+				} else if (strcmp(key, "is_fake_fullscreen") == 0) {
 					rule->isfakefullscreen = atoi(val);
-		} else if (strcmp(key, "global_key_binding") == 0) {
+				} else if (strcmp(key, "global_key_binding") == 0) {
 					char mod_str[256], keysym_str[256];
 					if (sscanf(val, "%255[^-]-%255s", mod_str, keysym_str) !=
 						2) {
@@ -1755,6 +1392,9 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 									"Invalid globalkeybinding: "
 									"\033[1m\033[31m%s\033[0m\n",
 									val);
+						free((void *)rule->id);
+						free((void *)rule->title);
+						free(rule->monitor);
 						return false;
 					}
 					trim_whitespace(mod_str);
@@ -1762,13 +1402,14 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					rule->globalkeybinding.mod = parse_mod(mod_str);
 					rule->globalkeybinding.keysymcode =
 						parse_key(keysym_str, false);
-					if (rule->globalkeybinding.mod == UINT32_MAX) {
-						return false;
-					}
-					if (rule->globalkeybinding.keysymcode.type ==
-							KEY_TYPE_SYM &&
-						rule->globalkeybinding.keysymcode.keysym ==
-							XKB_KEY_NoSymbol) {
+					if (rule->globalkeybinding.mod == UINT32_MAX ||
+						(rule->globalkeybinding.keysymcode.type ==
+							 KEY_TYPE_SYM &&
+						 rule->globalkeybinding.keysymcode.keysym ==
+							 XKB_KEY_NoSymbol)) {
+						free((void *)rule->id);
+						free((void *)rule->title);
+						free(rule->monitor);
 						return false;
 					}
 				} else {
@@ -1833,7 +1474,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 				if (strcmp(key, "name") == 0) {
 					rule->name = strdup(val);
-		} else if (strcmp(key, "type") == 0) {
+				} else if (strcmp(key, "type") == 0) {
 					/* "touchpad" was the historical name of this device
 					 * type; keep it as a deprecated alias so existing
 					 * rules are not silently dropped. */
@@ -1864,54 +1505,54 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 									val);
 						parse_error = true;
 					}
-		} else if (strcmp(key, "repeat_rate") == 0) {
+				} else if (strcmp(key, "repeat_rate") == 0) {
 					rule->repeat_rate = CLAMP_INT(atoi(val), 0, 1000);
-		} else if (strcmp(key, "repeat_delay") == 0) {
+				} else if (strcmp(key, "repeat_delay") == 0) {
 					rule->repeat_delay = CLAMP_INT(atoi(val), 0, 10000);
-		} else if (strcmp(key, "kb_rules") == 0) {
+				} else if (strcmp(key, "kb_rules") == 0) {
 					snprintf(rule->kb_rules, sizeof(rule->kb_rules), "%s", val);
-		} else if (strcmp(key, "kb_model") == 0) {
+				} else if (strcmp(key, "kb_model") == 0) {
 					snprintf(rule->kb_model, sizeof(rule->kb_model), "%s", val);
-		} else if (strcmp(key, "kb_layout") == 0) {
+				} else if (strcmp(key, "kb_layout") == 0) {
 					snprintf(rule->kb_layout, sizeof(rule->kb_layout), "%s",
 							 val);
-		} else if (strcmp(key, "kb_variant") == 0) {
+				} else if (strcmp(key, "kb_variant") == 0) {
 					snprintf(rule->kb_variant, sizeof(rule->kb_variant), "%s",
 							 val);
-		} else if (strcmp(key, "kb_options") == 0) {
+				} else if (strcmp(key, "kb_options") == 0) {
 					snprintf(rule->kb_options, sizeof(rule->kb_options), "%s",
 							 val);
-		} else if (strcmp(key, "natural_scrolling") == 0) {
+				} else if (strcmp(key, "natural_scrolling") == 0) {
 					rule->natural_scrolling = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "accel_profile") == 0) {
+				} else if (strcmp(key, "accel_profile") == 0) {
 					rule->accel_profile = CLAMP_INT(atoi(val), 0, 2);
-		} else if (strcmp(key, "accel_speed") == 0) {
+				} else if (strcmp(key, "accel_speed") == 0) {
 					rule->accel_speed = CLAMP_FLOAT(atof(val), -1.0, 1.0);
-		} else if (strcmp(key, "left_handed") == 0) {
+				} else if (strcmp(key, "left_handed") == 0) {
 					rule->left_handed = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "middle_button_emulation") == 0) {
+				} else if (strcmp(key, "middle_button_emulation") == 0) {
 					rule->middle_button_emulation = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "scroll_method") == 0) {
+				} else if (strcmp(key, "scroll_method") == 0) {
 					rule->scroll_method = (uint32_t)atoi(val);
-		} else if (strcmp(key, "scroll_button") == 0) {
+				} else if (strcmp(key, "scroll_button") == 0) {
 					rule->scroll_button = (uint32_t)atoi(val);
-		} else if (strcmp(key, "click_method") == 0) {
+				} else if (strcmp(key, "click_method") == 0) {
 					rule->click_method = (uint32_t)atoi(val);
-		} else if (strcmp(key, "send_events_mode") == 0) {
+				} else if (strcmp(key, "send_events_mode") == 0) {
 					rule->send_events_mode = (uint32_t)atoi(val);
-		} else if (strcmp(key, "tap_to_click") == 0) {
+				} else if (strcmp(key, "tap_to_click") == 0) {
 					rule->tap_to_click = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "tap_and_drag") == 0) {
+				} else if (strcmp(key, "tap_and_drag") == 0) {
 					rule->tap_and_drag = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "drag_lock") == 0) {
+				} else if (strcmp(key, "drag_lock") == 0) {
 					rule->drag_lock = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "button_map") == 0) {
+				} else if (strcmp(key, "button_map") == 0) {
 					rule->button_map = (uint32_t)atoi(val);
-		} else if (strcmp(key, "disable_while_typing") == 0) {
+				} else if (strcmp(key, "disable_while_typing") == 0) {
 					rule->disable_while_typing = CLAMP_INT(atoi(val), 0, 1);
-		} else if (strcmp(key, "monitor") == 0) {
+				} else if (strcmp(key, "monitor") == 0) {
 					snprintf(rule->monitor, sizeof(rule->monitor), "%s", val);
-		} else if (strcmp(key, "map_focus_monitor") == 0) {
+				} else if (strcmp(key, "map_focus_monitor") == 0) {
 					rule->map_focus_monitor = CLAMP_INT(atoi(val), 0, 1);
 				} else {
 					mango_error(false, WLR_ERROR,
@@ -1931,7 +1572,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		}
 		config->device_rules_count++;
 		return !parse_error;
-	} else if (strncmp(key, "env", 3) == 0) {
+	} else if (strcmp(key, "env") == 0) {
 
 		char env_type[256], env_value[256];
 		if (sscanf(value, "%255[^,],%255[^\n]", env_type, env_value) < 2) {
@@ -2035,7 +1676,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		}
 		set_config_var(name, var_value);
 
-	} else if (strncmp(key, "exec", 9) == 0) {
+	} else if (strcmp(key, "exec") == 0) {
 		char **new_exec =
 			realloc(config->exec, (config->exec_count + 1) * sizeof(char *));
 		if (!new_exec) {
@@ -2056,7 +1697,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 		config->exec_count++;
 
-	} else if (strncmp(key, "exec_once", 9) == 0) {
+	} else if (strcmp(key, "exec_once") == 0) {
 
 		char **new_exec_once = realloc(
 			config->exec_once, (config->exec_once_count + 1) * sizeof(char *));
@@ -2078,7 +1719,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 
 		config->exec_once_count++;
 
-	} else if (regex_match("^bind[s|l|r|p|c|n]*$", key)) {
+	} else if (is_bind_keyword(key)) {
 		config->key_bindings =
 			realloc(config->key_bindings,
 					(config->key_bindings_count + 1) * sizeof(KeyBinding));
@@ -2123,7 +1764,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		if (strcmp(binding->mode, "common") == 0) {
 			binding->iscommonmode = true;
 			binding->isdefaultmode = false;
-	} else if (strcmp(binding->mode, "default") == 0) {
+		} else if (strcmp(binding->mode, "default") == 0) {
 			binding->isdefaultmode = true;
 			binding->iscommonmode = false;
 		} else {
@@ -2174,7 +1815,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			config->key_bindings_count++;
 		}
 
-	} else if (strncmp(key, "mousebind", 9) == 0) {
+	} else if (strcmp(key, "mousebind") == 0) {
 		config->mouse_bindings =
 			realloc(config->mouse_bindings,
 					(config->mouse_bindings_count + 1) * sizeof(MouseBinding));
@@ -2260,7 +1901,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		} else {
 			config->mouse_bindings_count++;
 		}
-	} else if (strncmp(key, "axisbind", 8) == 0) {
+	} else if (strcmp(key, "axisbind") == 0) {
 		config->axis_bindings =
 			realloc(config->axis_bindings,
 					(config->axis_bindings_count + 1) * sizeof(AxisBinding));
@@ -2339,7 +1980,7 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			config->axis_bindings_count++;
 		}
 
-	} else if (strncmp(key, "switchbind", 10) == 0) {
+	} else if (strcmp(key, "switchbind") == 0) {
 		config->switch_bindings = realloc(config->switch_bindings,
 										  (config->switch_bindings_count + 1) *
 											  sizeof(SwitchBinding));
@@ -2417,9 +2058,9 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			config->switch_bindings_count++;
 		}
 
-	} else if (strncmp(key, "source_optional", 15) == 0) {
+	} else if (strcmp(key, "source_optional") == 0) {
 		parse_config_file(config, value, false);
-	} else if (strncmp(key, "source", 6) == 0) {
+	} else if (strcmp(key, "source") == 0) {
 		parse_config_file(config, value, true);
 	} else {
 		mango_error(false, WLR_ERROR,
@@ -2546,35 +2187,7 @@ void set_value_default() {
 	config.gesture_swipe_cancel_ratio = 0.5;
 	config.gesture_swipe_min_speed_to_force = 10;
 
-
 	config.borderpx = 4;
-	config.group_bar_height = 33;
-	config.tab_bar_height = 33;
-	config.title_message_bar_height = 52;
-	config.title_message_bar_gap = 20;
-	config.always_show_group_bar = 0;
-	config.group_bar_close_button_enable = 0;
-	config.group_bar_button_size = 16;
-	config.group_bar_button_margin = 4;
-	config.group_bar_button_color[0] = 0xad / 255.0f;
-	config.group_bar_button_color[1] = 0x40 / 255.0f;
-	config.group_bar_button_color[2] = 0x1f / 255.0f;
-	config.group_bar_button_color[3] = 1.0f;
-	config.overviewgappi = 5;
-	config.overviewgappo = 30;
-	config.workspace_overview_focused_dim_opacity = 0.0f;
-	config.workspace_overview_unfocused_dim_opacity = 0.2f;
-	config.workspace_overview_border_width = 2;
-	config.workspace_overview_gap = 5;
-	config.workspace_overview_drag_threshold = 5;
-	config.workspace_overview_occupied_keep_seen_tags = 1;
-	config.workspace_overview_scroll_direction =
-		WORKSPACE_OVERVIEW_SCROLL_VERTICAL;
-	config.workspace_overview_scroll_ratio = 0.8f;
-	config.workspace_overview_drag_scroll_speed = 1.5f;
-	config.workspace_overview_scroll_decel_start_interval = 50;
-	config.workspace_overview_scroll_decel_gain = 0.5f;
-	config.overcircle_center_ratio = 0.5f;
 	config.cursor_hide_timeout = 0;
 	config.cursor_hide_on_keypress = 0;
 	config.axis_bind_apply_timeout = 100;
@@ -2666,84 +2279,6 @@ void set_value_default() {
 	set_bezier_curve(&config.animation_curve_wsov_close, 1.0 / 3.0, 1.0,
 					 2.0 / 3.0, 1.0);
 	set_bezier_curve(&config.animation_curve_wsov_move, 0.26, 0.99, 0.26, 1.0);
-
-	config.groupbardata.fg_color[0] = 0xc0 / 255.0f;
-	config.groupbardata.fg_color[1] = 0xca / 255.0f;
-	config.groupbardata.fg_color[2] = 0xf5 / 255.0f;
-	config.groupbardata.fg_color[3] = 1.0f;
-	config.groupbardata.bg_color[0] = 0x1d / 255.0f;
-	config.groupbardata.bg_color[1] = 0x20 / 255.0f;
-	config.groupbardata.bg_color[2] = 0x21 / 255.0f;
-	config.groupbardata.bg_color[3] = 1.0f;
-	config.groupbardata.focus_fg_color[0] = 0x9e / 255.0f;
-	config.groupbardata.focus_fg_color[1] = 0xce / 255.0f;
-	config.groupbardata.focus_fg_color[2] = 0x6a / 255.0f;
-	config.groupbardata.focus_fg_color[3] = 1.0f;
-	config.groupbardata.focus_bg_color[0] = 0x3c / 255.0f;
-	config.groupbardata.focus_bg_color[1] = 0x38 / 255.0f;
-	config.groupbardata.focus_bg_color[2] = 0x36 / 255.0f;
-	config.groupbardata.focus_bg_color[3] = 1.0f;
-	config.groupbardata.border_color[0] = 0x3b / 255.0f;
-	config.groupbardata.border_color[1] = 0x42 / 255.0f;
-	config.groupbardata.border_color[2] = 0x61 / 255.0f;
-	config.groupbardata.border_color[3] = 1.0f;
-	config.groupbardata.border_width = 4;
-	config.groupbardata.corner_radius = 5;
-	config.groupbardata.padding_x = 0;
-	config.groupbardata.padding_y = 0;
-	config.title_message_bardata = config.groupbardata;
-	config.title_message_bardata.border_width = 0;
-	config.title_message_bardata.corner_radius = 15;
-
-	config.tabbardata.fg_color[0] = 0xc0 / 255.0f;
-	config.tabbardata.fg_color[1] = 0xca / 255.0f;
-	config.tabbardata.fg_color[2] = 0xf5 / 255.0f;
-	config.tabbardata.fg_color[3] = 1.0f;
-	config.tabbardata.bg_color[0] = 0x1d / 255.0f;
-	config.tabbardata.bg_color[1] = 0x20 / 255.0f;
-	config.tabbardata.bg_color[2] = 0x21 / 255.0f;
-	config.tabbardata.bg_color[3] = 1.0f;
-	config.tabbardata.focus_fg_color[0] = 0x7a / 255.0f;
-	config.tabbardata.focus_fg_color[1] = 0xa2 / 255.0f;
-	config.tabbardata.focus_fg_color[2] = 0xf7 / 255.0f;
-	config.tabbardata.focus_fg_color[3] = 1.0f;
-	config.tabbardata.focus_bg_color[0] = 0x3c / 255.0f;
-	config.tabbardata.focus_bg_color[1] = 0x38 / 255.0f;
-	config.tabbardata.focus_bg_color[2] = 0x36 / 255.0f;
-	config.tabbardata.focus_bg_color[3] = 1.0f;
-	config.tabbardata.border_color[0] = 0x3b / 255.0f;
-	config.tabbardata.border_color[1] = 0x42 / 255.0f;
-	config.tabbardata.border_color[2] = 0x61 / 255.0f;
-	config.tabbardata.border_color[3] = 1.0f;
-	config.tabbardata.border_width = 4;
-	config.tabbardata.corner_radius = 5;
-	config.tabbardata.padding_x = 0;
-	config.tabbardata.padding_y = 0;
-
-	config.jumplabeldata.fg_color[0] = 0xc4 / 255.0f;
-	config.jumplabeldata.fg_color[1] = 0x93 / 255.0f;
-	config.jumplabeldata.fg_color[2] = 0x9d / 255.0f;
-	config.jumplabeldata.fg_color[3] = 1.0f;
-	config.jumplabeldata.bg_color[0] = 0x32 / 255.0f;
-	config.jumplabeldata.bg_color[1] = 0x32 / 255.0f;
-	config.jumplabeldata.bg_color[2] = 0x32 / 255.0f;
-	config.jumplabeldata.bg_color[3] = 1.0f;
-	config.jumplabeldata.focus_fg_color[0] = 0xed / 255.0f;
-	config.jumplabeldata.focus_fg_color[1] = 0xa6 / 255.0f;
-	config.jumplabeldata.focus_fg_color[2] = 0xb4 / 255.0f;
-	config.jumplabeldata.focus_fg_color[3] = 1.0f;
-	config.jumplabeldata.focus_bg_color[0] = 0x4e / 255.0f;
-	config.jumplabeldata.focus_bg_color[1] = 0x45 / 255.0f;
-	config.jumplabeldata.focus_bg_color[2] = 0x3c / 255.0f;
-	config.jumplabeldata.focus_bg_color[3] = 1.0f;
-	config.jumplabeldata.border_color[0] = 0x8b / 255.0f;
-	config.jumplabeldata.border_color[1] = 0xaa / 255.0f;
-	config.jumplabeldata.border_color[2] = 0x9b / 255.0f;
-	config.jumplabeldata.border_color[3] = 1.0f;
-	config.jumplabeldata.border_width = 4;
-	config.jumplabeldata.corner_radius = 5;
-	config.jumplabeldata.padding_x = 10;
-	config.jumplabeldata.padding_y = 10;
 
 	config.rootcolor[0] = 0x32 / 255.0f;
 	config.rootcolor[1] = 0x32 / 255.0f;
@@ -2855,30 +2390,6 @@ void override_config(void) {
 	config.dwindle_manual_split = CLAMP_INT(config.dwindle_manual_split, 0, 1);
 	config.dwindle_split_ratio =
 		CLAMP_FLOAT(config.dwindle_split_ratio, 0.05f, 0.95f);
-	config.overviewgappi = CLAMP_INT(config.overviewgappi, 0, 1000);
-	config.overviewgappo = CLAMP_INT(config.overviewgappo, 0, 1000);
-	config.workspace_overview_focused_dim_opacity =
-		CLAMP_FLOAT(config.workspace_overview_focused_dim_opacity, 0.0f, 1.0f);
-	config.workspace_overview_unfocused_dim_opacity = CLAMP_FLOAT(
-		config.workspace_overview_unfocused_dim_opacity, 0.0f, 1.0f);
-	config.workspace_overview_border_width =
-		CLAMP_INT(config.workspace_overview_border_width, 0, 100);
-	config.workspace_overview_gap =
-		CLAMP_INT(config.workspace_overview_gap, 0, 1000);
-	config.workspace_overview_drag_threshold =
-		CLAMP_INT(config.workspace_overview_drag_threshold, 0, 1000);
-	config.workspace_overview_occupied_keep_seen_tags =
-		CLAMP_INT(config.workspace_overview_occupied_keep_seen_tags, 0, 1);
-	config.workspace_overview_scroll_ratio =
-		CLAMP_FLOAT(config.workspace_overview_scroll_ratio, 0.1f, 1.0f);
-	config.workspace_overview_drag_scroll_speed =
-		CLAMP_FLOAT(config.workspace_overview_drag_scroll_speed, 0.1f, 10.0f);
-	config.workspace_overview_scroll_decel_start_interval = CLAMP_INT(
-		config.workspace_overview_scroll_decel_start_interval, 1, 1000);
-	config.workspace_overview_scroll_decel_gain =
-		CLAMP_FLOAT(config.workspace_overview_scroll_decel_gain, 0.0f, 1.0f);
-	config.overcircle_center_ratio =
-		CLAMP_FLOAT(config.overcircle_center_ratio, 0.1f, 0.9f);
 	config.xwayland_persistence = CLAMP_INT(config.xwayland_persistence, 0, 1);
 	config.xwayland_ignore_scale =
 		CLAMP_INT(config.xwayland_ignore_scale, 0, 1);
@@ -3004,20 +2515,6 @@ void override_config(void) {
 	config.special_gappoh = CLAMP_INT(config.special_gappoh, 0, 1000);
 	config.special_gappov = CLAMP_INT(config.special_gappov, 0, 1000);
 	config.borderpx = CLAMP_INT(config.borderpx, 0, 200);
-	config.group_bar_height = CLAMP_INT(config.group_bar_height, 0, 500);
-	config.tab_bar_height = CLAMP_INT(config.tab_bar_height, 0, 500);
-	config.title_message_bar_height =
-		CLAMP_INT(config.title_message_bar_height, 0, 500);
-	config.title_message_bar_gap =
-		CLAMP_INT(config.title_message_bar_gap, 0, 500);
-	config.always_show_group_bar =
-		CLAMP_INT(config.always_show_group_bar, 0, 1);
-	config.group_bar_close_button_enable =
-		CLAMP_INT(config.group_bar_close_button_enable, 0, 1);
-	config.group_bar_button_size =
-		CLAMP_INT(config.group_bar_button_size, 4, 64);
-	config.group_bar_button_margin =
-		CLAMP_INT(config.group_bar_button_margin, 0, 50);
 	config.smartgaps = CLAMP_INT(config.smartgaps, 0, 1);
 	config.blur = CLAMP_INT(config.blur, 0, 1);
 	config.blur_layer = CLAMP_INT(config.blur_layer, 0, 1);
@@ -3046,42 +2543,6 @@ void override_config(void) {
 	config.unfocused_opacity =
 		CLAMP_FLOAT(config.unfocused_opacity, 0.0f, 1.0f);
 	config.dim_enable = CLAMP_INT(config.dim_enable, 0, 1);
-
-	config.groupbardata.border_width =
-		CLAMP_INT(config.groupbardata.border_width, 0, 100);
-	config.groupbardata.corner_radius =
-		CLAMP_INT(config.groupbardata.corner_radius, 0, 100);
-	config.groupbardata.padding_x =
-		CLAMP_INT(config.groupbardata.padding_x, 0, 100);
-	config.groupbardata.padding_y =
-		CLAMP_INT(config.groupbardata.padding_y, 0, 100);
-
-	config.title_message_bardata.border_width =
-		CLAMP_INT(config.title_message_bardata.border_width, 0, 100);
-	config.title_message_bardata.corner_radius =
-		CLAMP_INT(config.title_message_bardata.corner_radius, 0, 100);
-	config.title_message_bardata.padding_x =
-		CLAMP_INT(config.title_message_bardata.padding_x, 0, 100);
-	config.title_message_bardata.padding_y =
-		CLAMP_INT(config.title_message_bardata.padding_y, 0, 100);
-
-	config.tabbardata.border_width =
-		CLAMP_INT(config.tabbardata.border_width, 0, 100);
-	config.tabbardata.corner_radius =
-		CLAMP_INT(config.tabbardata.corner_radius, 0, 100);
-	config.tabbardata.padding_x =
-		CLAMP_INT(config.tabbardata.padding_x, 0, 100);
-	config.tabbardata.padding_y =
-		CLAMP_INT(config.tabbardata.padding_y, 0, 100);
-
-	config.jumplabeldata.border_width =
-		CLAMP_INT(config.jumplabeldata.border_width, 0, 100);
-	config.jumplabeldata.corner_radius =
-		CLAMP_INT(config.jumplabeldata.corner_radius, 0, 100);
-	config.jumplabeldata.padding_x =
-		CLAMP_INT(config.jumplabeldata.padding_x, 0, 100);
-	config.jumplabeldata.padding_y =
-		CLAMP_INT(config.jumplabeldata.padding_y, 0, 100);
 
 	update_global_var();
 }

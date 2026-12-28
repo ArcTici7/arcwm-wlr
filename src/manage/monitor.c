@@ -1,5 +1,4 @@
 #include "arcwm/manage/monitor.h"
-#include "arcwm/manage/gaming.h"
 #include "arcwm/animation/client.h"
 #include "arcwm/animation/common.h"
 #include "arcwm/animation/layer.h"
@@ -7,7 +6,6 @@
 #include "arcwm/common/server.h"
 #include "arcwm/common/util.h"
 #include "arcwm/dispatch/bind.h"
-#include "arcwm/draw/title-message-bar.h"
 #include "arcwm/ext-protocol/ext-workspace.h"
 #include "arcwm/ext-protocol/foreign-toplevel.h"
 #include "arcwm/ext-protocol/hdr.h"
@@ -18,13 +16,11 @@
 #include "arcwm/layout/arrange.h"
 #include "arcwm/layout/dwindle.h"
 #include "arcwm/layout/layout.h"
-#include "arcwm/layout/scroll.h"
 #include "arcwm/manage/client.h"
+#include "arcwm/manage/gaming.h"
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/misc.h"
-#include "arcwm/manage/tab.h"
 #include "arcwm/manage/xwayland_primary.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include <fcntl.h>
 #include <scenefx/render/fx_renderer/fx_renderer.h>
 #include <scenefx/types/wlr_scene.h>
@@ -47,7 +43,7 @@
 #include <wlr/types/wlr_switch.h>
 
 bool is_special_active(const Monitor *m) {
-	return m && !m->isoverview && (m->tagset[m->seltags] & TAG0_MASK);
+	return m && (m->tagset[m->seltags] & TAG0_MASK);
 }
 
 uint32_t get_mon_curtag(const Monitor *m) {
@@ -337,19 +333,6 @@ bool match_monitor_spec(char *spec, Monitor *m) {
 	return match;
 }
 
-Monitor *device_target_monitor(struct wlr_input_device *device) {
-	ConfigDeviceRule *rule = find_device_rule(device);
-	if (rule && rule->monitor[0]) {
-		Monitor *m = NULL;
-		wl_list_for_each(m, &server.monitors, link) {
-			if (match_monitor_spec(rule->monitor, m))
-				return m;
-		}
-	}
-
-	return server.selected_monitor;
-}
-
 bool blur_layer_on_wallpaper(uint32_t layer) {
 	switch (layer) {
 	case LyrBottom:
@@ -433,7 +416,8 @@ bool mango_scene_output_commit(struct wlr_scene_output *scene_output,
 			sreason = SCANOUT_SCENEFX_EFFECT_ACTIVE;
 		bool direct_scanout = (sreason == SCANOUT_OK);
 		arcwm_gaming_update_output(m, direct_scanout, frame_allow_tearing,
-			committed && frame.tearing_page_flip, sreason);
+								   committed && frame.tearing_page_flip,
+								   sreason);
 	}
 	wlr_output_state_finish(&frame);
 
@@ -700,12 +684,7 @@ void handle_new_output(struct wl_listener *listener, void *data) {
 	m->special_gappiv = config.special_gappiv;
 	m->special_gappoh = config.special_gappoh;
 	m->special_gappov = config.special_gappov;
-	m->isoverview = 0;
-	m->overview_input_blocked = false;
-	m->workspace_overview_scope = ALL_WORKSPACE;
 	m->sel = NULL;
-	m->ov_normal_mode = 0;
-	m->ov_tab_layout = 0;
 	m->m.x = INT32_MAX;
 	m->m.y = INT32_MAX;
 
@@ -837,8 +816,6 @@ void handle_new_output(struct wl_listener *listener, void *data) {
 
 	// Initializes Pertag and related state.
 	m->pertag = calloc(1, sizeof(Pertag));
-	for (int i = 0; i < PERTAG_SLOTS; i++)
-		m->pertag->scroller_state[i] = NULL;
 
 	if (server.chvt_backup_tag &&
 		regex_match(server.chvt_backup_monitor_name, m->wlr_output->name)) {
@@ -912,8 +889,6 @@ void handle_output_destroy(struct wl_listener *listener, void *data) {
 	wlr_scene_output_destroy(m->scene_output);
 	m->scene_output = NULL;
 
-	workspace_overview_monitor_destroy(m);
-
 	Client *c, *ctmp;
 	wl_list_for_each_safe(c, ctmp, &server.fadeout_clients, fadeout_link) {
 		if (c->mon != m) {
@@ -962,7 +937,6 @@ void handle_output_destroy(struct wl_listener *listener, void *data) {
 		wlr_scene_node_destroy(&m->special_dim_rect->node);
 		m->special_dim_rect = NULL;
 	}
-	title_message_bar_finish(m);
 	if (m->skip_frame_timeout) {
 		monitor_stop_skip_frame_timer(m);
 		wl_event_source_remove(m->skip_frame_timeout);
@@ -971,8 +945,6 @@ void handle_output_destroy(struct wl_listener *listener, void *data) {
 	m->wlr_output->data = NULL;
 
 	cleanup_monitor_dwindle(m);
-	cleanup_monitor_scroller(m);
-	cleanup_monitor_tab(m);
 
 	wlr_color_transform_unref(m->icc_transform);
 	m->icc_transform = NULL;
@@ -989,15 +961,6 @@ void monitor_close(Monitor *m) {
 	 * move closed monitor's clients to the focused one */
 	Client *c = NULL;
 	int32_t nmons = wl_list_length(&server.monitors);
-
-	if (server.gesture_drive_mon == m) {
-		server.gesture_drive_active = false;
-		server.gesture_drive_mon = NULL;
-	}
-
-	if (m->isoverview) {
-		toggle_overview(&(Arg){0});
-	}
 
 	if (!nmons) {
 		set_selected_monitor(NULL);
@@ -1234,7 +1197,6 @@ void handle_output_layout_change(struct wl_listener *listener, void *data) {
 			if (c->tags == 0 && !c->is_in_scratchpad) {
 				c->tags = server.selected_monitor
 							  ->tagset[server.selected_monitor->seltags];
-				set_size_per(server.selected_monitor, c, false);
 			}
 		}
 		client_focus(client_focus_top(server.selected_monitor),
@@ -1253,11 +1215,6 @@ void handle_output_layout_change(struct wl_listener *listener, void *data) {
 	 * wl_pointer.motion event for the clients, it's only the image what
 	 * it's at the wrong position after all. */
 	wlr_cursor_move(server.cursor, NULL, 0, 0);
-
-	wl_list_for_each(m, &server.monitors, link) {
-		if (m->wlr_output->enabled)
-			workspace_overview_monitor_changed(m);
-	}
 
 	wlr_output_manager_v1_set_configuration(server.output_manager,
 											output_config);
@@ -1428,10 +1385,14 @@ void handle_output_frame(struct wl_listener *listener, void *data) {
 		}
 	}
 	wl_list_for_each_safe(c, tmp, &server.fadeout_clients, fadeout_link) {
+		if (c->mon && c->mon != m)
+			continue;
 		need_more_frames = client_draw_fadeout_frame(c) || need_more_frames;
 	}
 
 	wl_list_for_each_safe(l, tmpl, &server.fadeout_layers, fadeout_link) {
+		if (l->mon && l->mon != m)
+			continue;
 		need_more_frames = layer_draw_fadeout_frame(l) || need_more_frames;
 	}
 	wl_list_for_each(c, &server.clients, link) {
@@ -1450,11 +1411,6 @@ void handle_output_frame(struct wl_listener *listener, void *data) {
 	if (m->skiping_frame) {
 		monitor_stop_skip_frame_timer(m);
 	}
-
-	/* WSOV nodes are shared scene nodes; every output must refresh before
-	 * commit. */
-	if (workspace_overview_is_active())
-		workspace_overview_prepare_output_frame(m);
 
 	mango_scene_output_commit(m->scene_output, &m->pending);
 

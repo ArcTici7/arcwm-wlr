@@ -5,12 +5,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-static inline void set_size_per(Monitor *m, Client *c, bool reset_proportion) {
-	(void)m;
-	(void)c;
-	(void)reset_proportion;
-}
-
 void resize_tile_dwindle(Client *gc, bool isdrag, int32_t offsetx,
 						 int32_t offsety, bool isvertical);
 void resize_tile_client(Client *gc, bool isdrag, int32_t offsetx,

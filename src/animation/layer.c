@@ -5,7 +5,6 @@
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_layer_shell_v1.h>
 #include <wlr/types/wlr_output.h>
@@ -530,10 +529,7 @@ void init_fadeout_layers(LayerSurface *l) {
 	struct wlr_box usable_area;
 	get_layer_area_bound(l, &usable_area);
 
-	struct wlr_scene_tree *fadeout_parent =
-		workspace_overview_layer_fadeout_parent(l);
-	if (!fadeout_parent)
-		fadeout_parent = server.layers[LyrFadeOut];
+	struct wlr_scene_tree *fadeout_parent = server.layers[LyrFadeOut];
 
 	wlr_scene_node_set_enabled(&l->scene->node, true);
 	fadeout_layer->scene =

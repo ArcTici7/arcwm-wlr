@@ -4,7 +4,6 @@
 #include "arcwm/common/scene_node.h"
 #include "arcwm/common/server.h"
 #include "arcwm/common/util.h"
-#include "arcwm/data/static_keymap.h"
 #include "arcwm/input/pointer.h"
 #include "arcwm/input/seat.h"
 #include "arcwm/layout/arrange.h"
@@ -12,8 +11,6 @@
 #include "arcwm/manage/drag_drop.h"
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/overview/overview.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 
 #include <ctype.h>
 #include <drm_fourcc.h>
@@ -59,9 +56,6 @@ static void refresh_capture_shields(void) {
 		if (client_drag_card_active(c)) {
 			client_drag_card_layout(c);
 		}
-		if (c->ov_card_tree) {
-			overview_layout_card(c);
-		}
 	}
 
 	Monitor *m;
@@ -76,194 +70,15 @@ static void refresh_capture_shields(void) {
 			}
 		}
 	}
-	workspace_overview_refresh_capture_shields();
-}
-
-static const LayoutMapping layout_mappings[] = {
-	{"English (US)", "us"},
-	{"English (UK)", "gb"},
-	{"Russian", "ru"},
-	{"German", "de"},
-	{"French", "fr"},
-	{"Spanish", "es"},
-	{"Italian", "it"},
-	{"Japanese", "jp"},
-	{"Chinese", "cn"},
-	{"Korean", "kr"},
-	{"Arabic", "ar"},
-	{"Hebrew", "il"},
-	{"Greek", "gr"},
-	{"Turkish", "tr"},
-	{"Portuguese", "pt"},
-	{"Portuguese (Brazil)", "br"},
-	{"Swedish", "se"},
-	{"Norwegian", "no"},
-	{"Danish", "dk"},
-	{"Finnish", "fi"},
-	{"Polish", "pl"},
-	{"Czech", "cz"},
-	{"Hungarian", "hu"},
-	{"Ukrainian", "ua"},
-	{"Belarusian", "by"},
-	{"Bulgarian", "bg"},
-	{"Croatian", "hr"},
-	{"Romanian", "ro"},
-	{"Serbian", "rs"},
-	{"Slovak", "sk"},
-	{"Slovenian", "si"},
-	{"Estonian", "ee"},
-	{"Latvian", "lv"},
-	{"Lithuanian", "lt"},
-	{"Dutch", "nl"},
-	{"Flemish", "be"},
-	{"Swiss German", "ch"},
-	{"French (Canada)", "ca"},
-	{"French (Switzerland)", "ch-fr"},
-	{"Icelandic", "is"},
-	{"Maltese", "mt"},
-	{"Irish", "ie"},
-	{"Albanian", "al"},
-	{"Macedonian", "mk"},
-	{"Bosnian", "ba"},
-	{"Montenegrin", "me"},
-	{"Dvorak", "dv"},
-	{"Colemak", "cm"},
-	{"Workman", "wm"},
-	{"Norman", "nm"},
-	{"QGMLWY", "qg"},
-	{"AZERTY", "az"},
-	{"QWERTZ", "qz"},
-	{"BÉPO (French ergonomic)", "bepo"},
-	{"Neo", "neo"},
-	{"Turkish F", "trf"},
-	{"Tibetan", "bo"},
-	{"Thai", "th"},
-	{"Vietnamese", "vn"},
-	{"Lao", "la"},
-	{"Khmer", "kh"},
-	{"Hindi", "in"},
-	{"Persian", "ir"},
-	{"Urdu", "pk"},
-	{"Bangla", "bd"},
-	{"Sinhala", "lk"},
-	{"Nepali", "np"},
-	{"Tamil", "ta"},
-	{"Telugu", "te"},
-	{"Kannada", "kn"},
-	{"Malayalam", "ml"},
-	{NULL, NULL} // End marker.
-};
-
-pid_t get_parent_process(pid_t p) {
-	uint32_t v = 0;
-
-	FILE *f;
-	char buf[256];
-	snprintf(buf, sizeof(buf) - 1, "/proc/%u/stat", (unsigned)p);
-
-	if (!(f = fopen(buf, "r")))
-		return 0;
-
-	// Checks the fscanf return value to ensure one argument was read.
-	if (fscanf(f, "%*u %*s %*c %u", &v) != 1) {
-		fclose(f);
-		return 0;
-	}
-
-	fclose(f);
-
-	return (pid_t)v;
-}
-
-int32_t is_descendant_process(pid_t p, pid_t c) {
-	while (p != c && c != 0)
-		c = get_parent_process(c);
-
-	return (int32_t)c;
-}
-
-void get_layout_abbr(char *abbr, const char *full_name) {
-	// Clears the output buffer.
-	abbr[0] = '\0';
-
-	// 1. Try to find the name in the mapping table.
-	for (int32_t i = 0; layout_mappings[i].full_name != NULL; i++) {
-		if (strcmp(full_name, layout_mappings[i].full_name) == 0) {
-			strcpy(abbr, layout_mappings[i].abbr);
-			return;
-		}
-	}
-
-	// 2. Try to extract from the name and convert to lowercase.
-	const char *open = strrchr(full_name, '(');
-	const char *close = strrchr(full_name, ')');
-	if (open && close && close > open) {
-		uint32_t len = close - open - 1;
-		if (len > 0 && len <= 4) {
-			// Extracts and converts to lowercase.
-			for (uint32_t j = 0; j < len; j++) {
-				abbr[j] = tolower(open[j + 1]);
-			}
-			abbr[len] = '\0';
-			return;
-		}
-	}
-
-	// 3. Take the first 2-3 letters and convert to lowercase.
-	uint32_t j = 0;
-	for (uint32_t i = 0; full_name[i] != '\0' && j < 3; i++) {
-		if (isalpha(full_name[i])) {
-			abbr[j++] = tolower(full_name[i]);
-		}
-	}
-	abbr[j] = '\0';
-
-	// Ensures at least 2 characters.
-	if (j >= 2) {
-		return;
-	}
-
-	// 4. Fallback: use the lowercase first letter.
-	if (j == 1) {
-		abbr[1] = full_name[1] ? tolower(full_name[1]) : '\0';
-		abbr[2] = '\0';
-	} else {
-		// 5. Final fallback: return "xx".
-		strcpy(abbr, "xx");
-	}
-}
-
-Client *client_at_point(double x, double y) {
-	Client *c = NULL, *tmp = NULL;
-	wl_list_for_each_safe(c, tmp, &server.clients, link) {
-		if (VISIBLEON(c, c->mon) && c->animation.current.x <= x &&
-			c->animation.current.y <= y &&
-			c->animation.current.x + c->animation.current.width >= x &&
-			c->animation.current.y + c->animation.current.height >= y) {
-			return c;
-		}
-	}
-	return NULL;
-}
-bool layer_ignores_focus(LayerSurface *l) {
-	if (!l || !l->layer_surface)
-		return true;
-	struct wlr_surface *s = l->layer_surface->surface;
-	return !pixman_region32_not_empty(&s->input_region) ||
-		   l->layer_surface->current.keyboard_interactive ==
-			   ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE;
 }
 
 void node_at_point(double x, double y, struct wlr_surface **psurface,
-				   Client **pc, LayerSurface **pl, MangoBarDecoration **bar,
-				   double *nx, double *ny) {
+				   Client **pc, LayerSurface **pl, double *nx, double *ny) {
 	struct wlr_scene_node *node = NULL;
 	struct wlr_surface *surface = NULL;
 	Client *c = NULL;
 	LayerSurface *l = NULL;
-	MangoBarDecoration *mangobar = NULL;
 	int32_t layer;
-	Client *ovc = NULL;
 
 	if (psurface)
 		*psurface = NULL;
@@ -271,8 +86,6 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 		*pc = NULL;
 	if (pl)
 		*pl = NULL;
-	if (bar)
-		*bar = NULL;
 
 	Monitor *cm = monitor_at_point(x, y);
 
@@ -294,7 +107,6 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 			c = NULL;
 			l = NULL;
 			surface = NULL;
-			mangobar = NULL;
 			break;
 		}
 
@@ -313,9 +125,6 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 		} else if (data) {
 			if (data->type == LayerShell) {
 				l = data->owner;
-			} else if (data->type == GroupBar || data->type == TabBar ||
-					   data->type == TitleMessageBar) {
-				mangobar = data->owner;
 			} else if (data->type == XDGShell || data->type == X11) {
 				c = data->owner;
 			}
@@ -340,23 +149,6 @@ void node_at_point(double x, double y, struct wlr_surface **psurface,
 		*pc = c;
 	if (pl)
 		*pl = l;
-	if (bar)
-		*bar = mangobar;
-
-	if (server.selected_monitor && server.selected_monitor->isoverview) {
-		ovc = client_at_point(x, y);
-
-		if (ovc && (!l || layer_ignores_focus(l))) {
-			if (pc)
-				*pc = ovc;
-			if (psurface)
-				*psurface = ovc ? client_surface(ovc) : NULL;
-			if (pl)
-				*pl = NULL;
-			if (bar)
-				*bar = NULL;
-		}
-	}
 }
 /*
  * Extra protocol: xdg-decoration, session lock, drm lease, image capture,

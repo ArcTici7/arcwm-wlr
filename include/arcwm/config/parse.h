@@ -9,8 +9,6 @@
 #include <wlr/types/wlr_switch.h>
 #include <xkbcommon/xkbcommon.h>
 
-#include "arcwm/draw/text-node.h"
-
 /* Macros */
 // Integer version: truncates the fractional part.
 #define CLAMP_INT(x, min, max)                                                 \
@@ -56,11 +54,6 @@ enum seat_config_shortcuts_inhibit {
 	SHORTCUTS_INHIBIT_DISABLE,
 	SHORTCUTS_INHIBIT_ENABLE,
 };
-
-/* Variables */
-// Default jump-label character sequence (static array, used when jump_labels is
-// not configured).
-extern const char default_jump_labels[];
 
 /* Enums */
 enum { NUM_TYPE_MINUS, NUM_TYPE_PLUS, NUM_TYPE_DEFAULT };
@@ -436,22 +429,6 @@ typedef struct {
 	int32_t dwindle_manual_split;
 	float dwindle_split_ratio;
 
-
-	int32_t overviewgappi;
-	int32_t overviewgappo;
-	float workspace_overview_focused_dim_opacity;
-	float workspace_overview_unfocused_dim_opacity;
-	int32_t workspace_overview_border_width;
-	int32_t workspace_overview_gap;
-	int32_t workspace_overview_drag_threshold;
-	int32_t workspace_overview_occupied_keep_seen_tags;
-	float workspace_overview_scroll_ratio;
-	WorkspaceOverviewScrollDirection workspace_overview_scroll_direction;
-	float workspace_overview_drag_scroll_speed;
-	uint32_t workspace_overview_scroll_decel_start_interval;
-	float workspace_overview_scroll_decel_gain;
-	float overcircle_center_ratio;
-	char *jump_labels;
 	uint32_t cursor_hide_timeout;
 	uint32_t cursor_hide_on_keypress;
 
@@ -541,15 +518,6 @@ typedef struct {
 	uint32_t special_gappoh;
 	uint32_t special_gappov;
 	uint32_t borderpx;
-	uint32_t group_bar_height;
-	uint32_t tab_bar_height;
-	uint32_t title_message_bar_height;
-	uint32_t title_message_bar_gap;
-	int32_t always_show_group_bar;
-	int32_t group_bar_close_button_enable;
-	uint32_t group_bar_button_size;
-	uint32_t group_bar_button_margin;
-	float group_bar_button_color[4];
 	float scratchpad_width_ratio;
 	float scratchpad_height_ratio;
 	float special_dim;
@@ -594,7 +562,6 @@ typedef struct {
 	SwitchBinding *switch_bindings;
 	int32_t switch_bindings_count;
 
-
 	ConfigEnv **env;
 	int32_t env_count;
 
@@ -632,10 +599,6 @@ typedef struct {
 
 	struct xkb_context *ctx;
 	struct xkb_keymap *keymap;
-	DecorateDrawData jumplabeldata;
-	DecorateDrawData groupbardata;
-	DecorateDrawData tabbardata;
-	DecorateDrawData title_message_bardata;
 
 	int32_t hdr_depth;
 } Config;
@@ -668,10 +631,6 @@ void sync_workspaces_to_tag_num(Monitor *m);
 
 void trim_whitespace(char *str);
 
-void strip_quotes(char *str);
-
-void remove_comment(char *str);
-
 int32_t parse_double_array(const char *input, double *output,
 						   int32_t max_count);
 
@@ -682,8 +641,6 @@ void parse_bind_flags(const char *str, KeyBinding *kb);
 int32_t parse_circle_direction(const char *str);
 
 int32_t parse_direction(const char *str);
-
-int32_t parse_gesture_direction(const char *str);
 
 int32_t parse_monitor_arg(const char *str);
 
@@ -699,8 +656,6 @@ void cleanup_config_keymap(void);
 
 int32_t find_keycodes_for_keysym(struct xkb_keymap *keymap, xkb_keysym_t sym,
 								 MultiKeycode *multi_kc);
-
-int32_t find_keycodes_for_char(char c_char, MultiKeycode *multi_kc);
 
 KeySymCode parse_key(const char *key_str, bool isbindsym);
 
@@ -720,7 +675,6 @@ bool check_mouse_binding_conflicts(Config *config);
 bool check_axis_binding_conflicts(Config *config);
 
 bool check_switch_binding_conflicts(Config *config);
-
 
 void free_circle_layout(Config *config);
 
@@ -760,7 +714,6 @@ void run_exec();
 void run_exec_once();
 
 bool parse_option(Config *config, char *key, char *value, int line_number);
-
 
 bool parse_config_file(Config *config, const char *file_path, bool must_exist);
 char **config_get_file_paths(int *count);

@@ -1,4 +1,3 @@
-#include <wlr/types/wlr_seat.h>
 #include "arcwm/input/device.h"
 #include "arcwm/common/server.h"
 #include "arcwm/input/keyboard.h"
@@ -9,6 +8,7 @@
 #include <wlr/types/wlr_keyboard.h>
 #include <wlr/types/wlr_keyboard_group.h>
 #include <wlr/types/wlr_pointer.h>
+#include <wlr/types/wlr_seat.h>
 #include <wlr/types/wlr_switch.h>
 
 void handle_input_device_destroy(struct wl_listener *listener, void *data) {

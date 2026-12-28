@@ -21,29 +21,10 @@ typedef struct LayerSurface LayerSurface;
 typedef struct Popup Popup;
 typedef struct Layout Layout;
 typedef struct DwindleNode DwindleNode;
-typedef struct TagScrollerState TagScrollerState;
-typedef struct ScrollerStackNode ScrollerStackNode;
 typedef struct SessionLock SessionLock;
 typedef struct PointerConstraint PointerConstraint;
 typedef struct SnapshotMetadata SnapshotMetadata;
 typedef struct LastCursor LastCursor;
-typedef struct MangoJumpLabel MangoJumpLabel;
-typedef struct MangoBarDecoration MangoBarDecoration;
-
-typedef enum WorkspaceOverviewScope {
-	ALL_WORKSPACE,
-	OCCUPIED_WORKSPACE,
-} WorkspaceOverviewScope;
-
-typedef enum WorkspaceOverviewLayout {
-	WORKSPACE_OVERVIEW_GRID,
-	WORKSPACE_OVERVIEW_SCROLL,
-} WorkspaceOverviewLayout;
-
-typedef enum WorkspaceOverviewScrollDirection {
-	WORKSPACE_OVERVIEW_SCROLL_HORIZONTAL,
-	WORKSPACE_OVERVIEW_SCROLL_VERTICAL,
-} WorkspaceOverviewScrollDirection;
 
 /*
  * Forward declarations for libwayland / wlroots / scenefx structs referenced by

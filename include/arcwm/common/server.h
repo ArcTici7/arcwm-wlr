@@ -112,7 +112,6 @@ struct MangoServer {
 	struct wl_list keyboard_shortcut_inhibitors;
 	uint32_t cursor_mode;
 
-
 	/* Drag / resize */
 	Client *grab_client, *drop_client;
 	uint32_t grab_button; /* pointer button that started the grab */
@@ -125,12 +124,6 @@ struct MangoServer {
 	int32_t drag_begin_cursor_x, drag_begin_cursor_y; /* client-relative */
 	bool start_drag_window;
 
-	bool group_bar_drag_pending;
-	Client *group_bar_drag_client;
-	double group_bar_drag_x, group_bar_drag_y;
-	MangoBarDecoration *group_bar_hover;
-	bool drop_to_group;
-
 	/* Outputs / monitors */
 	struct wlr_output_layout *output_layout;
 	struct wlr_box scene_geometry;
@@ -142,14 +135,6 @@ struct MangoServer {
 	int32_t enable_gaps; /* enables gaps; used by toggle_gaps */
 	int32_t axis_apply_time;
 	int32_t axis_apply_dir;
-	int32_t scroller_focus_lock;
-
-	struct Monitor *gesture_drive_mon;
-	bool gesture_drive_active;
-
-	uint32_t swipe_fingers;
-	double swipe_dx;
-	double swipe_dy;
 
 	bool render_border;
 

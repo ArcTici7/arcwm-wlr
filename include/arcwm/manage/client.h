@@ -20,10 +20,7 @@ enum {
 	X11,
 	Snapshot,
 	XdgPopup,
-	XdgImPopup,
-	GroupBar,
-	TabBar,
-	TitleMessageBar
+	XdgImPopup
 }; /* client types */
 
 #ifdef XWAYLAND
@@ -58,22 +55,18 @@ enum { UP, DOWN, LEFT, RIGHT, UNDIR, ALLDIR }; /* smartmovewin */
 #define TAGMATCH(C, M)                                                         \
 	((C) && (M) && (C)->mon == (M) && !(C)->isminimized &&                     \
 	 (((C)->tags & (M)->tagset[(M)->seltags])))
-#define SCRATCHPAD_SHOWN(C) ((C) && (C)->is_in_scratchpad && !(C)->isminimized)
-#define ISFULLSCREEN(A)                                                        \
-	((A)->isfullscreen || (A)->ismaximizescreen ||                             \
-	 (A)->overview_ismaximizescreenbak || (A)->overview_isfullscreenbak)
+#define ISFULLSCREEN(A) ((A)->isfullscreen || (A)->ismaximizescreen)
 
 struct Client {
 	/* Must keep these three elements in this order */
 	uint32_t type; // must at first in struct
-	struct wlr_box geom, pending, float_geom, animainit_geom,
-		overview_backup_geom, current,
+	struct wlr_box geom, pending, float_geom, animainit_geom, current,
 		drag_begin_geom; /* layout-relative, includes border */
 	Monitor *mon;
 	struct wlr_scene_tree *scene;
 	struct wlr_scene_rect *border; /* top, bottom, left, right */
 	struct wlr_scene_rect *droparea;
-	struct wlr_scene_rect *splitindicator[4];
+	struct wlr_scene_rect *splitindicator[2];
 	struct wlr_scene_shadow *shadow;
 	struct wlr_scene_blur *blur;
 	struct wlr_scene_tree *scene_surface;
@@ -83,9 +76,6 @@ struct Client {
 	struct wlr_scene_surface *image_capture_scene_surface;
 	struct wlr_scene_rect *shield;
 	struct wlr_scene_rect *drag_card_shield;
-	struct wlr_scene_rect *overview_card_shield;
-	struct wlr_scene_tree *overview_scene_surface;
-	MangoJumpLabel *jump_label_node;
 	MangoDimNode *dim_node;
 	struct wl_list link;
 	struct wl_list flink;
@@ -128,21 +118,10 @@ struct Client {
 	uint32_t configure_serial;
 	struct wlr_foreign_toplevel_handle_v1 *foreign_toplevel;
 	int32_t isfloating, stayfocused, isurgent, isfullscreen, isfakefullscreen,
-		need_float_size_reduce, isminimized, isoverlay, no_size_hint,
-		ignore_maximize, ignore_minimize,
+		isminimized, isoverlay, no_size_hint, ignore_maximize, ignore_minimize,
 		vrr_only_fullscreen, force_render, activation_bypass, max_fps;
 	int32_t ismaximizescreen;
-	int32_t overview_backup_bw;
-	int32_t fullscreen_backup_x, fullscreen_backup_y, fullscreen_backup_w,
-		fullscreen_backup_h;
-	int32_t overview_isfullscreenbak, overview_ismaximizescreenbak,
-		overview_isfloatingbak;
-
-	struct wlr_scene_tree *ov_card_tree; /* Overview card tree (root surface
-											plus all subsurface nodes). */
-	struct wl_list ov_card_surfaces;	 /* struct ov_card_surface list */
 	struct wlr_scene_tree *drag_card_tree;
-	struct wsov_live_effects *drag_card_effects;
 	struct wl_list drag_card_surfaces;
 	struct wlr_box drag_card_geom;
 	struct wlr_box drag_card_source_geom;
@@ -176,7 +155,6 @@ struct Client {
 	int32_t isnamedscratchpad;
 	int32_t shield_when_capture;
 	bool is_pending_open_animation;
-	bool is_restoring_from_ov;
 	float scroller_proportion;
 	float scroller_stack_proportion;
 	float scroller_old_stack_proportion;
@@ -214,7 +192,6 @@ struct Client {
 	double old_scroller_pproportion;
 	bool ismaster;
 	bool old_ismaster;
-	bool cursor_in_upper_half, cursor_in_left_half;
 	bool isleftstack;
 	int32_t tearing_hint;
 	int32_t force_tearing;
@@ -222,8 +199,6 @@ struct Client {
 	int32_t allow_shortcuts_inhibit;
 	float scroller_proportion_single;
 	bool isfocusing;
-	char jump_char;
-	MultiKeycode jump_keycodes;
 	bool enable_drop_area_draw;
 	int32_t drop_direction;
 	struct wlr_box drag_tile_float_backup_geom;
@@ -234,18 +209,6 @@ struct Client {
 	int32_t grid_col_idx;
 	int32_t grid_row_idx;
 	uint32_t id;
-	/* manual group chain */
-	MangoBarDecoration *group_bar;
-	Client *group_prev;
-	Client *group_next;
-	bool is_group_focus;
-
-	/* auto tab chain; state kept fully separate from group */
-	MangoBarDecoration *tab_bar;
-	Client *tab_prev;
-	Client *tab_next;
-	bool is_tab_focus;
-	bool is_tab_hidden;
 
 	/* arrange verdict: window belongs to the current view */
 	bool tag_visible;
@@ -262,19 +225,11 @@ struct Client {
 	struct wlr_box wayland_scale_clip;
 	bool wayland_scale_active;
 	/* temporarily hidden while workspace overview renders offscreen previews */
-	bool wsov_hidden;
 };
-
-#define CLIENT_GROUP_PREV_OFF offsetof(Client, group_prev)
-#define CLIENT_GROUP_NEXT_OFF offsetof(Client, group_next)
-#define CLIENT_TAB_PREV_OFF offsetof(Client, tab_prev)
-#define CLIENT_TAB_NEXT_OFF offsetof(Client, tab_next)
 
 void client_update_geometry(Client *c);
 void client_init_xwayland(Client *c);
 bool client_init_unmanaged(Client *c);
-void client_park(Client *c);
-void client_unpark(Client *c, Client *anchor);
 bool client_is_parked(Client *c);
 void reset_fixed_rule_properties(Client *c);
 void apply_fixed_rule_properties(Client *c, const ConfigWinRule *r);
@@ -359,7 +314,6 @@ bool client_request_minimize(Client *c, void *data);
 bool client_request_maximize(Client *c, void *data);
 void client_set_size_bound(Client *c);
 bool check_hit_no_border(Client *c);
-Client *client_find_terminal(Client *w);
 Client *get_client_by_id_or_title(const char *arg_id, const char *arg_title);
 
 struct wlr_box // Computes the centered coordinates of a client.
@@ -442,23 +396,14 @@ void client_set_fake_fullscreen(Client *c, int32_t fakefullscreen);
 void client_set_maximize_screen(Client *c, int32_t maximizescreen,
 								bool rearrange);
 void reset_maximizescreen_size(Client *c);
-void set_minimized(Client *c);
-void unminimize(Client *c);
-void exit_scroller_stack(Client *c);
 void clear_visible_fullscreen_and_maximize_screen_state(Monitor *m);
 
 void clear_fullscreen_and_maximize_screen_state(Client *c);
 void client_pending_fullscreen_state(Client *c, int32_t isfullscreen);
 void client_pending_maximized_state(Client *c, int32_t ismaximized);
-void client_pending_minimized_state(Client *c, int32_t isminimized);
-void show_scratchpad(Client *c);
-bool switch_scratchpad_client_state(Client *c);
-void apply_named_scratchpad(Client *target_client);
 void client_update_border_color(Client *c);
 void client_add_dim_node(Client *c);
 void client_exchange(Client *c1, Client *c2);
-void client_replace(Client *c, Client *w, bool is_group_change_member,
-					bool is_swallow);
 bool client_jump_to_monitor(Client *c, Monitor *m, int32_t dir);
 void client_move_to_monitor(Client *c, Client *target, int32_t dir);
 void client_update_oldmonname_record(Client *c, Monitor *m);
@@ -470,31 +415,12 @@ void finish_exchange_arrange_and_focus(Client *c1, Client *c2, Monitor *m1,
 void client_tile_resize(Client *c, struct wlr_box geo, int32_t interact);
 uint32_t generate_client_id(void);
 void client_pending_force_kill(Client *c);
-void client_add_jump_label_node(Client *c);
 uint32_t client_target_layer(Client *c);
 void client_sync_layer(Client *c);
-void client_add_group_bar(Client *c);
-bool client_wants_group_bar(Client *c);
-void client_update_group_bar_title(Client *c);
-void client_set_group_bar_config(Client *c);
-void client_remove_group_bar(Client *c);
-bool client_group_swap_focus(Client *c);
-void client_focus_group_member(Client *c);
-void client_check_tab_node_visible(Client *c);
 void client_raise_group(Client *c);
 void client_reparent_group(Client *c);
-void client_handle_decorate_click(MangoBarDecoration *gb);
 void client_set_group_mon(Client *c, Monitor *m);
 void client_set_group_config(Client *c);
-void client_group_detach(Client *c);
-void client_group_replace(Client *old, Client *new);
-Client *client_group_active(Client *c);
-Client *client_group_head(Client *c);
-Client *client_group_focused(Client *c);
-bool client_is_group_member(const Client *c);
-
-Client *client_chain_head(Client *c, size_t prev_off);
-void client_chain_unlink(Client *c, size_t prev_off, size_t next_off);
 
 bool client_gesture_driven(const Client *c);
 bool client_should_visible(Client *c);

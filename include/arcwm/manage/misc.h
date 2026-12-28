@@ -6,14 +6,8 @@
 #include <stdint.h>
 #include <sys/types.h>
 
-pid_t get_parent_process(pid_t p);
-int32_t is_descendant_process(pid_t p, pid_t c);
-void get_layout_abbr(char *abbr, const char *full_name);
-Client *client_at_point(double x, double y);
-bool layer_ignores_focus(LayerSurface *l);
 void node_at_point(double x, double y, struct wlr_surface **psurface,
-				   Client **pc, LayerSurface **pl, MangoBarDecoration **bar,
-				   double *nx, double *ny);
+				   Client **pc, LayerSurface **pl, double *nx, double *ny);
 
 /*
  * Extra protocol handlers: xdg-decoration, session lock, drm lease,
