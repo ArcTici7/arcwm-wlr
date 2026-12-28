@@ -366,9 +366,6 @@ typedef struct {
 	uint32_t animation_duration_overview;
 	uint32_t animation_duration_close;
 	uint32_t animation_duration_focus;
-	uint32_t animation_duration_wsov_open;
-	uint32_t animation_duration_wsov_close;
-	uint32_t animation_duration_wsov_move;
 	AnimationCurve animation_curve_move;
 	AnimationCurve animation_curve_open;
 	AnimationCurve animation_curve_tag;
@@ -377,19 +374,11 @@ typedef struct {
 	AnimationCurve animation_curve_focus;
 	AnimationCurve animation_curve_opafadein;
 	AnimationCurve animation_curve_opafadeout;
-	AnimationCurve animation_curve_wsov_open;
-	AnimationCurve animation_curve_wsov_close;
-	AnimationCurve animation_curve_wsov_move;
 
-	int32_t scroller_structs;
 	float scroller_default_proportion;
 	float scroller_default_proportion_single;
 	int32_t scroller_ignore_proportion_single;
-	int32_t scroller_focus_center;
-	int32_t scroller_prefer_center;
-	int32_t scroller_prefer_overspread;
 	int32_t edge_scroller_pointer_focus;
-	double edge_scroller_focus_allow_speed;
 	int32_t focus_cross_monitor;
 	int32_t focusdir_only_zone_overlap;
 	int32_t exchange_cross_monitor;
@@ -399,18 +388,10 @@ typedef struct {
 	int32_t view_current_to_back;
 	int32_t no_border_when_single;
 	int32_t no_radius_when_single;
-	int32_t monocle_no_border;
-	int32_t monocle_no_gap;
-	int32_t monocle_no_radius;
 	int32_t snap_distance;
 	int32_t enable_floating_snap;
 	int32_t float_full_to_top;
 	int32_t drag_tile_to_tile;
-	uint32_t swipe_min_threshold;
-	int32_t gesture_live;
-	uint32_t gesture_swipe_distance;
-	double gesture_swipe_cancel_ratio;
-	double gesture_swipe_min_speed_to_force;
 	float focused_opacity;
 	float unfocused_opacity;
 	float *scroller_proportion_preset;
@@ -424,8 +405,6 @@ typedef struct {
 	uint32_t default_nmaster;
 	int32_t tag_num;	// Configurable tag count, range 1..tag_num_MAX.
 	int32_t tag_gather; // Compact tags to remove gaps
-	int32_t center_master_overspread;
-	int32_t center_when_single_stack;
 
 	/* dwindle layout */
 	int32_t dwindle_vsplit;
@@ -437,20 +416,6 @@ typedef struct {
 	float dwindle_split_ratio;
 
 
-	int32_t overviewgappi;
-	int32_t overviewgappo;
-	float workspace_overview_focused_dim_opacity;
-	float workspace_overview_unfocused_dim_opacity;
-	int32_t workspace_overview_border_width;
-	int32_t workspace_overview_gap;
-	int32_t workspace_overview_drag_threshold;
-	int32_t workspace_overview_occupied_keep_seen_tags;
-	float workspace_overview_scroll_ratio;
-	WorkspaceOverviewScrollDirection workspace_overview_scroll_direction;
-	float workspace_overview_drag_scroll_speed;
-	uint32_t workspace_overview_scroll_decel_start_interval;
-	float workspace_overview_scroll_decel_gain;
-	float overcircle_center_ratio;
 	char *jump_labels;
 	uint32_t cursor_hide_timeout;
 	uint32_t cursor_hide_on_keypress;
@@ -471,7 +436,6 @@ typedef struct {
 	uint32_t numlockon;
 
 	/* common pointer */
-	uint32_t send_events_mode;
 
 	/* mouse */
 	int32_t mouse_natural_scrolling;
@@ -506,8 +470,6 @@ typedef struct {
 	uint32_t trackpad_send_events_mode;
 
 	/* touch */
-	int32_t touch_enable;
-	int32_t touch_enable_mouse_emulation;
 
 	/* window effects */
 	int32_t blur;
@@ -529,9 +491,7 @@ typedef struct {
 
 	/* appearance */
 	int32_t smartgaps;
-	int32_t monocle_tab_mode;
 	int32_t monocle_right_button_close;
-	int32_t deck_tab_mode;
 	uint32_t gappih;
 	uint32_t gappiv;
 	uint32_t gappoh;
@@ -543,15 +503,10 @@ typedef struct {
 	uint32_t borderpx;
 	uint32_t group_bar_height;
 	uint32_t tab_bar_height;
-	uint32_t title_message_bar_height;
-	uint32_t title_message_bar_gap;
-	int32_t always_show_group_bar;
 	int32_t group_bar_close_button_enable;
 	uint32_t group_bar_button_size;
 	uint32_t group_bar_button_margin;
 	float group_bar_button_color[4];
-	float scratchpad_width_ratio;
-	float scratchpad_height_ratio;
 	float special_dim;
 	float rootcolor[4];
 	float bordercolor[4];
@@ -610,7 +565,6 @@ typedef struct {
 	char *cursor_theme;
 	uint32_t cursor_size;
 
-	int32_t single_scratchpad;
 	int32_t xwayland_persistence;
 	int32_t xwayland_ignore_scale;
 	int32_t syncobj_enable;
@@ -634,7 +588,6 @@ typedef struct {
 	struct xkb_keymap *keymap;
 	DecorateDrawData jumplabeldata;
 	DecorateDrawData groupbardata;
-	DecorateDrawData tabbardata;
 	DecorateDrawData title_message_bardata;
 
 	int32_t hdr_depth;

@@ -268,11 +268,6 @@ void free_config(void) {
 		config.groupbardata.font_desc = NULL;
 	}
 
-	if (config.tabbardata.font_desc) {
-		free((void *)config.tabbardata.font_desc);
-		config.tabbardata.font_desc = NULL;
-	}
-
 	if (config.title_message_bardata.font_desc) {
 		free((void *)config.title_message_bardata.font_desc);
 		config.title_message_bardata.font_desc = NULL;
