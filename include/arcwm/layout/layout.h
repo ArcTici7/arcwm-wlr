@@ -3,7 +3,6 @@
 
 #include "arcwm/common/types.h"
 #include "arcwm/layout/dwindle.h"
-#include "arcwm/layout/overview.h"
 #include "arcwm/layout/scroll.h"
 #include <stdbool.h>
 #include <stdint.h>

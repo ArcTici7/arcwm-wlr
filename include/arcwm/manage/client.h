@@ -142,7 +142,6 @@ struct Client {
 											plus all subsurface nodes). */
 	struct wl_list ov_card_surfaces;	 /* struct ov_card_surface list */
 	struct wlr_scene_tree *drag_card_tree;
-	struct wsov_live_effects *drag_card_effects;
 	struct wl_list drag_card_surfaces;
 	struct wlr_box drag_card_geom;
 	struct wlr_box drag_card_source_geom;
@@ -444,7 +443,6 @@ void client_set_maximize_screen(Client *c, int32_t maximizescreen,
 void reset_maximizescreen_size(Client *c);
 void set_minimized(Client *c);
 void unminimize(Client *c);
-void exit_scroller_stack(Client *c);
 void clear_visible_fullscreen_and_maximize_screen_state(Monitor *m);
 
 void clear_fullscreen_and_maximize_screen_state(Client *c);

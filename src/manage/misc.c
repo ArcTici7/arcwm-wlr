@@ -12,8 +12,6 @@
 #include "arcwm/manage/drag_drop.h"
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/overview/overview.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 
 #include <ctype.h>
 #include <drm_fourcc.h>
@@ -59,9 +57,6 @@ static void refresh_capture_shields(void) {
 		if (client_drag_card_active(c)) {
 			client_drag_card_layout(c);
 		}
-		if (c->ov_card_tree) {
-			overview_layout_card(c);
-		}
 	}
 
 	Monitor *m;
@@ -76,7 +71,6 @@ static void refresh_capture_shields(void) {
 			}
 		}
 	}
-	workspace_overview_refresh_capture_shields();
 }
 
 static const LayoutMapping layout_mappings[] = {

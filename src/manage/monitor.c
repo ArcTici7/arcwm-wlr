@@ -7,7 +7,6 @@
 #include "arcwm/common/server.h"
 #include "arcwm/common/util.h"
 #include "arcwm/dispatch/bind.h"
-#include "arcwm/draw/title-message-bar.h"
 #include "arcwm/ext-protocol/ext-workspace.h"
 #include "arcwm/ext-protocol/foreign-toplevel.h"
 #include "arcwm/ext-protocol/hdr.h"
@@ -22,9 +21,7 @@
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/misc.h"
-#include "arcwm/manage/tab.h"
 #include "arcwm/manage/xwayland_primary.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include <fcntl.h>
 #include <scenefx/render/fx_renderer/fx_renderer.h>
 #include <scenefx/types/wlr_scene.h>
@@ -912,7 +909,6 @@ void handle_output_destroy(struct wl_listener *listener, void *data) {
 	wlr_scene_output_destroy(m->scene_output);
 	m->scene_output = NULL;
 
-	workspace_overview_monitor_destroy(m);
 
 	Client *c, *ctmp;
 	wl_list_for_each_safe(c, ctmp, &server.fadeout_clients, fadeout_link) {
@@ -962,7 +958,6 @@ void handle_output_destroy(struct wl_listener *listener, void *data) {
 		wlr_scene_node_destroy(&m->special_dim_rect->node);
 		m->special_dim_rect = NULL;
 	}
-	title_message_bar_finish(m);
 	if (m->skip_frame_timeout) {
 		monitor_stop_skip_frame_timer(m);
 		wl_event_source_remove(m->skip_frame_timeout);
@@ -971,8 +966,6 @@ void handle_output_destroy(struct wl_listener *listener, void *data) {
 	m->wlr_output->data = NULL;
 
 	cleanup_monitor_dwindle(m);
-	cleanup_monitor_scroller(m);
-	cleanup_monitor_tab(m);
 
 	wlr_color_transform_unref(m->icc_transform);
 	m->icc_transform = NULL;
@@ -995,9 +988,6 @@ void monitor_close(Monitor *m) {
 		server.gesture_drive_mon = NULL;
 	}
 
-	if (m->isoverview) {
-		toggle_overview(&(Arg){0});
-	}
 
 	if (!nmons) {
 		set_selected_monitor(NULL);
@@ -1234,7 +1224,6 @@ void handle_output_layout_change(struct wl_listener *listener, void *data) {
 			if (c->tags == 0 && !c->is_in_scratchpad) {
 				c->tags = server.selected_monitor
 							  ->tagset[server.selected_monitor->seltags];
-				set_size_per(server.selected_monitor, c, false);
 			}
 		}
 		client_focus(client_focus_top(server.selected_monitor),
@@ -1255,8 +1244,6 @@ void handle_output_layout_change(struct wl_listener *listener, void *data) {
 	wlr_cursor_move(server.cursor, NULL, 0, 0);
 
 	wl_list_for_each(m, &server.monitors, link) {
-		if (m->wlr_output->enabled)
-			workspace_overview_monitor_changed(m);
 	}
 
 	wlr_output_manager_v1_set_configuration(server.output_manager,
@@ -1453,8 +1440,6 @@ void handle_output_frame(struct wl_listener *listener, void *data) {
 
 	/* WSOV nodes are shared scene nodes; every output must refresh before
 	 * commit. */
-	if (workspace_overview_is_active())
-		workspace_overview_prepare_output_frame(m);
 
 	mango_scene_output_commit(m->scene_output, &m->pending);
 

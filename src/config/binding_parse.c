@@ -520,31 +520,14 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 			(*arg).i = PREV;
 			(*arg).i2 = 1;
 		}
-	} else if (strcmp(func_name, "overcircle") == 0) {
-		func = over_circle;
-		(*arg).i = parse_overcircle_direction(arg_value);
-	} else if (strcmp(func_name, "groupfocus") == 0) {
-		func = group_focus;
-		(*arg).i = parse_circle_direction(arg_value);
 	} else if (strcmp(func_name, "focusdir") == 0) {
 		func = focus_direction;
 		(*arg).i = parse_direction(arg_value);
 	} else if (strcmp(func_name, "focus_window_or_workspace") == 0) {
 		func = focus_window_or_workspace;
 		(*arg).i = parse_direction(arg_value);
-	} else if (strcmp(func_name, "groupjoin") == 0) {
-		func = group_join;
-		(*arg).i = parse_direction(arg_value);
-	} else if (strcmp(func_name, "groupleave") == 0) {
-		func = group_leave;
 	} else if (strcmp(func_name, "focusid") == 0) {
 		func = focus_by_id;
-	} else if (strcmp(func_name, "incnmaster") == 0) {
-		func = inc_nmaster;
-		(*arg).i = atoi(arg_value);
-	} else if (strcmp(func_name, "setmfact") == 0) {
-		func = set_master_factor;
-		(*arg).f = atof(arg_value);
 	} else if (strcmp(func_name, "zoom") == 0) {
 		func = zoom;
 	} else if (strcmp(func_name, "exchange_client") == 0) {
@@ -558,47 +541,6 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 		(*arg).i = parse_circle_direction(arg_value);
 	} else if (strcmp(func_name, "toggleglobal") == 0) {
 		func = toggle_global;
-	} else if (strcmp(func_name, "togglehdr") == 0) {
-		/* togglehdr[,on|off|toggle][,<monitor name>|all] */
-		func = toggle_hdr;
-		if (strcmp(arg_value, "on") == 0)
-			(*arg).i = 1;
-		else if (strcmp(arg_value, "off") == 0)
-			(*arg).i = 0;
-		else
-			(*arg).i = -1; // toggle, and the default for an empty argument
-		// "not given" is "" from the IPC path and "0" from the keybinding
-		// parser -- same rule as combine_args_until_empty().
-		bool has_name = arg_value2 && arg_value2[0] != '\0' &&
-						!(strlen(arg_value2) == 1 && arg_value2[0] == '0');
-		(*arg).v = has_name ? strdup(arg_value2) : NULL;
-	} else if (strcmp(func_name, "toggleoverview") == 0) {
-		func = toggle_overview;
-		(*arg).i = atoi(arg_value) == 1;
-	} else if (strcmp(func_name, "enteroverview") == 0) {
-		func = enter_overview;
-	} else if (strcmp(func_name, "leaveoverview") == 0) {
-		func = leave_overview;
-		(*arg).i2 = WORKSPACE_OVERVIEW_GRID;
-		if (strcmp(arg_value, "scroll_occupied") == 0) {
-			(*arg).i = OCCUPIED_WORKSPACE;
-			(*arg).i2 = WORKSPACE_OVERVIEW_SCROLL;
-		} else if (strcmp(arg_value, "scroll_all") == 0) {
-			(*arg).i = ALL_WORKSPACE;
-			(*arg).i2 = WORKSPACE_OVERVIEW_SCROLL;
-		} else {
-			(*arg).i = (strcmp(arg_value, "occupied") == 0) ? OCCUPIED_WORKSPACE
-															: ALL_WORKSPACE;
-		}
-	} else if (strcmp(func_name, "togglejump") == 0) {
-		func = toggle_jump;
-		(*arg).i = atoi(arg_value) == 1;
-	} else if (strcmp(func_name, "set_proportion") == 0) {
-		func = set_proportion;
-		(*arg).f = atof(arg_value);
-	} else if (strcmp(func_name, "switch_proportion_preset") == 0) {
-		func = switch_proportion_preset;
-		(*arg).i = parse_circle_direction(arg_value);
 	} else if (strcmp(func_name, "viewtoleft") == 0) {
 		func = view_to_left;
 		(*arg).i = atoi(arg_value);
@@ -678,25 +620,12 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 	} else if (strcmp(func_name, "switch_keyboard_layout") == 0) {
 		func = switch_keyboard_layout;
 		(*arg).i = CLAMP_INT(atoi(arg_value), 0, 100);
-	} else if (strcmp(func_name, "setlayout") == 0) {
-		func = set_layout;
-		(*arg).v = strdup(arg_value);
-	} else if (strcmp(func_name, "switch_layout") == 0) {
-		func = switch_layout;
 	} else if (strcmp(func_name, "togglefloating") == 0) {
 		func = toggle_floating;
 	} else if (strcmp(func_name, "togglefullscreen") == 0) {
 		func = toggle_fullscreen;
-	} else if (strcmp(func_name, "togglefakefullscreen") == 0) {
-		func = toggle_fake_fullscreen;
 	} else if (strcmp(func_name, "toggleoverlay") == 0) {
 		func = toggle_overlay;
-	} else if (strcmp(func_name, "minimized") == 0) {
-		func = minimize_window;
-	} else if (strcmp(func_name, "restore_minimized") == 0) {
-		func = restore_minimized;
-	} else if (strcmp(func_name, "toggle_scratchpad") == 0) {
-		func = toggle_scratchpad;
 	} else if (strcmp(func_name, "toggle_render_border") == 0) {
 		func = toggle_render_border;
 	} else if (strcmp(func_name, "focusmon") == 0) {
@@ -717,8 +646,6 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 		(*arg).i = atoi(arg_value);
 	} else if (strcmp(func_name, "togglegaps") == 0) {
 		func = toggle_gaps;
-	} else if (strcmp(func_name, "togglegroupbar") == 0) {
-		func = toggle_group_bar;
 	} else if (strcmp(func_name, "chvt") == 0) {
 		func = change_vt;
 		(*arg).ui = atoi(arg_value);
@@ -814,11 +741,6 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 												 : atoi(arg_value + 1);
 		(*arg).i2 = (*arg).ui2 == NUM_TYPE_DEFAULT ? atoi(arg_value2)
 												   : atoi(arg_value2 + 1);
-	} else if (strcmp(func_name, "toggle_named_scratchpad") == 0) {
-		func = toggle_named_scratchpad;
-		(*arg).v = strdup(arg_value);
-		(*arg).v2 = strdup(arg_value2);
-		(*arg).v3 = strdup(arg_value3);
 	} else if (strcmp(func_name, "toggle_special_tag") == 0) {
 		func = toggle_special_tag;
 	} else if (strcmp(func_name, "tag_special_tag") == 0) {
@@ -843,9 +765,6 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 	} else if (strcmp(func_name, "sleep_toggle_monitor") == 0) {
 		func = sleep_toggle_monitor;
 		(*arg).v = strdup(arg_value);
-	} else if (strcmp(func_name, "scroller_stack") == 0) {
-		func = scroller_stack;
-		(*arg).i = parse_direction(arg_value);
 	} else if (strcmp(func_name, "toggle_all_floating") == 0) {
 		func = toggle_all_floating;
 	} else if (strcmp(func_name, "dwindle_toggle_split_direction") == 0) {

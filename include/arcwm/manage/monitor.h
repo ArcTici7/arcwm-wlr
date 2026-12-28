@@ -130,10 +130,6 @@ bool special_has_clients(const Monitor *m);
 uint32_t get_monitor_active_tagset(const Monitor *m);
 Monitor *monitor_from_direction(enum wlr_direction dir);
 Monitor *monitor_from_cycle(int32_t dir);
-static inline bool is_scroller_layout(Monitor *m) { (void)m; return false; }
-static inline bool is_monocle_layout(Monitor *m) { (void)m; return false; }
-static inline bool is_centertile_layout(Monitor *m) { (void)m; return false; }
-static inline bool is_overcircle_mode(const Monitor *m) { (void)m; return false; }
 void special_update_dim(Monitor *m);
 void special_sync_top_layer(bool special_active);
 uint32_t get_tag_status(uint32_t tag, Monitor *m);

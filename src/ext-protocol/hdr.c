@@ -94,7 +94,3 @@ bool togglehdr_output(Monitor *target, bool want) {
 	return false;
 }
 
-int32_t toggle_hdr(const Arg *arg) {
-	(void)arg;
-	return 0;
-}

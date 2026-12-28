@@ -12,8 +12,6 @@
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/workspace_overview/client_effects.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include <limits.h>
 #include <math.h>
 #include <scenefx/types/wlr_scene.h>
@@ -149,8 +147,6 @@ static void client_drag_card_destroy_nodes(Client *c) {
 		wl_list_remove(&entry->link);
 		free(entry);
 	}
-	wsov_live_effects_destroy(c->drag_card_effects);
-	c->drag_card_effects = NULL;
 	if (c->drag_card_tree)
 		wlr_scene_node_destroy(&c->drag_card_tree->node);
 	c->drag_card_tree = NULL;
@@ -160,12 +156,10 @@ static void client_drag_card_destroy_nodes(Client *c) {
 
 static void client_drag_begin_floating(Client *c) {
 	c->drag_to_tile = true;
-	exit_scroller_stack(c);
 	client_set_floating(c, 1, false);
 	c->drag_tile_float_backup_geom = c->float_geom;
 	c->old_stack_inner_per = 0.0f;
 	c->old_master_inner_per = 0.0f;
-	set_size_per(c->mon, c, false);
 }
 
 void client_drag_prepare_move(Client *c) {
@@ -328,8 +322,6 @@ void client_drag_card_layout(Client *c) {
 		.width = server.scene_geometry.width,
 		.height = server.scene_geometry.height,
 	};
-	wsov_live_effects_update(c->drag_card_effects, &window_box, &visible_clip,
-							 effect_scale);
 
 	struct client_drag_card_surface *entry;
 	wl_list_for_each(entry, &c->drag_card_surfaces, link) {
@@ -375,8 +367,6 @@ void client_drag_card_layout(Client *c) {
 		wlr_scene_node_set_position(&buffer->node, visible.x, visible.y);
 		wlr_scene_buffer_set_dest_size(buffer, visible.width, visible.height);
 		wlr_scene_buffer_set_source_box(buffer, &source);
-		wsov_live_effects_apply_surface(c->drag_card_effects, buffer,
-										effect_scale);
 		wlr_scene_buffer_set_opacity(
 			buffer,
 			CLAMP_FLOAT(c->opacity_animation.current_opacity, 0.0, 1.0));
@@ -421,8 +411,6 @@ bool client_drag_card_begin(Client *c, const struct wlr_box *geometry) {
 	c->drag_card_source_geom = c->geom;
 	c->drag_card_geom = *geometry;
 	wl_list_init(&c->drag_card_surfaces);
-
-	c->drag_card_effects = wsov_live_effects_create(tree, c);
 
 	wlr_surface_for_each_surface(client_surface(c),
 								 client_drag_card_surface_add, c);
@@ -570,9 +558,6 @@ void client_drag_motion(Client *c, double x, double y, bool wsov_drop_target) {
 			closest = target;
 	}
 
-	if (c->drag_card_tree)
-		workspace_overview_handle_normal_drag_motion(x, y);
-
 	if (!wsov_drop_target && closest && server.drop_client &&
 		closest != server.drop_client) {
 		server.drop_client->enable_drop_area_draw = false;
@@ -711,11 +696,9 @@ void client_drag_place_tile_on(Client *c, Client *closest) {
 			return;
 		}
 		if (layout->id == SCROLLER) {
-			scroller_drop_tile(c, closest, 0);
 			return;
 		}
 		if (layout->id == VERTICAL_SCROLLER) {
-			scroller_drop_tile(c, closest, 1);
 			return;
 		}
 		if (layout->id == DWINDLE) {
