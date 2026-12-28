@@ -168,8 +168,7 @@ static bool pointer_node_enabled(struct wlr_scene_node *node) {
 }
 
 static bool pointer_client_visible(Client *c) {
-	return c && c->mon && !c->mon->isoverview &&
-		   client_surface(c)->mapped && VISIBLEON(c, c->mon);
+	return c && c->mon && client_surface(c)->mapped && VISIBLEON(c, c->mon);
 }
 
 static Client *confine_pointer_last = NULL;
@@ -188,10 +187,7 @@ static Client *pointer_confine_rule_client(void) {
 		c = server.selected_monitor->sel;
 	}
 
-	if (!c || !c->confine_pointer || !client_surface(c)->mapped || !c->mon ||
-		c->mon->isoverview ||
-		c->isminimized || !VISIBLEON(c, c->mon) ||
-		!pointer_node_enabled(&c->scene->node)) {
+	if (!c || !c->confine_pointer || !client_surface(c)->mapped || !c->mon || c->isminimized || !VISIBLEON(c, c->mon) || !pointer_node_enabled(&c->scene->node)) {
 		return NULL;
 	}
 	return c;
@@ -308,8 +304,7 @@ static void pointer_sync_active_constraint_at(double x, double y) {
 static void
 pointer_warp_into_constraint(struct wlr_pointer_constraint_v1 *constraint,
 							 Client *c) {
-	if (!c || !c->mon || c->mon->isoverview ||
-		!pointer_constraint_surface_visible(constraint)) {
+	if (!c || !c->mon || !pointer_constraint_surface_visible(constraint)) {
 		return;
 	}
 
@@ -841,7 +836,7 @@ static uint32_t client_resize_edge_at(Client *c, struct wlr_surface *surface,
 	 * must keep receiving its own input instead of resizing the parent. */
 	if (surface && surface != client_surface(c))
 		return 0;
-	if (!c->mon || c->mon->isoverview || !VISIBLEON(c, c->mon))
+	if (!c->mon || !VISIBLEON(c, c->mon))
 		return 0;
 
 	int32_t t = client_resize_grab(c);
@@ -1112,7 +1107,6 @@ void pointer_end_grab_client(bool follow_pointer) {
 void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 							double dx, double dy, double dx_unaccel,
 							double dy_unaccel) {
-	Monitor *pointer_mon = monitor_at_point(server.cursor->x, server.cursor->y);
 	bool move_grab_active = server.cursor_mode == CurMove && server.grab_client;
 
 	double sx = 0, sy = 0, sx_confined, sy_confined;
@@ -1205,8 +1199,6 @@ void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 	/* Find the client under the pointer and send the event along. */
 	node_at_point(server.cursor->x, server.cursor->y, &surface, &c, NULL, &bar,
 				  &sx, &sy);
-	Monitor *drop_monitor =
-		monitor_at_point(server.cursor->x, server.cursor->y);
 
 	/* While a grab owns the pointer the bar under it is not really hovered. */
 	if (server.cursor_mode != CurMove && server.cursor_mode != CurResize) {
@@ -1375,21 +1367,19 @@ void pointer_focus(Client *c, struct wlr_surface *surface, double sx, double sy,
 	sx *= scale;
 	sy *= scale;
 
-	if (!c || !c->mon || !c->mon->isoverview) {
-		// don't let window get pointer focus,
-		// avoid game window force grab pointer in overview mode
-		struct wlr_surface *old_focus =
-			server.seat->pointer_state.focused_surface;
-		arcwm_seat_pointer_notify_enter(server.seat, surface, sx, sy);
+	// don't let window get pointer focus,
+	// avoid game window force grab pointer in overview mode
+	struct wlr_surface *old_focus =
+		server.seat->pointer_state.focused_surface;
+	arcwm_seat_pointer_notify_enter(server.seat, surface, sx, sy);
 
-		if (surface != old_focus) {
-			struct wlr_pointer_constraint_v1 *constraint;
-			wl_list_for_each(constraint,
-							 &server.pointer_constraints->constraints, link) {
-				if (constraint->surface == surface) {
-					pointer_constrain_cursor(constraint);
-					break;
-				}
+	if (surface != old_focus) {
+		struct wlr_pointer_constraint_v1 *constraint;
+		wl_list_for_each(constraint,
+						 &server.pointer_constraints->constraints, link) {
+			if (constraint->surface == surface) {
+				pointer_constrain_cursor(constraint);
+				break;
 			}
 		}
 	}
@@ -1521,7 +1511,6 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 	}
 
 	keyboard_cancel_pending_release_bind();
-	Monitor *pointer_mon = monitor_at_point(server.cursor->x, server.cursor->y);
 
 	switch (event->state) {
 	case WL_POINTER_BUTTON_STATE_PRESSED:
@@ -1539,9 +1528,7 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 		node_at_point(server.cursor->x, server.cursor->y, &surface, NULL, NULL,
 					  &bar, NULL, NULL);
 		if (toplevel_from_wlr_surface(surface, &c, &l) >= 0) {
-			if (c && c->scene && c->scene->node.enabled && c->mon &&
-				!c->mon->isoverview && VISIBLEON(c, c->mon) &&
-				(!client_is_unmanaged(c) || client_wants_focus(c)))
+			if (c && c->scene && c->scene->node.enabled && c->mon && VISIBLEON(c, c->mon) && (!client_is_unmanaged(c) || client_wants_focus(c)))
 				client_focus(c, (FocusOpts){.lift = true});
 
 			if (surface != old_pointer_focus_surface) {
@@ -1566,16 +1553,6 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 		}
 
 		// In overview mode, left click jumps and right click closes windows.
-		if (server.selected_monitor && server.selected_monitor->isoverview &&
-			event->button == BTN_LEFT && c) {
-			return true;
-		}
-
-		if (server.selected_monitor && server.selected_monitor->isoverview &&
-			event->button == BTN_RIGHT && c) {
-			pending_kill_client(c);
-			return true;
-		}
 
 		if (bar && !bar->is_tab && bar->node_data &&
 			event->button == BTN_LEFT) {

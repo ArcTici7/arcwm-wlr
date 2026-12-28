@@ -541,10 +541,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (strcmp(key, "dwindle_split_ratio") == 0) {
 		config->dwindle_split_ratio = atof(value);
 			} else if (strcmp(key, "overview_gap_inner") == 0) {
-	} else if (strcmp(key, "jump_labels") == 0) {
-		if (config->jump_labels)
-			free(config->jump_labels);
-		config->jump_labels = strdup(value);
 	} else if (strcmp(key, "cursor_hide_timeout") == 0) {
 		config->cursor_hide_timeout = atoi(value);
 	} else if (strcmp(key, "cursor_hide_on_keypress") == 0) {
@@ -746,78 +742,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 	} else if (is_title_message_bar_decorate_key(key, "padding_y")) {
 		config->title_message_bardata.padding_y =
 			CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "jump_label_decorate_font_desc") == 0) {
-		if (config->jumplabeldata.font_desc)
-			free((void *)config->jumplabeldata.font_desc);
-		config->jumplabeldata.font_desc = strdup(value);
-	} else if (strcmp(key, "jump_label_decorate_fg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"jump_label_decorate_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->jumplabeldata.fg_color, color);
-		}
-	} else if (strcmp(key, "jump_label_decorate_bg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"jump_label_decorate_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->jumplabeldata.bg_color, color);
-		}
-	} else if (strcmp(key, "jump_label_decorate_focus_fg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"jump_label_decorate_focus_fg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->jumplabeldata.focus_fg_color, color);
-		}
-	} else if (strcmp(key, "jump_label_decorate_focus_bg_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"jump_label_decorate_focus_bg_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->jumplabeldata.focus_bg_color, color);
-		}
-	} else if (strcmp(key, "jump_label_decorate_border_color") == 0) {
-		int64_t color = parse_color(value);
-		if (color == -1) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid "
-						"jump_label_decorate_border_color "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		} else {
-			convert_hex_to_rgba(config->jumplabeldata.border_color, color);
-		}
-	} else if (strcmp(key, "jump_label_decorate_border_width") == 0) {
-		config->jumplabeldata.border_width = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "jump_label_decorate_corner_radius") == 0) {
-		config->jumplabeldata.corner_radius = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "jump_label_decorate_padding_x") == 0) {
-		config->jumplabeldata.padding_x = CLAMP_INT(atoi(value), 0, 100);
-	} else if (strcmp(key, "jump_label_decorate_padding_y") == 0) {
-		config->jumplabeldata.padding_y = CLAMP_INT(atoi(value), 0, 100);
 	} else if (strcmp(key, "mouse_accel_profile") == 0) {
 		config->mouse_accel_profile = atoi(value);
 	} else if (strcmp(key, "mouse_accel_speed") == 0) {
@@ -2449,31 +2373,6 @@ void set_value_default() {
 	config.title_message_bardata.border_width = 0;
 	config.title_message_bardata.corner_radius = 15;
 
-	config.jumplabeldata.fg_color[0] = 0xc4 / 255.0f;
-	config.jumplabeldata.fg_color[1] = 0x93 / 255.0f;
-	config.jumplabeldata.fg_color[2] = 0x9d / 255.0f;
-	config.jumplabeldata.fg_color[3] = 1.0f;
-	config.jumplabeldata.bg_color[0] = 0x32 / 255.0f;
-	config.jumplabeldata.bg_color[1] = 0x32 / 255.0f;
-	config.jumplabeldata.bg_color[2] = 0x32 / 255.0f;
-	config.jumplabeldata.bg_color[3] = 1.0f;
-	config.jumplabeldata.focus_fg_color[0] = 0xed / 255.0f;
-	config.jumplabeldata.focus_fg_color[1] = 0xa6 / 255.0f;
-	config.jumplabeldata.focus_fg_color[2] = 0xb4 / 255.0f;
-	config.jumplabeldata.focus_fg_color[3] = 1.0f;
-	config.jumplabeldata.focus_bg_color[0] = 0x4e / 255.0f;
-	config.jumplabeldata.focus_bg_color[1] = 0x45 / 255.0f;
-	config.jumplabeldata.focus_bg_color[2] = 0x3c / 255.0f;
-	config.jumplabeldata.focus_bg_color[3] = 1.0f;
-	config.jumplabeldata.border_color[0] = 0x8b / 255.0f;
-	config.jumplabeldata.border_color[1] = 0xaa / 255.0f;
-	config.jumplabeldata.border_color[2] = 0x9b / 255.0f;
-	config.jumplabeldata.border_color[3] = 1.0f;
-	config.jumplabeldata.border_width = 4;
-	config.jumplabeldata.corner_radius = 5;
-	config.jumplabeldata.padding_x = 10;
-	config.jumplabeldata.padding_y = 10;
-
 	config.rootcolor[0] = 0x32 / 255.0f;
 	config.rootcolor[1] = 0x32 / 255.0f;
 	config.rootcolor[2] = 0x32 / 255.0f;
@@ -2722,15 +2621,6 @@ void override_config(void) {
 		CLAMP_INT(config.title_message_bardata.padding_x, 0, 100);
 	config.title_message_bardata.padding_y =
 		CLAMP_INT(config.title_message_bardata.padding_y, 0, 100);
-
-	config.jumplabeldata.border_width =
-		CLAMP_INT(config.jumplabeldata.border_width, 0, 100);
-	config.jumplabeldata.corner_radius =
-		CLAMP_INT(config.jumplabeldata.corner_radius, 0, 100);
-	config.jumplabeldata.padding_x =
-		CLAMP_INT(config.jumplabeldata.padding_x, 0, 100);
-	config.jumplabeldata.padding_y =
-		CLAMP_INT(config.jumplabeldata.padding_y, 0, 100);
 
 	update_global_var();
 }

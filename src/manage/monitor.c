@@ -44,7 +44,7 @@
 #include <wlr/types/wlr_switch.h>
 
 bool is_special_active(const Monitor *m) {
-	return m && !m->isoverview && (m->tagset[m->seltags] & TAG0_MASK);
+	return m && (m->tagset[m->seltags] & TAG0_MASK);
 }
 
 uint32_t get_mon_curtag(const Monitor *m) {
@@ -688,7 +688,6 @@ void handle_new_output(struct wl_listener *listener, void *data) {
 	m->special_gappiv = config.special_gappiv;
 	m->special_gappoh = config.special_gappoh;
 	m->special_gappov = config.special_gappov;
-	m->isoverview = 0;
 	m->overview_input_blocked = false;
 	m->workspace_overview_scope = ALL_WORKSPACE;
 	m->sel = NULL;
@@ -900,7 +899,6 @@ void handle_output_destroy(struct wl_listener *listener, void *data) {
 	wlr_scene_output_destroy(m->scene_output);
 	m->scene_output = NULL;
 
-
 	Client *c, *ctmp;
 	wl_list_for_each_safe(c, ctmp, &server.fadeout_clients, fadeout_link) {
 		if (c->mon != m) {
@@ -978,7 +976,6 @@ void monitor_close(Monitor *m) {
 		server.gesture_drive_active = false;
 		server.gesture_drive_mon = NULL;
 	}
-
 
 	if (!nmons) {
 		set_selected_monitor(NULL);

@@ -666,23 +666,6 @@ void keyboard_cancel_pending_release_bind(void) {
 	server.last_hold_keycode = 0;
 }
 
-static Client *keyboard_find_jump_client(Monitor *m, uint32_t keycode) {
-	Client *c;
-
-	wl_list_for_each(c, &server.clients, link) {
-		if (c->mon != m)
-			continue;
-
-		if (keycode == c->jump_keycodes.keycode1 ||
-			keycode == c->jump_keycodes.keycode2 ||
-			keycode == c->jump_keycodes.keycode3) {
-			return c;
-		}
-	}
-
-	return NULL;
-}
-
 void handle_keyboard_key(struct wl_listener *listener, void *data) {
 	int32_t i;
 	/* This event is raised when a key is pressed or released. */
@@ -727,8 +710,6 @@ void handle_keyboard_key(struct wl_listener *listener, void *data) {
 
 	wlr_idle_notifier_v1_notify_activity(server.idle_notifier, server.seat);
 
-
-
 	if (config.cursor_hide_on_keypress && !server.cursor_hidden &&
 		event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
 		pointer_hide_cursor(NULL);
@@ -753,7 +734,6 @@ void handle_keyboard_key(struct wl_listener *listener, void *data) {
 		handled = 1;
 	}
 
-
 	if (handled && group->keyboard->repeat_info.delay > 0 &&
 		event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
 		group->mods = mods;
@@ -768,22 +748,6 @@ void handle_keyboard_key(struct wl_listener *listener, void *data) {
 
 	if (handled)
 		return;
-
-	if (server.selected_monitor && server.selected_monitor->is_jump_mode &&
-		event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
-		Monitor *m = server.selected_monitor;
-
-		for (i = 0; i < nsyms; i++)
-			if (syms[i] == XKB_KEY_Escape) {
-				return;
-			}
-
-		Client *target = keyboard_find_jump_client(m, keycode);
-		if (target != NULL) {
-			client_focus(target, (FocusOpts){.lift = true});
-			return;
-		}
-	}
 
 	/* don't pass when popup is focused
 	 * this is better than having popups (like fuzzel or wmenu) closing

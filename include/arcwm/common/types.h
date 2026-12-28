@@ -27,7 +27,6 @@ typedef struct SessionLock SessionLock;
 typedef struct PointerConstraint PointerConstraint;
 typedef struct SnapshotMetadata SnapshotMetadata;
 typedef struct LastCursor LastCursor;
-typedef struct ArcwmJumpLabel ArcwmJumpLabel;
 typedef struct ArcwmBarDecoration ArcwmBarDecoration;
 
 typedef enum WorkspaceOverviewScope {

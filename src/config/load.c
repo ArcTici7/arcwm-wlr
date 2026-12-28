@@ -47,8 +47,6 @@
 
 Config config;
 
-const char default_jump_labels[] = "HJKLASDFGQWERTYUIOPZXCVBNM";
-
 static char **file_paths = NULL;
 static int file_paths_count = 0;
 static int current_file_index = -1;
@@ -298,10 +296,8 @@ bool parse_config(void) {
 	config.tag_rules = NULL;
 	config.tag_rules_count = 0;
 	config.cursor_theme = NULL;
-	config.jumplabeldata.font_desc = NULL;
 	config.groupbardata.font_desc = NULL;
 	config.title_message_bardata.font_desc = NULL;
-	config.jump_labels = NULL;
 	strcpy(config.keymode, "default");
 
 	create_config_keymap();

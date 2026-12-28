@@ -258,11 +258,6 @@ void free_config(void) {
 		config.cursor_theme = NULL;
 	}
 
-	if (config.jumplabeldata.font_desc) {
-		free((void *)config.jumplabeldata.font_desc);
-		config.jumplabeldata.font_desc = NULL;
-	}
-
 	if (config.groupbardata.font_desc) {
 		free((void *)config.groupbardata.font_desc);
 		config.groupbardata.font_desc = NULL;
@@ -271,11 +266,6 @@ void free_config(void) {
 	if (config.title_message_bardata.font_desc) {
 		free((void *)config.title_message_bardata.font_desc);
 		config.title_message_bardata.font_desc = NULL;
-	}
-
-	if (config.jump_labels) {
-		free(config.jump_labels);
-		config.jump_labels = NULL;
 	}
 
 	// Frees circle_layout.

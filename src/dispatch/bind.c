@@ -253,7 +253,7 @@ int32_t focus_direction(const Arg *arg) {
 	if (c && c->mon != server.selected_monitor && !config.focus_cross_monitor)
 		return 0;
 
-	if (c && !server.selected_monitor->isoverview) {
+	if (c) {
 		if (c->mon != server.selected_monitor) {
 			Monitor *m = c->mon;
 			c = client_focus_top(m);
@@ -288,14 +288,10 @@ int32_t focus_window_or_workspace(const Arg *arg) {
 	if (!server.selected_monitor)
 		return 0;
 
-	if (server.selected_monitor->isoverview)
-		return 0;
-
 	Client *c = NULL;
 
 	c = direction_select(arg);
-	if (!server.selected_monitor->isoverview)
-		c = get_focused_stack_client(c, arg->tc);
+	c = get_focused_stack_client(c, arg->tc);
 	if (c && c->mon == server.selected_monitor) {
 		client_focus(c, (FocusOpts){.lift = true});
 		if (config.warpcursor)
@@ -1237,8 +1233,7 @@ static void special_tag_prepare_target(Monitor *target) {
 
 	Monitor *m;
 	wl_list_for_each(m, &server.monitors, link) {
-		if (m == target || !m->wlr_output || !m->wlr_output->enabled ||
-			m->isoverview || !is_special_active(m)) {
+		if (m == target || !m->wlr_output || !m->wlr_output->enabled || !is_special_active(m)) {
 			continue;
 		}
 		client_view_on_monitor(&(Arg){.ui = special_tag_previous_tagset(m)},
@@ -1250,7 +1245,7 @@ static void special_tag_prepare_target(Monitor *target) {
 
 // toggle the special workspace view on a given monitor
 void toggle_special_tag_mon(Monitor *m) {
-	if (!m || m->isoverview)
+	if (!m)
 		return;
 
 	set_selected_monitor(m);
@@ -1322,9 +1317,6 @@ int32_t toggle_floating(const Arg *arg) {
 		return 0;
 
 	Client *sel = arg->tc ? arg->tc : client_focus_top(server.selected_monitor);
-
-	if (server.selected_monitor && server.selected_monitor->isoverview)
-		return 0;
 
 	if (!sel)
 		return 0;
@@ -1429,8 +1421,6 @@ int32_t toggle_tag(const Arg *arg) {
 	Client *sel = arg->tc ? arg->tc : client_focus_top(server.selected_monitor);
 	if (!sel)
 		return 0;
-	if (sel->mon && sel->mon->isoverview)
-		return 0;
 	// special workspace windows only belong to tag0; use tag_special_tag to
 	// move them back to a normal tag
 	if (sel->tags & TAG0_MASK)
@@ -1464,7 +1454,7 @@ void toggle_view_on_monitor(const Arg *arg, Monitor *m) {
 	uint32_t newtagset;
 	uint32_t target;
 
-	if (!m || m->isoverview)
+	if (!m)
 		return;
 
 	target = arg->ui == 0 ? ~0 & TAGMASK : arg->ui;
@@ -1523,7 +1513,7 @@ bool view_shift_tag(const Arg *arg, int dir) {
 	if (!m)
 		return false;
 
-	if (m->isoverview || m->pertag->curtag == 0)
+	if (m->pertag->curtag == 0)
 		return false;
 
 	cur = get_tags_first_tag_num(m->tagset[m->seltags]);
@@ -1568,8 +1558,7 @@ bool view_shift_tag_have_client(const Arg *arg, int dir) {
 	if (!server.selected_monitor)
 		return false;
 
-	if (server.selected_monitor->isoverview ||
-		is_special_active(server.selected_monitor))
+	if (is_special_active(server.selected_monitor))
 		return false;
 
 	uint32_t n;
@@ -1638,7 +1627,7 @@ int32_t view_to_right(const Arg *arg) {
 int32_t view_insert(const Arg *arg) {
 	uint32_t cur, curmask, target;
 
-	if (!server.selected_monitor || server.selected_monitor->isoverview)
+	if (!server.selected_monitor)
 		return 0;
 
 	curmask =
@@ -1784,26 +1773,6 @@ int32_t setoption(const Arg *arg) {
 	override_config();
 	reset_option();
 	return 0;
-}
-
-void fix_mon_tagset_from_overview(Monitor *m) {
-	if (m->tagset[m->seltags] == (m->ovbk_prev_tagset & TAGMASK)) {
-		m->tagset[m->seltags ^ 1] = m->ovbk_current_tagset;
-		m->pertag->prevtag = get_tags_first_tag_num(m->ovbk_current_tagset);
-	} else {
-		m->tagset[m->seltags ^ 1] = m->ovbk_prev_tagset;
-		m->pertag->prevtag = get_tags_first_tag_num(m->ovbk_prev_tagset);
-	}
-}
-
-static bool overview_client_on_current_tags(Client *c, bool only_current,
-											uint32_t current_tags) {
-	return !only_current || c->isglobal || (c->tags & current_tags);
-}
-
-/* Enter or leave overview mode on the given monitor. */
-void set_overview(const Arg *arg, bool enter, Monitor *m) {
-	(void)arg; (void)enter; (void)m;
 }
 
 int32_t disable_monitor(const Arg *arg) {

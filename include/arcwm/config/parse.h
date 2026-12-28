@@ -58,9 +58,6 @@ enum seat_config_shortcuts_inhibit {
 };
 
 /* Variables */
-// Default jump-label character sequence (static array, used when jump_labels is
-// not configured).
-extern const char default_jump_labels[];
 
 /* Enums */
 enum { NUM_TYPE_MINUS, NUM_TYPE_PLUS, NUM_TYPE_DEFAULT };
@@ -415,8 +412,6 @@ typedef struct {
 	int32_t dwindle_manual_split;
 	float dwindle_split_ratio;
 
-
-	char *jump_labels;
 	uint32_t cursor_hide_timeout;
 	uint32_t cursor_hide_on_keypress;
 
@@ -549,7 +544,6 @@ typedef struct {
 	SwitchBinding *switch_bindings;
 	int32_t switch_bindings_count;
 
-
 	ConfigEnv **env;
 	int32_t env_count;
 
@@ -586,7 +580,6 @@ typedef struct {
 
 	struct xkb_context *ctx;
 	struct xkb_keymap *keymap;
-	DecorateDrawData jumplabeldata;
 	DecorateDrawData groupbardata;
 	DecorateDrawData title_message_bardata;
 
@@ -674,7 +667,6 @@ bool check_axis_binding_conflicts(Config *config);
 
 bool check_switch_binding_conflicts(Config *config);
 
-
 void free_circle_layout(Config *config);
 
 void free_config(void);
@@ -713,7 +705,6 @@ void run_exec();
 void run_exec_once();
 
 bool parse_option(Config *config, char *key, char *value, int line_number);
-
 
 bool parse_config_file(Config *config, const char *file_path, bool must_exist);
 char **config_get_file_paths(int *count);

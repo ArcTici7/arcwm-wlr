@@ -546,30 +546,27 @@ void client_drag_motion(Client *c, double x, double y, bool wsov_drop_target) {
 
 	c->iscustomsize = 1;
 	Client *target = NULL;
-	if (c->drag_to_tile && !wsov_drop_target)
+	if (c->drag_to_tile)
 		target = client_drag_group_bar_target_at(x, y, c);
 	server.drop_to_group = target != NULL;
 
 	Client *closest = NULL;
-	if (!wsov_drop_target) {
-		if (config.drag_tile_to_tile && c->drag_to_tile)
-			closest = target ? target : client_drag_find_closest_tiled(c);
-		else
-			closest = target;
-	}
+	if (config.drag_tile_to_tile && c->drag_to_tile)
+		closest = target ? target : client_drag_find_closest_tiled(c);
+	else
+		closest = target;
 
-	if (!wsov_drop_target && closest && server.drop_client &&
-		closest != server.drop_client) {
+	if (closest && server.drop_client && closest != server.drop_client) {
 		server.drop_client->enable_drop_area_draw = false;
 		client_set_drop_area(server.drop_client);
 		server.drop_client = closest;
 		server.drop_client->enable_drop_area_draw = true;
 		client_set_drop_area(server.drop_client);
-	} else if (!wsov_drop_target && closest) {
+	} else if (closest) {
 		server.drop_client = closest;
 		server.drop_client->enable_drop_area_draw = true;
 		client_set_drop_area(server.drop_client);
-	} else if (!wsov_drop_target && server.drop_client) {
+	} else if (server.drop_client) {
 		server.drop_client->enable_drop_area_draw = false;
 		client_set_drop_area(server.drop_client);
 		server.drop_client = NULL;

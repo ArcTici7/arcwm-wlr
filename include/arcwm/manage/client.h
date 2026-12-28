@@ -85,7 +85,6 @@ struct Client {
 	struct wlr_scene_rect *drag_card_shield;
 	struct wlr_scene_rect *overview_card_shield;
 	struct wlr_scene_tree *overview_scene_surface;
-	ArcwmJumpLabel *jump_label_node;
 	ArcwmDimNode *dim_node;
 	struct wl_list link;
 	struct wl_list flink;
@@ -221,8 +220,6 @@ struct Client {
 	int32_t allow_shortcuts_inhibit;
 	float scroller_proportion_single;
 	bool isfocusing;
-	char jump_char;
-	MultiKeycode jump_keycodes;
 	bool enable_drop_area_draw;
 	int32_t drop_direction;
 	struct wlr_box drag_tile_float_backup_geom;
@@ -468,7 +465,6 @@ void finish_exchange_arrange_and_focus(Client *c1, Client *c2, Monitor *m1,
 void client_tile_resize(Client *c, struct wlr_box geo, int32_t interact);
 uint32_t generate_client_id(void);
 void client_pending_force_kill(Client *c);
-void client_add_jump_label_node(Client *c);
 uint32_t client_target_layer(Client *c);
 void client_sync_layer(Client *c);
 void client_add_group_bar(Client *c);

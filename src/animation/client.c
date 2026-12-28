@@ -1863,9 +1863,7 @@ void client_animation_next_tick(Client *c) {
 		struct wlr_surface *surface =
 			pointer_c && pointer_c == c ? client_surface(pointer_c) : NULL;
 
-		if (surface && server.selected_monitor &&
-			pointer_c == server.selected_monitor->sel &&
-			!server.selected_monitor->isoverview) {
+		if (surface && server.selected_monitor && pointer_c == server.selected_monitor->sel) {
 			double notify_sx = sx;
 			double notify_sy = sy;
 #ifdef XWAYLAND
@@ -2200,10 +2198,9 @@ void resize(Client *c, struct wlr_box geo, ResizeOpts opts) {
 	else
 		c->animainit_geom = c->animation.current;
 
-	if (!c->mon->isoverview)
-		c->configure_serial =
-			client_set_size(c, c->geom.width - 2 * c->bw,
-							c->geom.height - 2 * c->bw, opts.force_configure);
+	c->configure_serial =
+		client_set_size(c, c->geom.width - 2 * c->bw,
+						c->geom.height - 2 * c->bw, opts.force_configure);
 
 	if (c->configure_serial != 0)
 		c->mon->resizing_count_pending++;
@@ -2251,14 +2248,6 @@ void resize(Client *c, struct wlr_box geo, ResizeOpts opts) {
 
 	if (c->scratchpad_switching_mon && c->isfloating)
 		c->animainit_geom = c->geom;
-
-	if (!opts.skip_ov_enter_anim && c->mon->isoverview &&
-		c->animation.action == OVERVIEW && c->animation.overining &&
-		!c->animation.overview_enter_anim_set) {
-		c->animation.overining = false;
-		c->animation.overview_enter_anim_set = true;
-		set_overview_enter_animation(c);
-	}
 
 	client_set_pending_state(c);
 	if (opts.skip_animation) {

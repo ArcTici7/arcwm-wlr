@@ -177,7 +177,6 @@ void set_arrange_hidden(Monitor *m, Client *c, bool want_animation) {
 		return;
 	}
 
-
 	/* Scratchpad windows slide up and out when hidden */
 	if (!(c->tags & TAG0_MASK) && c->is_in_scratchpad && c->isminimized) {
 		if (client_animations_enabled(c) && !c->animation.tagouted) {
@@ -200,8 +199,7 @@ void set_arrange_hidden(Monitor *m, Client *c, bool want_animation) {
 	/* Special workspace windows should animate out or hide when special
 	 * workspace is not active */
 	if (c->tags & TAG0_MASK) {
-		if (want_animation && !m->isoverview && client_animations_enabled(c) &&
-			!c->animation.tagouted) {
+		if (want_animation && client_animations_enabled(c) && !c->animation.tagouted) {
 			c->animation.tagouting = true;
 			c->animation.tagining = false;
 			c->pending = c->geom;

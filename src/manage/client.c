@@ -987,8 +987,7 @@ bool check_hit_no_border(Client *c) {
 		hit_no_border = true;
 	}
 
-	if (c->mon && !c->mon->isoverview &&
-		c->mon->pertag->no_render_border[get_client_tag_idx(c)]) {
+	if (c->mon && c->mon->pertag->no_render_border[get_client_tag_idx(c)]) {
 		hit_no_border = true;
 	}
 
@@ -1247,8 +1246,7 @@ Client *find_client_by_direction(Client *tc, const Arg *arg,
 			if (step == 0) {
 				if (!tc->mon || c->mon != tc->mon)
 					continue;
-				if (!tc->mon->isoverview &&
-					!client_is_in_same_stack(tc, c, NULL))
+				if (!client_is_in_same_stack(tc, c, NULL))
 					continue;
 			}
 
@@ -1706,11 +1704,9 @@ void set_float_malposition(Client *tc) {
 }
 
 void client_reset_mon_tags(Client *c, Monitor *mon, uint32_t newtags) {
-	if (!newtags && mon && !mon->isoverview) {
+	if (!newtags && mon) {
 		c->tags = mon->tagset[mon->seltags];
-	} else if (!newtags && mon && mon->isoverview) {
-		c->tags = mon->ovbk_current_tagset;
-	} else if (newtags) {
+	}else if (newtags) {
 		uint32_t masked =
 			(newtags & TAG0_MASK) ? TAG0_MASK : (newtags & TAGMASK);
 		c->tags = masked ? masked : mon->tagset[mon->seltags];
@@ -2214,7 +2210,6 @@ void init_client_properties(Client *c) {
 	c->is_surface_hidden = false;
 	c->grid_col_per = 1.0f;
 	c->grid_row_per = 1.0f;
-	c->jump_label_node = NULL;
 	c->group_bar = NULL;
 	c->tab_bar = NULL;
 	c->dim_node = NULL;
@@ -2436,7 +2431,6 @@ void handle_client_map(struct wl_listener *listener, void *data) {
 	}
 
 	client_add_group_bar(c);
-	client_add_jump_label_node(c);
 	client_add_dim_node(c);
 
 	c->droparea = wlr_scene_rect_create(c->scene, 0, 0, (float[4]){0});
@@ -2611,7 +2605,6 @@ void handle_client_unmap(struct wl_listener *listener, void *data) {
 	 */
 	Client *c = wl_container_of(listener, c, unmap);
 	Monitor *m = NULL;
-	Monitor *unmapped_mon = c->mon;
 	Client *nextfocus = NULL;
 	c->iskilling = 1;
 	client_drag_card_cancel(c);
@@ -2675,9 +2668,6 @@ void handle_client_unmap(struct wl_listener *listener, void *data) {
 			client_focus(nextfocus, (FocusOpts){.lift = true});
 		}
 
-		if (!nextfocus && server.selected_monitor->isoverview) {
-			Arg arg = {0};
-		}
 	}
 
 #ifdef XWAYLAND
@@ -2736,11 +2726,6 @@ void handle_client_unmap(struct wl_listener *listener, void *data) {
 	if (c->swallowdby) {
 		c->swallowdby->swallowing = NULL;
 		c->swallowdby = NULL;
-	}
-
-	if (c->jump_label_node) {
-		arcwm_jump_label_node_destroy(c->jump_label_node);
-		c->jump_label_node = NULL;
 	}
 
 	client_remove_group_bar(c);
@@ -3244,11 +3229,9 @@ void client_view_on_monitor(const Arg *arg, bool want_animation, Monitor *m,
 							bool changefocus) {
 	uint32_t i, tmptag;
 
-	if (!m || (arg->ui != (~0 & TAGMASK) && m->isoverview)) {
+	if (!m) {
 		return;
 	}
-	if (m->is_ws_overview && arg->ui != UINT32_MAX && (arg->ui & TAG0_MASK))
-		return;
 
 	if (arg->ui == 0) {
 		return;
@@ -3321,13 +3304,10 @@ void client_switch_view(const Arg *arg, bool want_animation) {
 }
 
 void tag_client(const Arg *arg, Client *target_client) {
-	bool tags_changed = false;
 	if (target_client && (arg->ui & (TAGMASK | TAG0_MASK))) {
 
-		uint32_t old_tags = target_client->tags;
 		target_client->tags =
 			(arg->ui & TAG0_MASK) ? TAG0_MASK : (arg->ui & TAGMASK);
-		tags_changed = old_tags != target_client->tags;
 		client_reparent_group(target_client);
 		if (arg->ui & TAG0_MASK) {
 			arrange(target_client->mon, false, false);
@@ -3576,9 +3556,6 @@ void client_set_fullscreen(
 		c == server.grab_client)
 		return;
 
-	if (c->mon->isoverview)
-		return;
-
 	c->isfullscreen = fullscreen;
 
 	client_notify_fullscreen(c, fullscreen);
@@ -3627,9 +3604,6 @@ void client_set_maximize_screen(Client *c, int32_t maximizescreen,
 	int32_t gappoh, gappov;
 	if (!c || !c->mon || !client_surface(c)->mapped || c->iskilling ||
 		c == server.grab_client)
-		return;
-
-	if (c->mon->isoverview)
 		return;
 
 	client_pending_maximized_state(c, maximizescreen);
@@ -3947,8 +3921,6 @@ void client_replace(Client *c, Client *w, bool is_group_change_member,
 		wlr_scene_node_set_enabled(&w->group_bar->scene->node, false);
 	}
 
-	wlr_scene_node_set_enabled(&w->jump_label_node->scene->node, false);
-
 	c->tag_visible = w->tag_visible;
 	c->wsov_hidden = w->wsov_hidden;
 	w->tag_visible = false;
@@ -4162,13 +4134,12 @@ void client_tile_resize(Client *c, struct wlr_box geo, int32_t interact) {
 	if (!ISFAKETILED(c) || !c->mon)
 		return;
 
-	if (!c->mon->isoverview && !c->isfullscreen && client_wants_group_bar(c)) {
+	if (!c->isfullscreen && client_wants_group_bar(c)) {
 		geo.y = geo.y + config.group_bar_height;
 		geo.height -= config.group_bar_height;
 	}
 
-	if (!c->mon->isoverview && !c->isfullscreen && config.tab_bar_height > 0 &&
-		(c->tab_prev || c->tab_next)) {
+	if (!c->isfullscreen && config.tab_bar_height > 0 && (c->tab_prev || c->tab_next)) {
 		geo.y = geo.y + (int32_t)config.tab_bar_height;
 		geo.height -= (int32_t)config.tab_bar_height;
 	}
@@ -4191,9 +4162,6 @@ bool client_should_visible(Client *c) {
 	if (!c || !c->scene)
 		return false;
 
-	if (c->wsov_hidden)
-		return false;
-
 	if (c->drag_card_tree)
 		return false;
 
@@ -4207,9 +4175,6 @@ bool client_should_visible(Client *c) {
 		return false;
 
 	if (c->ov_card_tree)
-		return true;
-
-	if (c->mon && c->mon->isoverview && c->overview_scene_surface)
 		return true;
 
 	if (c->is_tab_hidden)
@@ -4242,9 +4207,6 @@ void client_update_visibility(Client *c) {
 	if (!c || !c->scene)
 		return;
 
-	if (c->wsov_hidden && c->mon && !c->mon->is_ws_overview)
-		c->wsov_hidden = false;
-
 	client_update_input_penetration(c);
 
 	bool show = client_should_visible(c);
@@ -4263,19 +4225,6 @@ void client_pending_force_kill(Client *c) {
 	if (!c)
 		return;
 	kill(c->pid, SIGKILL);
-}
-
-void client_add_jump_label_node(Client *c) {
-	c->jump_label_node =
-		arcwm_jump_label_node_create(c->scene, config.jumplabeldata);
-	if (!c->jump_label_node)
-		return;
-	/* In overview, labels must be displayed above the card tree. */
-	if (c->ov_card_tree)
-		wlr_scene_node_raise_to_top(&c->jump_label_node->scene->node);
-	else
-		wlr_scene_node_lower_to_bottom(&c->jump_label_node->scene->node);
-	wlr_scene_node_set_enabled(&c->jump_label_node->scene->node, false);
 }
 
 // scene layer a client belongs to; only clients actually tagged with tag 0
@@ -4374,9 +4323,6 @@ bool client_group_swap_focus(Client *c) {
 	if (!cur_focusing || !cur_focusing->mon)
 		return false;
 
-	if (cur_focusing->mon->isoverview)
-		return false;
-
 	cur_focusing->is_group_focus = false;
 	c->mon = cur_focusing->mon;
 	client_replace(c, cur_focusing, true, false);
@@ -4406,7 +4352,7 @@ void client_check_tab_node_visible(Client *c) {
 
 	Client *cur = client_group_head(c);
 	while (cur) {
-		bool show = !c->mon->isoverview && cur->group_bar &&
+		bool show = cur->group_bar &&
 					client_wants_group_bar(cur) && TAGMATCH(c, c->mon) &&
 					ISNORMAL(c) && !c->isfullscreen;
 		if (!cur->group_bar) {
@@ -4539,8 +4485,6 @@ void client_set_group_mon(Client *c, Monitor *m) {
 void client_set_group_config(Client *c) {
 	Client *cur = client_group_head(c);
 	while (cur) {
-		arcwm_jump_label_node_apply_config(cur->jump_label_node,
-										   &config.jumplabeldata);
 		client_set_drop_area_color(cur);
 		wlr_scene_rect_set_color(cur->splitindicator[0], config.splitcolor);
 		wlr_scene_rect_set_color(cur->splitindicator[1], config.splitcolor);

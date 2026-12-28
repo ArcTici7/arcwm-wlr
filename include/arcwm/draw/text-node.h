@@ -1,5 +1,5 @@
-#ifndef jump_label_node_H
-#define jump_label_node_H
+#ifndef text_node_H
+#define text_node_H
 
 #include <cairo.h>
 #include <pango/pango.h>
@@ -38,41 +38,6 @@ struct arcwm_text_measure {
 	PangoLayout *layout;
 	float scale;
 };
-
-typedef struct ArcwmJumpLabel {
-	struct wlr_scene_tree *scene;
-	struct wlr_scene_rect *border;
-	struct wlr_scene_rect *bg;
-	struct wlr_scene_buffer *scene_buffer;
-	struct arcwm_text_buffer *buffer;
-	struct arcwm_text_measure measure;
-
-	float fg_color[4];
-	float bg_color[4];
-	float focus_fg_color[4];
-	float focus_bg_color[4];
-	float border_color[4];
-	int32_t border_width;
-	int32_t corner_radius;
-	int32_t padding_x;
-	int32_t padding_y;
-	char *font_desc;
-
-	char *cached_text;
-	char *cached_font_desc;
-	float cached_scale;
-	float cached_fg_color[4];
-	bool cached_focused;
-	int32_t surface_pixel_w;
-	int32_t surface_pixel_h;
-
-	bool focused;
-
-	int32_t text_logical_w;
-	int32_t text_logical_h;
-	int32_t logical_width;
-	int32_t logical_height;
-} ArcwmJumpLabel;
 
 typedef struct ArcwmBarDecoration {
 	uint32_t type;
@@ -136,18 +101,6 @@ typedef struct ArcwmBarDecoration {
 } ArcwmBarDecoration;
 
 void arcwm_text_global_finish(void);
-ArcwmJumpLabel *arcwm_jump_label_node_create(struct wlr_scene_tree *parent,
-											 DecorateDrawData data);
-void arcwm_jump_label_node_destroy(ArcwmJumpLabel *node);
-void arcwm_jump_label_node_set_background(ArcwmJumpLabel *node, float r,
-										  float g, float b, float a);
-void arcwm_jump_label_node_set_border(ArcwmJumpLabel *node, float r, float g,
-									  float b, float a, int32_t width,
-									  int32_t radius);
-void arcwm_jump_label_node_set_padding(ArcwmJumpLabel *node, int32_t pad_x,
-									   int32_t pad_y);
-void arcwm_jump_label_node_update(ArcwmJumpLabel *node, const char *text,
-								  float scale);
 
 ArcwmBarDecoration *arcwm_bar_decoration_create(void *cdata, uint32_t type,
 												bool is_tab,
@@ -160,7 +113,6 @@ void arcwm_bar_decoration_set_size(ArcwmBarDecoration *node, int32_t width,
 void arcwm_bar_decoration_update(ArcwmBarDecoration *node, const char *text,
 								 float scale);
 
-void arcwm_jump_label_node_set_focus(ArcwmJumpLabel *node, bool focused);
 void arcwm_bar_decoration_set_focus(ArcwmBarDecoration *node, bool focused);
 void arcwm_bar_decoration_set_center_secondary_line(ArcwmBarDecoration *node,
 													bool centered);
@@ -176,8 +128,6 @@ void arcwm_bar_decoration_set_close_hover(ArcwmBarDecoration *node, bool hover);
 bool arcwm_bar_decoration_close_contains(ArcwmBarDecoration *node, double lx,
 										 double ly);
 
-void arcwm_jump_label_node_apply_config(ArcwmJumpLabel *node,
-										const DecorateDrawData *data);
 void arcwm_bar_decoration_apply_config(ArcwmBarDecoration *node,
 									   const DecorateDrawData *data);
-#endif // jump_label_node_H
+#endif // text_node_H
