@@ -1,6 +1,6 @@
 # Maintainer: arcwire <https://github.com/ArcTici7/arcwm-wlr>
 pkgname=arcwm
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='Lean dwindle-only Wayland compositor (x86-64-v3) forked from MangoWM 0.19.22'
 arch=('x86_64')
@@ -41,7 +41,7 @@ source=(
 )
 sha256sums=(
   'SKIP'
-  '972c7ac44b17828f4702bfae7cd8347346a3fb5b2c1076cfa2c3fcedac5ec343'
+  'd4d7c5f4ff5729d5eff33859b58ab7ced812aca54367b75ecbdaf9aae448fff6'
   '0fa8ecca0e310f813efd052624c5ed7d9153d6a0fdead5cc957d34c07f9a86c6'
 )
 
